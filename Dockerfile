@@ -6,6 +6,7 @@ COPY apps/server/package.json apps/server/package.json
 COPY apps/web/package.json apps/web/package.json
 COPY packages/shared/package.json packages/shared/package.json
 COPY packages/skins/package.json packages/skins/package.json
+COPY packages/transit/package.json packages/transit/package.json
 RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build

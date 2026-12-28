@@ -10,7 +10,7 @@ El marco solo habla con el backend de la Raspberry Pi. El frontend no llama APIs
 - Las acciones táctiles van por `POST` al backend.
 - Los tipos viven en `packages/shared`.
 
-Ahora `MOCK_DATA=true`. Si se arranca con `MOCK_DATA=false`, el servidor se detiene: las integraciones reales aún no están conectadas.
+Ahora `MOCK_DATA=true` para clima, casa, calendario y Spotify. El transporte ya consulta el VRR aunque el resto siga en mock. Si se arranca con `MOCK_DATA=false`, el servidor se detiene.
 
 ## Flujo
 
@@ -42,7 +42,7 @@ flowchart LR
 | Termostatos | HA `climate.*` | `GET /api/climate`, `POST /api/climate/:entity/target` | |
 | To-dos | SQLite | `GET /api/todos`, `POST /api/todos`, `POST /api/todos/:id/toggle` | Página móvil `/m/todos` |
 | Spotify | Spotify Web API | `GET /api/spotify/now-playing`, `GET /api/spotify/devices`, `POST /api/spotify/transfer`, `POST /api/spotify/control` | OAuth en el backend |
-| Transporte | VRR / EFA | `GET /api/departures` | Refresco 30–60 s |
+| Transporte | VRR / EFA | `GET /api/departures`, presets en `/api/transit/*` | Wehrhahn. Tablero de 10 salidas, o combinaciones si el preset tiene destino. Refresco 30 s. El planificador EFA devuelve unas 3 conexiones por consulta; el backend pagina hasta 10 |
 | Skin y preferencias | SQLite | `GET /api/settings`, `POST /api/settings` | |
 
 ## Fase 2

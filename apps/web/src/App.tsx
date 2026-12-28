@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { countdownParts, type CityWeather, type DashboardSnapshot } from "@home/shared";
 import { getSkin, skinStyle, skins } from "@home/skins";
 import { api, type PublicConfig } from "./api";
+import { TransitPanel } from "./transit/TransitPanel";
+import { liveMinutes } from "./transit/time";
 
 type Screen = "home" | "house" | "weather" | "agenda" | "photos";
 
@@ -25,6 +27,7 @@ function Kiosk() {
   const [skinsOpen, setSkinsOpen] = useState(false);
   const [forecastOpen, setForecastOpen] = useState(false);
   const [photoFull, setPhotoFull] = useState(false);
+  const [transitOpen, setTransitOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const kiosk = new URLSearchParams(window.location.search).get("kiosk") === "1";
 
@@ -36,9 +39,13 @@ function Kiosk() {
       setSnap(JSON.parse((event as MessageEvent).data) as DashboardSnapshot);
     });
     const clock = window.setInterval(() => setNow(new Date()), 1000);
+    const poll = window.setInterval(() => {
+      void api.snapshot().then(setSnap);
+    }, 30_000);
     return () => {
       source.close();
       window.clearInterval(clock);
+      window.clearInterval(poll);
     };
   }, []);
 
@@ -75,7 +82,7 @@ function Kiosk() {
       <div className="frame" style={style}>
         <div className="dash">
           <div className="screen">
-            {screen === "home" && (
+            {screen === "home" && !transitOpen && (
               <Home
                 snap={snap}
                 config={config}
@@ -84,19 +91,30 @@ function Kiosk() {
                   setScreen("weather");
                   setForecastOpen(true);
                 }}
+                onOpenTransit={() => setTransitOpen(true)}
               />
             )}
-            {screen === "house" && <House snap={snap} onChange={setSnap} />}
-            {screen === "weather" && (
+            {screen === "house" && !transitOpen && <House snap={snap} onChange={setSnap} />}
+            {screen === "weather" && !transitOpen && (
               <Weather
                 snap={snap}
                 timeZone={config.timezone}
                 forecastOpen={forecastOpen}
                 onForecast={setForecastOpen}
+                onOpenTransit={() => setTransitOpen(true)}
               />
             )}
-            {screen === "agenda" && <Agenda snap={snap} config={config} />}
-            {screen === "photos" && (
+            {transitOpen && (
+              <TransitPanel
+                board={snap.departures}
+                now={now}
+                timeZone={config.timezone}
+                onClose={() => setTransitOpen(false)}
+                onBoard={(board) => setSnap((current) => (current ? { ...current, departures: board } : current))}
+              />
+            )}
+            {screen === "agenda" && !transitOpen && <Agenda snap={snap} config={config} />}
+            {screen === "photos" && !transitOpen && (
               <Photos snap={snap} full={photoFull} onFull={setPhotoFull} />
             )}
           </div>
@@ -109,6 +127,7 @@ function Kiosk() {
                   setScreen(item.id);
                   setForecastOpen(false);
                   setPhotoFull(false);
+                  setTransitOpen(false);
                 }}
               >
                 <span>{item.label}</span>
@@ -144,15 +163,19 @@ function Home({
   config,
   now,
   onOpenForecast,
+  onOpenTransit,
 }: {
   snap: DashboardSnapshot;
   config: PublicConfig;
   now: Date;
   onOpenForecast: () => void;
+  onOpenTransit: () => void;
 }) {
   const primary = snap.weather.cities.find((city) => city.primary) ?? snap.weather.cities[0];
   const next = snap.calendar.events[0];
+  const journey = snap.departures.journeys[0];
   const departure = snap.departures.departures[0];
+  const nextRide = journey?.legs.find((leg) => !leg.walk);
   const parts = countdownParts(config.wedding.date, now, config.timezone);
   return (
     <div className="home">
@@ -207,13 +230,23 @@ function Home({
           <div style={{ fontSize: 22, marginTop: 6 }}>{next?.title ?? "Nada en agenda"}</div>
           <div className="muted">{next ? formatEvent(next.start, config.timezone) : ""}</div>
         </section>
-        <section className="card">
-          <div className="muted">{snap.departures.stopName}</div>
+        <button className="card" style={{ textAlign: "left", color: "inherit" }} onClick={onOpenTransit}>
+          <div className="muted">{snap.departures.preset.name}</div>
           <div className="display" style={{ fontSize: 32 }}>
-            {departure ? `${departure.line} · ${departure.minutes} min` : "Sin salidas"}
+            {journey && nextRide
+              ? `${nextRide.line} · ${liveMinutes(journey.departureEstimated, now)} min`
+              : departure
+                ? `${departure.line} · ${liveMinutes(departure.estimatedAt, now)} min`
+                : "Sin salidas"}
           </div>
-          <div className="muted">{departure?.destination}</div>
-        </section>
+          <div className="muted">
+            {journey
+              ? journey.direct
+                ? `Directo · ${nextRide?.destination ?? ""}`
+                : `${journey.transfers} transbordo · llega ${journey.legs.at(-1)?.to ?? ""}`
+              : (departure?.destination ?? snap.departures.stopName)}
+          </div>
+        </button>
         <section className="card">
           <div className="muted">Otras ciudades</div>
           {snap.weather.cities
@@ -374,11 +407,13 @@ function Weather({
   timeZone,
   forecastOpen,
   onForecast,
+  onOpenTransit,
 }: {
   snap: DashboardSnapshot;
   timeZone: string;
   forecastOpen: boolean;
   onForecast: (open: boolean) => void;
+  onOpenTransit: () => void;
 }) {
   const primary = snap.weather.cities.find((city) => city.primary);
   if (forecastOpen && primary) {
@@ -413,19 +448,15 @@ function Weather({
           )}
         </button>
       ))}
-      <section className="card departures-card">
-        <div className="muted">Salidas · {snap.departures.stopName}</div>
-        {snap.departures.departures.map((departure) => (
-          <div key={departure.id} style={{ display: "flex", justifyContent: "space-between", marginTop: 8 }}>
-            <span>
-              {departure.line} {departure.destination}
-            </span>
-            <span className="display">
-              {departure.minutes} min{departure.delayMinutes ? ` · +${departure.delayMinutes}` : ""}
-            </span>
-          </div>
-        ))}
-      </section>
+      <button className="card departures-card" style={{ textAlign: "left", color: "inherit" }} onClick={onOpenTransit}>
+        <div className="muted">{snap.departures.stopName}</div>
+        <div className="display" style={{ fontSize: 28, marginTop: 6 }}>
+          {snap.departures.mode === "journeys"
+            ? `${snap.departures.journeys.length} combinaciones`
+            : `${snap.departures.departures.length} salidas`}
+        </div>
+        <div className="muted">5 a la vista, el resto con scroll</div>
+      </button>
     </div>
   );
 }

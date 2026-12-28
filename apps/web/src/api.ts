@@ -1,4 +1,4 @@
-import type { DashboardSnapshot } from "@home/shared";
+import type { DashboardSnapshot, DeparturesSnapshot, TransitPreset, TransitStop } from "@home/shared";
 
 export interface PublicConfig {
   locale: string;
@@ -34,4 +34,9 @@ export const api = {
   spotifyTransfer: (deviceId: string) =>
     request("/api/spotify/transfer", { method: "POST", body: JSON.stringify({ deviceId }) }),
   setSkin: (skin: string) => request("/api/settings", { method: "POST", body: JSON.stringify({ skin }) }),
+  departures: () => request<DeparturesSnapshot>("/api/departures"),
+  activatePreset: (id: string) => request<DeparturesSnapshot>(`/api/transit/presets/${id}/activate`, { method: "POST" }),
+  createPreset: (body: { name: string; destinationStopId: string; destinationName: string }) =>
+    request<TransitPreset>("/api/transit/presets", { method: "POST", body: JSON.stringify(body) }),
+  searchStops: (query: string) => request<{ stops: TransitStop[] }>(`/api/transit/stops?q=${encodeURIComponent(query)}`),
 };

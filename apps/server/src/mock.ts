@@ -155,14 +155,34 @@ export function mockSpotify(): SpotifySnapshot {
 }
 
 export function mockDepartures(config: DashboardConfig): DeparturesSnapshot {
+  const preset = {
+    id: "todas",
+    name: "Wehrhahn",
+    originStopId: config.stops[0]?.stationId ?? "mock",
+    originName: config.stops[0]?.name ?? "Parada",
+    builtin: true,
+  };
+  const now = Date.now();
+  const departures = [
+    { id: "d1", line: "U79", destination: "Duisburg Meiderich", minutes: 3, delayMinutes: 0 },
+    { id: "d2", line: "701", destination: "Rath", minutes: 6, delayMinutes: 1 },
+    { id: "d3", line: "U78", destination: "Merkur Spiel-Arena", minutes: 9, delayMinutes: 0 },
+    { id: "d4", line: "S6", destination: "Essen Hbf", minutes: 12, delayMinutes: 2 },
+  ].map((item) => ({
+    ...item,
+    plannedAt: new Date(now + item.minutes * 60_000).toISOString(),
+    estimatedAt: new Date(now + (item.minutes + item.delayMinutes) * 60_000).toISOString(),
+  }));
   return {
-    stopName: config.stops[0]?.name ?? "Parada",
-    departures: [
-      { id: "d1", line: "U79", destination: "Duisburg Meiderich", minutes: 3, delayMinutes: 0 },
-      { id: "d2", line: "701", destination: "Rath S", minutes: 6, delayMinutes: 1 },
-      { id: "d3", line: "U78", destination: "Merkur Spiel-Arena", minutes: 9, delayMinutes: 0 },
-      { id: "d4", line: "S6", destination: "Essen Hbf", minutes: 12, delayMinutes: 2 },
-    ],
+    stopName: preset.originName,
+    updatedAt: new Date(now).toISOString(),
+    stale: false,
+    refreshSeconds: config.transit.refreshSeconds,
+    preset,
+    presets: [preset],
+    mode: "departures",
+    departures,
+    journeys: [],
   };
 }
 

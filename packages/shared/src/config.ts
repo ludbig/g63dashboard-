@@ -32,6 +32,21 @@ export const configSchema = z
         stationId: z.string(),
       }),
     ),
+    transit: z.object({
+      refreshSeconds: z.number().int().min(15).max(120),
+      presets: z
+        .array(
+          z.object({
+            id: z.string().min(1),
+            name: z.string().min(1),
+            originStopId: z.string().min(1),
+            originName: z.string().min(1),
+            destinationStopId: z.string().min(1).optional(),
+            destinationName: z.string().min(1).optional(),
+          }),
+        )
+        .min(1),
+    }),
     homeAssistant: z.object({
       shoppingList: z.string().min(1),
       climates: z.array(z.string().min(1)).length(3),

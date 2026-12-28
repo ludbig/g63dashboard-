@@ -135,11 +135,66 @@ export interface Departure {
   destination: string;
   minutes: number;
   delayMinutes: number;
+  plannedAt: string;
+  estimatedAt: string;
+  platform?: string;
+  product?: string;
+  cancelled?: boolean;
+}
+
+export interface TransitLeg {
+  line: string;
+  destination: string;
+  from: string;
+  to: string;
+  departurePlanned: string;
+  departureEstimated: string;
+  arrivalPlanned: string;
+  arrivalEstimated: string;
+  delayMinutes: number;
+  platform?: string;
+  walk: boolean;
+}
+
+export interface JourneyOption {
+  id: string;
+  direct: boolean;
+  departurePlanned: string;
+  departureEstimated: string;
+  arrivalPlanned: string;
+  arrivalEstimated: string;
+  minutes: number;
+  delayMinutes: number;
+  durationMinutes: number;
+  transfers: number;
+  legs: TransitLeg[];
+}
+
+export interface TransitPreset {
+  id: string;
+  name: string;
+  originStopId: string;
+  originName: string;
+  destinationStopId?: string;
+  destinationName?: string;
+  builtin: boolean;
+}
+
+export interface TransitStop {
+  id: string;
+  name: string;
 }
 
 export interface DeparturesSnapshot {
   stopName: string;
+  updatedAt: string;
+  stale: boolean;
+  refreshSeconds: number;
+  preset: TransitPreset;
+  presets: TransitPreset[];
+  mode: "departures" | "journeys";
   departures: Departure[];
+  journeys: JourneyOption[];
 }
 
 export interface PhotoItem {

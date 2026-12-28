@@ -41,6 +41,9 @@ importers:
       '@home/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@home/transit':
+        specifier: workspace:*
+        version: link:../../packages/transit
       '@hono/node-server':
         specifier: ^1.13.7
         version: 1.19.20(hono@4.13.28)
@@ -130,6 +133,16 @@ importers:
         version: 5.9.3
 
   packages/skins:
+    devDependencies:
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
+  packages/transit:
+    dependencies:
+      '@home/shared':
+        specifier: workspace:*
+        version: link:../shared
     devDependencies:
       typescript:
         specifier: ^5.7.2

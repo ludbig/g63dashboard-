@@ -5,8 +5,9 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import type { DashboardConfig } from "@home/shared";
 import { mockPhotos, photoSvg } from "./mock.js";
 import type { DashboardStore } from "./store.js";
+import type { TransitService } from "./transit/service.js";
 
-export function createApp(store: DashboardStore, config: DashboardConfig, webRoot?: string) {
+export function createApp(store: DashboardStore, config: DashboardConfig, webRoot?: string, transit?: TransitService) {
   const app = new Hono();
   app.use("/api/*", cors());
 
@@ -54,6 +55,43 @@ export function createApp(store: DashboardStore, config: DashboardConfig, webRoo
     return c.json(store.controlSpotify(body.action, body.volume));
   });
   app.get("/api/departures", (c) => c.json(store.snapshot().departures));
+  app.get("/api/transit/stops", async (c) => {
+    if (!transit) return c.json({ stops: [] });
+    const query = c.req.query("q")?.trim() ?? "";
+    if (query.length < 2) return c.json({ stops: [] });
+    return c.json({ stops: await transit.searchStops(query) });
+  });
+  app.post("/api/transit/presets/:id/activate", async (c) => {
+    if (!transit) return c.json({ error: "transporte no disponible" }, 503);
+    try {
+      return c.json(await transit.activate(c.req.param("id")));
+    } catch (error) {
+      return c.json({ error: error instanceof Error ? error.message : "preset" }, 404);
+    }
+  });
+  app.post("/api/transit/presets", async (c) => {
+    if (!transit) return c.json({ error: "transporte no disponible" }, 503);
+    const body = (await c.req.json()) as { name?: string; destinationStopId?: string; destinationName?: string };
+    if (!body.name?.trim() || !body.destinationStopId || !body.destinationName) {
+      return c.json({ error: "nombre y destino requeridos" }, 400);
+    }
+    return c.json(
+      await transit.addPreset({
+        name: body.name,
+        destinationStopId: body.destinationStopId,
+        destinationName: body.destinationName,
+      }),
+    );
+  });
+  app.delete("/api/transit/presets/:id", async (c) => {
+    if (!transit) return c.json({ error: "transporte no disponible" }, 503);
+    try {
+      await transit.removePreset(c.req.param("id"));
+      return c.json(store.snapshot().departures);
+    } catch (error) {
+      return c.json({ error: error instanceof Error ? error.message : "preset" }, 400);
+    }
+  });
   app.get("/api/photos", (c) => c.json(store.snapshot().photos));
   app.get("/api/photos/:id", (c) => {
     const photo = mockPhotos().items.find((item) => item.id === c.req.param("id"));

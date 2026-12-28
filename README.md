@@ -44,7 +44,7 @@ Volúmenes:
 - Chascomús, Barcelona y Miggiano muestran solo el tiempo actual.
 - `.env.example`: credenciales futuras, vacías.
 
-La parada de transporte del mock es Düsseldorf Hbf hasta que se configure la real.
+El transporte usa datos reales del VRR. La parada es Düsseldorf Wehrhahn. El preset `trabajo` pide las próximas combinaciones hasta Völklinger Straße; el directo es el tren cuyo destino es Bergisch Gladbach. El tablero muestra 10 servicios: 5 a la vista y 5 con scroll. Se refresca cada 30 segundos. El resto del dashboard sigue en mock.
 
 ## Skins
 

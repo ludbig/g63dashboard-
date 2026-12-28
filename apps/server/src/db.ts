@@ -16,6 +16,15 @@ export function openDb(path: string): Database.Database {
       done INTEGER NOT NULL,
       created_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS transit_presets (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      origin_stop_id TEXT NOT NULL,
+      origin_name TEXT NOT NULL,
+      destination_stop_id TEXT,
+      destination_name TEXT,
+      builtin INTEGER NOT NULL
+    );
   `);
   return db;
 }

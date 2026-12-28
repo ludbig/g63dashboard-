@@ -48,11 +48,30 @@
   ],
   "stops": [
     {
-      "id": "dus-hbf",
-      "name": "Düsseldorf Hbf",
-      "stationId": "mock-dus-hbf"
+      "id": "wehrhahn",
+      "name": "Düsseldorf Wehrhahn",
+      "stationId": "20018019"
     }
   ],
+  "transit": {
+    "refreshSeconds": 30,
+    "presets": [
+      {
+        "id": "todas",
+        "name": "Wehrhahn",
+        "originStopId": "20018019",
+        "originName": "Wehrhahn"
+      },
+      {
+        "id": "trabajo",
+        "name": "Trabajo",
+        "originStopId": "20018019",
+        "originName": "Wehrhahn",
+        "destinationStopId": "20018115",
+        "destinationName": "Völklinger Straße"
+      }
+    ]
+  },
   "homeAssistant": {
     "shoppingList": "todo.alexa_shopping_list",
     "climates": ["climate.salon", "climate.dormitorio", "climate.despacho"]
