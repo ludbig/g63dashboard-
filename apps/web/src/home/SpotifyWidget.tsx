@@ -17,8 +17,8 @@ export function SpotifyWidget({
   return (
     <section className={compact ? "card spotify-widget compact" : "card spotify-widget"}>
       <div className="spotify-now">
-        <div className="art" />
-        <div>
+        {!compact && <div className="art" />}
+        <div className="spotify-copy">
           <div>{snap.spotify.title}</div>
           <div className="muted">{snap.spotify.artist}</div>
         </div>

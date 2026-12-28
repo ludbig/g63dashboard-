@@ -20,14 +20,15 @@ export function TodayCard({
   const tomorrowEvents = events.filter((event) => dayKey(new Date(event.start), timeZone) === tomorrow).slice(0, 2);
   return (
     <section className="card today-card">
-      <div className="muted">{moment(now, timeZone)}</div>
-      <div className="display clock-time">{formatTime(now, timeZone)}</div>
-      <div className="today-date">{formatDate(now, timeZone, locale)}</div>
+      <div>
+        <div className="display clock-time">{formatTime(now, timeZone)}</div>
+        <div className="today-date">{formatDate(now, timeZone, locale)}</div>
+      </div>
       <div className="hour-strip">
         {(city?.hourly ?? []).slice(0, 6).map((hour) => (
           <div key={hour.time} className="hour-cell">
-            <div className="muted">{formatTime(new Date(hour.time), timeZone)}</div>
-            <WeatherIcon condition={hour.condition} size={18} />
+            <div className="muted">{hourLabel(hour.time, timeZone)}</div>
+            <WeatherIcon condition={hour.condition} size={22} />
             <div className="display">{hour.temperature}°</div>
           </div>
         ))}
@@ -73,14 +74,11 @@ function formatTime(now: Date, timeZone: string): string {
   return new Intl.DateTimeFormat("es-ES", { timeZone, hour: "2-digit", minute: "2-digit", hour12: false }).format(now);
 }
 
+function hourLabel(iso: string, timeZone: string): string {
+  return new Intl.DateTimeFormat("es-ES", { timeZone, hour: "2-digit", hour12: false }).format(new Date(iso));
+}
+
 function formatDate(now: Date, timeZone: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { timeZone, weekday: "long", day: "numeric", month: "long" }).format(now);
 }
 
-function moment(now: Date, timeZone: string): string {
-  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", hour12: false }).format(now));
-  if (hour < 7) return "Noche";
-  if (hour < 13) return "Mañana";
-  if (hour < 20) return "Tarde";
-  return "Noche";
-}

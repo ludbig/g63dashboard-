@@ -43,8 +43,9 @@ export function CityStrip({ cities }: { cities: CityWeather[] }) {
         .map((city) => (
           <div key={city.id} className="city-col">
             <div className="display city-code">{INITIALS[city.id] ?? city.name.slice(0, 3).toUpperCase()}</div>
-            <WeatherIcon condition={city.current.condition} size={20} />
-            <div className="display">{city.current.temperature}°</div>
+            <WeatherIcon condition={city.current.condition} size={32} />
+            <div className="display city-temp">{city.current.temperature}°</div>
+            <div className="muted city-label">{city.current.label}</div>
           </div>
         ))}
     </section>

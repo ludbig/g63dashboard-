@@ -126,80 +126,101 @@ input {
 .home {
   height: 100%;
   display: grid;
-  grid-template-columns: 318px minmax(0, 1fr) 430px;
-  grid-template-rows: minmax(0, 1fr) 118px;
-  gap: 12px;
+  grid-template-columns: 312px minmax(0, 1fr) 400px;
+  grid-template-rows: minmax(0, 1fr) 208px;
+  gap: 14px;
+}
+
+.home-main {
+  min-height: 0;
+  grid-column: 1 / span 2;
+  display: grid;
+  grid-template-columns: 312px minmax(0, 1fr);
+  gap: 14px;
 }
 
 .today-card,
 .wedding-card,
 .home-transit,
-.home-foot {
+.home-foot,
+.home-side {
   min-height: 0;
 }
 
-.home-transit {
+.home-side {
   grid-column: 3;
   grid-row: 1 / span 2;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  gap: 8px;
-  padding: 12px;
+  gap: 14px;
+}
+
+.home-transit {
+  display: grid;
+  grid-template-rows: auto auto;
+  gap: 2px;
+  padding: 16px 14px 6px;
 }
 
 .home-foot {
   grid-column: 1 / span 2;
+  grid-row: 2;
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr) 250px;
-  gap: 12px;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 14px;
 }
 
 .clock-time {
-  font-size: 64px;
-  line-height: 0.9;
-  margin: 4px 0;
+  font-size: 76px;
+  line-height: 0.86;
+  margin: 0;
 }
 
 .today-card {
-  display: grid;
-  grid-template-rows: auto auto auto auto auto;
-  align-content: start;
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 20px;
   overflow: hidden;
+  padding: 22px 18px 20px;
 }
 
 .today-date {
-  font-size: 15px;
+  font-size: 16px;
+  margin-top: 8px;
 }
 
 .hour-strip {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 4px;
-  margin-top: 4px;
+  gap: 6px;
+  padding: 8px 0;
 }
 
 .hour-cell {
   display: grid;
   justify-items: center;
-  gap: 2px;
-  font-size: 12px;
+  gap: 6px;
+  font-size: 13px;
 }
 
 .agenda-mini {
   min-height: 0;
+  margin-top: auto;
   overflow: auto;
   display: grid;
-  gap: 8px;
-  margin-top: 4px;
+  align-content: start;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: var(--line) solid var(--border);
 }
 
 .agenda-line {
   display: grid;
-  grid-template-columns: 52px 1fr;
-  gap: 8px;
-  font-size: 14px;
-  margin-top: 3px;
+  grid-template-columns: 54px 1fr;
+  gap: 10px;
+  font-size: 15px;
+  margin-top: 6px;
 }
 
 .dus-card,
@@ -213,14 +234,15 @@ input {
 .dus-card {
   display: grid;
   align-content: center;
-  gap: 6px;
+  gap: 10px;
+  padding: 16px;
 }
 
 .dus-icons,
-.city-col {
+.city-now {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .dus-range {
@@ -231,18 +253,27 @@ input {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   align-items: center;
-  padding-top: 10px;
-  padding-bottom: 10px;
+  padding: 12px 8px;
 }
 
 .city-col {
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
 }
 
 .city-code {
-  font-size: 22px;
-  letter-spacing: 0.08em;
+  font-size: 18px;
+  letter-spacing: 0.14em;
+}
+
+.city-temp {
+  font-size: 34px;
+  line-height: 1;
+}
+
+.city-label {
+  font-size: 14px;
 }
 
 .weather-icon {
@@ -256,8 +287,26 @@ input {
 .spotify-widget {
   display: grid;
   align-content: center;
-  gap: 6px;
-  padding: 10px 12px;
+  gap: 16px;
+  padding: 22px 20px;
+}
+
+.home-side .spotify-widget {
+  height: 100%;
+}
+
+.home-side .spotify-controls {
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.home-side .spotify-now .art {
+  width: 52px;
+  height: 52px;
+}
+
+.home-side .spotify-copy > div:first-child {
+  font-size: 20px;
 }
 
 .spotify-now {
@@ -265,6 +314,16 @@ input {
   gap: 10px;
   align-items: center;
   min-width: 0;
+}
+
+.spotify-copy {
+  min-width: 0;
+}
+
+.spotify-copy > div:first-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .spotify-now .art {
@@ -275,15 +334,17 @@ input {
 .spotify-controls,
 .spotify-devices {
   display: flex;
-  gap: 6px;
+  gap: 4px;
   align-items: center;
 }
 
 .icon-btn {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
   border-radius: 50%;
-  border: var(--line) solid var(--border);
+  border: 0;
   color: var(--text);
   display: grid;
   place-items: center;
@@ -299,7 +360,6 @@ input {
 }
 
 .icon-btn.accent-btn {
-  border-color: var(--accent);
   color: var(--accent);
 }
 
@@ -307,32 +367,84 @@ input {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding: 0 4px 8px;
+}
+
+.home-transit-title {
+  font-size: 22px;
+}
+
+.quiet-btn {
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.quiet-btn.active {
+  color: var(--accent);
 }
 
 .home-transit .transit-scroll {
-  max-height: none;
+  height: 280px;
+  max-height: 280px;
+  gap: 0;
+  padding-right: 2px;
+  scroll-snap-type: y mandatory;
 }
 
-.home-transit .transit-row {
-  min-height: 52px;
-  grid-template-columns: 58px 1fr auto;
-  padding: 6px 8px;
+.home-transit .home-row {
+  scroll-snap-align: start;
 }
 
-.home-transit .journey-row {
-  min-height: 78px;
-  align-items: start;
+.home-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 56px;
+  padding: 8px 2px;
+  border-bottom: var(--line) solid var(--border);
 }
 
-.home-transit .journey-legs,
-.home-transit .journey-row .muted {
-  font-size: 13px;
+.home-row.cancelled {
+  opacity: 0.5;
+}
+
+.home-line {
+  font-size: 24px;
+}
+
+.home-row-body {
+  min-width: 0;
+}
+
+.home-row-body > div:first-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   line-height: 1.25;
 }
 
-.home-transit .transit-line,
-.home-transit .transit-min {
-  font-size: 22px;
+.home-min {
+  font-size: 26px;
+  text-align: right;
+  min-width: 44px;
+}
+
+.home-min .accent {
+  display: block;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.wedding-title {
+  margin: 8px 0 0;
+  font-size: 28px;
+  font-weight: 500;
 }
 
 .wedding-card {
@@ -341,6 +453,7 @@ input {
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
+  padding: 20px 22px 18px;
 }
 
 .wedding-card:before {
@@ -355,15 +468,15 @@ input {
 }
 
 .wedding-days {
-  font-size: 132px;
+  font-size: 128px;
   line-height: 0.82;
-  margin: 8px 0 0;
+  margin: 0;
 }
 
 .wedding-hms {
   display: flex;
-  gap: 14px;
-  font-size: 24px;
+  gap: 16px;
+  font-size: 22px;
 }
 
 .grid-2 {

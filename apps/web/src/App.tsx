@@ -178,6 +178,7 @@ function Home({
   const parts = countdownParts(config.wedding.date, now, config.timezone);
   return (
     <div className="home">
+      <div className="home-main">
       <TodayCard
         now={now}
         timeZone={config.timezone}
@@ -188,9 +189,7 @@ function Home({
       <section className="card wedding-card">
         <div>
           <div className="muted">Cuenta atrás</div>
-          <h1 className="display" style={{ margin: "6px 0 0", fontSize: 28 }}>
-            {snap.wedding.title}
-          </h1>
+          <h1 className="display wedding-title">{snap.wedding.title}</h1>
         </div>
         <div className="display wedding-days">{parts.days}</div>
         <div>
@@ -203,11 +202,14 @@ function Home({
           {snap.wedding.milestone && <div className="accent">{snap.wedding.milestone}</div>}
         </div>
       </section>
-      <HomeTransit station={snap.stationBoard} work={snap.workBoard} now={now} timeZone={config.timezone} />
+      </div>
+      <div className="home-side">
+        <HomeTransit station={snap.stationBoard} work={snap.workBoard} now={now} timeZone={config.timezone} />
+        <SpotifyWidget snap={snap} onChange={onSpotify} />
+      </div>
       <div className="home-foot">
         <DusseldorfCard city={primary} onOpen={onOpenForecast} />
         <CityStrip cities={snap.weather.cities} />
-        <SpotifyWidget snap={snap} onChange={onSpotify} compact />
       </div>
     </div>
   );
