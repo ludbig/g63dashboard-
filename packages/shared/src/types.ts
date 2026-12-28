@@ -1,0 +1,174 @@
+export type WeatherCondition =
+  | "clear"
+  | "partly"
+  | "cloudy"
+  | "rain"
+  | "snow"
+  | "fog"
+  | "storm";
+
+export interface WeatherCurrent {
+  temperature: number;
+  condition: WeatherCondition;
+  label: string;
+  feelsLike?: number;
+  windKmh?: number;
+  humidity?: number;
+}
+
+export interface WeatherHour {
+  time: string;
+  temperature: number;
+  condition: WeatherCondition;
+  precipProb: number;
+}
+
+export interface WeatherDay {
+  date: string;
+  min: number;
+  max: number;
+  condition: WeatherCondition;
+  label: string;
+  precipProb: number;
+}
+
+export interface CityWeather {
+  id: string;
+  name: string;
+  primary: boolean;
+  detail: "current" | "extended";
+  current: WeatherCurrent;
+  hourly?: WeatherHour[];
+  daily?: WeatherDay[];
+}
+
+export interface WeatherSnapshot {
+  updatedAt: string;
+  cities: CityWeather[];
+}
+
+export interface WeddingSnapshot {
+  title: string;
+  date: string;
+  daysRemaining: number;
+  milestone: string | null;
+}
+
+export interface CalendarEvent {
+  id: string;
+  title: string;
+  start: string;
+  end: string;
+  allDay: boolean;
+  calendar: "agenda" | "countdown";
+}
+
+export interface CalendarSnapshot {
+  events: CalendarEvent[];
+}
+
+export interface CountdownItem {
+  id: string;
+  title: string;
+  date: string;
+  daysRemaining: number;
+}
+
+export interface CountdownSnapshot {
+  items: CountdownItem[];
+}
+
+export interface ShoppingItem {
+  id: string;
+  title: string;
+  done: boolean;
+}
+
+export interface ShoppingSnapshot {
+  items: ShoppingItem[];
+}
+
+export interface ClimateDevice {
+  entityId: string;
+  name: string;
+  current: number;
+  target: number;
+  state: "heat" | "idle" | "off";
+}
+
+export interface ClimateSnapshot {
+  devices: ClimateDevice[];
+}
+
+export interface TodoItem {
+  id: string;
+  title: string;
+  done: boolean;
+  createdAt: string;
+}
+
+export interface TodoSnapshot {
+  items: TodoItem[];
+}
+
+export interface SpotifyDevice {
+  id: string;
+  name: string;
+  active: boolean;
+}
+
+export interface SpotifySnapshot {
+  playing: boolean;
+  title: string;
+  artist: string;
+  album: string;
+  progressMs: number;
+  durationMs: number;
+  volume: number;
+  artwork: string;
+  devices: SpotifyDevice[];
+}
+
+export interface Departure {
+  id: string;
+  line: string;
+  destination: string;
+  minutes: number;
+  delayMinutes: number;
+}
+
+export interface DeparturesSnapshot {
+  stopName: string;
+  departures: Departure[];
+}
+
+export interface PhotoItem {
+  id: string;
+  title: string;
+}
+
+export interface PhotosSnapshot {
+  items: PhotoItem[];
+}
+
+export interface SettingsSnapshot {
+  skin: string;
+}
+
+export interface DashboardSnapshot {
+  weather: WeatherSnapshot;
+  wedding: WeddingSnapshot;
+  calendar: CalendarSnapshot;
+  countdowns: CountdownSnapshot;
+  shopping: ShoppingSnapshot;
+  climate: ClimateSnapshot;
+  todos: TodoSnapshot;
+  spotify: SpotifySnapshot;
+  departures: DeparturesSnapshot;
+  photos: PhotosSnapshot;
+  settings: SettingsSnapshot;
+}
+
+export type StreamEvent =
+  | { type: "snapshot"; payload: DashboardSnapshot }
+  | { type: "patch"; channel: keyof DashboardSnapshot; payload: DashboardSnapshot[keyof DashboardSnapshot] };

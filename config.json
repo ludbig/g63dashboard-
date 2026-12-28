@@ -1,0 +1,65 @@
+{
+  "skin": "nothing-os",
+  "locale": "es-ES",
+  "timezone": "Europe/Berlin",
+  "wedding": {
+    "title": "Amore & Quilombo",
+    "date": "2027-06-25"
+  },
+  "night": {
+    "start": "23:00",
+    "end": "07:00",
+    "dim": 0.42
+  },
+  "idleReturnSeconds": 180,
+  "cities": [
+    {
+      "id": "dusseldorf",
+      "name": "Düsseldorf",
+      "lat": 51.2277,
+      "lon": 6.7735,
+      "primary": true,
+      "detail": "extended"
+    },
+    {
+      "id": "chascomus",
+      "name": "Chascomús",
+      "lat": -35.5736,
+      "lon": -58.0122,
+      "primary": false,
+      "detail": "current"
+    },
+    {
+      "id": "barcelona",
+      "name": "Barcelona",
+      "lat": 41.3874,
+      "lon": 2.1686,
+      "primary": false,
+      "detail": "current"
+    },
+    {
+      "id": "miggiano",
+      "name": "Miggiano",
+      "lat": 39.9614,
+      "lon": 18.3111,
+      "primary": false,
+      "detail": "current"
+    }
+  ],
+  "stops": [
+    {
+      "id": "dus-hbf",
+      "name": "Düsseldorf Hbf",
+      "stationId": "mock-dus-hbf"
+    }
+  ],
+  "homeAssistant": {
+    "shoppingList": "todo.alexa_shopping_list",
+    "climates": ["climate.salon", "climate.dormitorio", "climate.despacho"]
+  },
+  "calendars": {
+    "agenda": "",
+    "countdowns": ""
+  },
+  "photosDir": "./data/photos"
+}

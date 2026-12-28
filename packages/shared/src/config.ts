@@ -1,0 +1,86 @@
+import { z } from "zod";
+
+export const citySchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  lat: z.number(),
+  lon: z.number(),
+  primary: z.boolean(),
+  detail: z.enum(["current", "extended"]),
+});
+
+export const configSchema = z
+  .object({
+    skin: z.string().min(1),
+    locale: z.string().min(1),
+    timezone: z.string().min(1),
+    wedding: z.object({
+      title: z.string().min(1),
+      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    }),
+    night: z.object({
+      start: z.string().regex(/^\d{2}:\d{2}$/),
+      end: z.string().regex(/^\d{2}:\d{2}$/),
+      dim: z.number().min(0).max(1),
+    }),
+    idleReturnSeconds: z.number().int().positive(),
+    cities: z.array(citySchema).min(1),
+    stops: z.array(
+      z.object({
+        id: z.string().min(1),
+        name: z.string().min(1),
+        stationId: z.string(),
+      }),
+    ),
+    homeAssistant: z.object({
+      shoppingList: z.string().min(1),
+      climates: z.array(z.string().min(1)).length(3),
+    }),
+    calendars: z.object({
+      agenda: z.string(),
+      countdowns: z.string(),
+    }),
+    photosDir: z.string().min(1),
+  })
+  .superRefine((config, ctx) => {
+    const primary = config.cities.filter((city) => city.primary);
+    if (primary.length !== 1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Debe haber exactamente una ciudad principal",
+        path: ["cities"],
+      });
+    }
+    for (const city of config.cities) {
+      if (city.detail === "extended" && !city.primary) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Solo la ciudad principal lleva previsión extendida",
+          path: ["cities"],
+        });
+      }
+    }
+  });
+
+export const envSchema = z.object({
+  MOCK_DATA: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((value) => value === "true"),
+  PORT: z.coerce.number().int().positive().default(8787),
+  HOST: z.string().default("0.0.0.0"),
+  HA_URL: z.string().optional().default(""),
+  HA_TOKEN: z.string().optional().default(""),
+  GOOGLE_CALENDAR_ICAL_URL: z.string().optional().default(""),
+  GOOGLE_COUNTDOWNS_ICAL_URL: z.string().optional().default(""),
+  GOOGLE_CLIENT_ID: z.string().optional().default(""),
+  GOOGLE_CLIENT_SECRET: z.string().optional().default(""),
+  GOOGLE_REFRESH_TOKEN: z.string().optional().default(""),
+  SPOTIFY_CLIENT_ID: z.string().optional().default(""),
+  SPOTIFY_CLIENT_SECRET: z.string().optional().default(""),
+  SPOTIFY_REDIRECT_URI: z.string().optional().default(""),
+});
+
+export type DashboardConfig = z.infer<typeof configSchema>;
+export type DashboardEnv = z.infer<typeof envSchema>;
+export type CityConfig = z.infer<typeof citySchema>;

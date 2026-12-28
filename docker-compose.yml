@@ -1,0 +1,13 @@
+services:
+  dashboard:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    environment:
+      MOCK_DATA: "true"
+      CONFIG_PATH: /app/config.json
+      DB_PATH: /app/data/dashboard.db
+    volumes:
+      - ./data/photos:/data/photos
+      - ./data/db:/app/data

@@ -1,0 +1,31 @@
+{
+  "name": "home-dashboard",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.4",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @home/server --filter @home/web dev",
+    "build": "pnpm --filter @home/shared build && pnpm --filter @home/skins build && pnpm --filter @home/server build && pnpm --filter @home/web build",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "typecheck": "pnpm --filter @home/shared typecheck && pnpm --filter @home/skins typecheck && pnpm --filter @home/server typecheck && pnpm --filter @home/web typecheck",
+    "format": "prettier --write ."
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["better-sqlite3", "esbuild", "core-js"]
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@types/node": "^22.10.2",
+    "eslint": "^9.17.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.1",
+    "vitest": "^2.1.8"
+  }
+}

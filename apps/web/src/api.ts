@@ -1,0 +1,37 @@
+import type { DashboardSnapshot } from "@home/shared";
+
+export interface PublicConfig {
+  locale: string;
+  timezone: string;
+  night: { start: string; end: string; dim: number };
+  idleReturnSeconds: number;
+  wedding: { title: string; date: string };
+  cities: { id: string; name: string; primary: boolean; detail: "current" | "extended" }[];
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, {
+    ...init,
+    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+  });
+  if (!response.ok) throw new Error(`${path} ${response.status}`);
+  return (await response.json()) as T;
+}
+
+export const api = {
+  config: () => request<PublicConfig>("/api/config"),
+  snapshot: () => request<DashboardSnapshot>("/api/snapshot"),
+  toggleShopping: (id: string) => request(`/api/shopping/${id}/toggle`, { method: "POST" }),
+  setClimate: (entity: string, target: number) =>
+    request(`/api/climate/${encodeURIComponent(entity)}/target`, {
+      method: "POST",
+      body: JSON.stringify({ target }),
+    }),
+  toggleTodo: (id: string) => request(`/api/todos/${id}/toggle`, { method: "POST" }),
+  addTodo: (title: string) => request("/api/todos", { method: "POST", body: JSON.stringify({ title }) }),
+  spotifyControl: (action: string, volume?: number) =>
+    request("/api/spotify/control", { method: "POST", body: JSON.stringify({ action, volume }) }),
+  spotifyTransfer: (deviceId: string) =>
+    request("/api/spotify/transfer", { method: "POST", body: JSON.stringify({ deviceId }) }),
+  setSkin: (skin: string) => request("/api/settings", { method: "POST", body: JSON.stringify({ skin }) }),
+};

@@ -1,0 +1,227 @@
+import type {
+  CalendarSnapshot,
+  CityWeather,
+  ClimateSnapshot,
+  CountdownSnapshot,
+  DashboardConfig,
+  DeparturesSnapshot,
+  PhotosSnapshot,
+  ShoppingSnapshot,
+  SpotifySnapshot,
+  WeatherCondition,
+  WeatherSnapshot,
+} from "@home/shared";
+import { daysUntil, weddingMilestone } from "@home/shared";
+
+const CONDITIONS: Record<string, { temperature: number; condition: WeatherCondition; label: string; feelsLike: number; windKmh: number; humidity: number }> = {
+  dusseldorf: { temperature: 4, condition: "rain", label: "Lluvia", feelsLike: 1, windKmh: 22, humidity: 86 },
+  chascomus: { temperature: 27, condition: "partly", label: "Parcial", feelsLike: 29, windKmh: 14, humidity: 62 },
+  barcelona: { temperature: 13, condition: "clear", label: "Despejado", feelsLike: 12, windKmh: 9, humidity: 58 },
+  miggiano: { temperature: 11, condition: "cloudy", label: "Nublado", feelsLike: 10, windKmh: 16, humidity: 71 },
+};
+
+export function mockWeather(config: DashboardConfig, now = new Date()): WeatherSnapshot {
+  return {
+    updatedAt: now.toISOString(),
+    cities: config.cities.map((city) => cityWeather(city.id, city.name, city.primary, city.detail, now)),
+  };
+}
+
+function cityWeather(
+  id: string,
+  name: string,
+  primary: boolean,
+  detail: "current" | "extended",
+  now: Date,
+): CityWeather {
+  const base = CONDITIONS[id] ?? CONDITIONS.dusseldorf!;
+  const current = {
+    temperature: base.temperature,
+    condition: base.condition,
+    label: base.label,
+    ...(detail === "extended"
+      ? { feelsLike: base.feelsLike, windKmh: base.windKmh, humidity: base.humidity }
+      : {}),
+  };
+  if (detail !== "extended") {
+    return { id, name, primary, detail, current };
+  }
+  const hourly = Array.from({ length: 12 }, (_, index) => {
+    const time = new Date(now.getTime() + index * 3_600_000);
+    const hour = time.getHours();
+    return {
+      time: time.toISOString(),
+      temperature: base.temperature + Math.round(Math.sin(index / 2) * 2) - (hour < 8 ? 1 : 0),
+      condition: (index < 3 ? "rain" : index < 7 ? "cloudy" : "partly") as WeatherCondition,
+      precipProb: index < 4 ? 70 - index * 8 : 20,
+    };
+  });
+  const daily = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(now.getTime() + index * 86_400_000);
+    const labels = ["Lluvia", "Nubes", "Claros", "Despejado", "Chubascos", "Nubes", "Claros"];
+    const conditions: WeatherCondition[] = ["rain", "cloudy", "partly", "clear", "rain", "cloudy", "partly"];
+    return {
+      date: date.toISOString().slice(0, 10),
+      min: 1 + (index % 3),
+      max: 5 + (index % 4),
+      condition: conditions[index] ?? "cloudy",
+      label: labels[index] ?? "Nubes",
+      precipProb: index === 0 || index === 4 ? 65 : 25,
+    };
+  });
+  return { id, name, primary, detail, current, hourly, daily };
+}
+
+export function mockCalendar(now = new Date()): CalendarSnapshot {
+  const day = (offset: number, hour: number, minute = 0) => {
+    const date = new Date(now);
+    date.setDate(date.getDate() + offset);
+    date.setHours(hour, minute, 0, 0);
+    return date.toISOString();
+  };
+  return {
+    events: [
+      { id: "e1", title: "Mercado de invierno", start: day(0, 17), end: day(0, 19), allDay: false, calendar: "agenda" },
+      { id: "e2", title: "Llamada con la familia", start: day(0, 20, 30), end: day(0, 21), allDay: false, calendar: "agenda" },
+      { id: "e3", title: "Dentista", start: day(1, 9, 15), end: day(1, 10), allDay: false, calendar: "agenda" },
+      { id: "e4", title: "Prueba del traje", start: day(3, 11), end: day(3, 12, 30), allDay: false, calendar: "agenda" },
+      { id: "e5", title: "Cena de ensayo", start: day(6, 21), end: day(6, 23), allDay: false, calendar: "agenda" },
+    ],
+  };
+}
+
+export function mockCountdowns(config: DashboardConfig, now = new Date()): CountdownSnapshot {
+  const items = [
+    { id: "c1", title: "Vuelos a Buenos Aires", date: shift(now, 46) },
+    { id: "c2", title: "Prueba de menú", date: shift(now, 88) },
+    { id: "c3", title: config.wedding.title, date: config.wedding.date },
+  ];
+  return {
+    items: items.map((item) => ({
+      ...item,
+      daysRemaining: daysUntil(item.date, now, config.timezone),
+    })),
+  };
+}
+
+function shift(now: Date, days: number): string {
+  const date = new Date(now.getTime() + days * 86_400_000);
+  return date.toISOString().slice(0, 10);
+}
+
+export function mockShopping(): ShoppingSnapshot {
+  return {
+    items: [
+      { id: "s1", title: "Leche", done: false },
+      { id: "s2", title: "Tomates", done: false },
+      { id: "s3", title: "Café", done: true },
+      { id: "s4", title: "Pan", done: false },
+      { id: "s5", title: "Limones", done: false },
+    ],
+  };
+}
+
+export function mockClimate(config: DashboardConfig): ClimateSnapshot {
+  const names = ["Salón", "Dormitorio", "Despacho"];
+  const current = [20.5, 19.0, 21.0];
+  const target = [21.5, 19.5, 20.0];
+  return {
+    devices: config.homeAssistant.climates.map((entityId, index) => ({
+      entityId,
+      name: names[index] ?? entityId,
+      current: current[index] ?? 20,
+      target: target[index] ?? 20,
+      state: (target[index] ?? 20) > (current[index] ?? 20) ? "heat" : "idle",
+    })),
+  };
+}
+
+export function mockSpotify(): SpotifySnapshot {
+  return {
+    playing: true,
+    title: "Lontano, lontano",
+    artist: "Luigi Tenco",
+    album: "Ti ricorderai",
+    progressMs: 74_000,
+    durationMs: 198_000,
+    volume: 42,
+    artwork: "mock-artwork",
+    devices: [
+      { id: "marco", name: "Marco", active: true },
+      { id: "salon", name: "Salón", active: false },
+      { id: "movil", name: "Móvil", active: false },
+    ],
+  };
+}
+
+export function mockDepartures(config: DashboardConfig): DeparturesSnapshot {
+  return {
+    stopName: config.stops[0]?.name ?? "Parada",
+    departures: [
+      { id: "d1", line: "U79", destination: "Duisburg Meiderich", minutes: 3, delayMinutes: 0 },
+      { id: "d2", line: "701", destination: "Rath S", minutes: 6, delayMinutes: 1 },
+      { id: "d3", line: "U78", destination: "Merkur Spiel-Arena", minutes: 9, delayMinutes: 0 },
+      { id: "d4", line: "S6", destination: "Essen Hbf", minutes: 12, delayMinutes: 2 },
+    ],
+  };
+}
+
+export function mockPhotos(): PhotosSnapshot {
+  return {
+    items: [
+      { id: "p1", title: "Chascomús" },
+      { id: "p2", title: "Barcelona" },
+      { id: "p3", title: "Miggiano" },
+      { id: "p4", title: "Düsseldorf" },
+      { id: "p5", title: "Laguna" },
+      { id: "p6", title: "Mesa" },
+    ],
+  };
+}
+
+export function weddingSnapshot(config: DashboardConfig, now = new Date()) {
+  const daysRemaining = daysUntil(config.wedding.date, now, config.timezone);
+  return {
+    title: config.wedding.title,
+    date: config.wedding.date,
+    daysRemaining,
+    milestone: weddingMilestone(daysRemaining),
+  };
+}
+
+export function photoSvg(id: string, title: string): string {
+  const palettes: Record<string, [string, string, string]> = {
+    p1: ["#1b3a4b", "#d9a066", "#f2e8d5"],
+    p2: ["#16324f", "#e07a5f", "#f4f1de"],
+    p3: ["#2f3d2f", "#c9844a", "#f6efe4"],
+    p4: ["#1a1a1a", "#d71921", "#f5f5f5"],
+    p5: ["#243b53", "#7aa2b8", "#e8eef2"],
+    p6: ["#3d2b1f", "#c4a574", "#f7f1e8"],
+  };
+  const [a, b, c] = palettes[id] ?? palettes.p1!;
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800">
+  <rect width="1280" height="800" fill="${a}"/>
+  <circle cx="980" cy="180" r="120" fill="${b}"/>
+  <path d="M0 520 C 220 430, 420 610, 680 500 C 900 410, 1080 560, 1280 470 L 1280 800 L 0 800 Z" fill="${b}" opacity="0.85"/>
+  <path d="M0 620 C 260 560, 520 700, 820 600 C 1020 530, 1160 640, 1280 590 L 1280 800 L 0 800 Z" fill="${c}" opacity="0.9"/>
+  <text x="64" y="720" fill="${c}" font-family="Inter, sans-serif" font-size="42">${escapeXml(title)}</text>
+</svg>`;
+}
+
+function escapeXml(value: string): string {
+  return value.replace(/[<>&'"]/g, (char) => {
+    switch (char) {
+      case "<":
+        return "&lt;";
+      case ">":
+        return "&gt;";
+      case "&":
+        return "&amp;";
+      case "'":
+        return "&apos;";
+      default:
+        return "&quot;";
+    }
+  });
+}
