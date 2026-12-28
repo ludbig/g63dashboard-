@@ -220,6 +220,8 @@ export interface DashboardSnapshot {
   todos: TodoSnapshot;
   spotify: SpotifySnapshot;
   departures: DeparturesSnapshot;
+  stationBoard: DeparturesSnapshot;
+  workBoard: DeparturesSnapshot;
   photos: PhotosSnapshot;
   settings: SettingsSnapshot;
 }

@@ -20,7 +20,11 @@ const db = openDb(process.env.DB_PATH ?? resolve(process.cwd(), "../../data/db/d
 const presets = new PresetStore(db, config);
 const holder: { store?: DashboardStore } = {};
 const transit = new TransitService(config, presets, new VrrClient({ timeZone: config.timezone }), () => holder.store?.notify());
-const store = new DashboardStore(db, config, () => transit.snapshot());
+const store = new DashboardStore(db, config, () => ({
+  departures: transit.snapshot(),
+  stationBoard: transit.board("todas"),
+  workBoard: transit.board("trabajo"),
+}));
 holder.store = store;
 transit.start();
 const webRoot = resolve(process.cwd(), "../web/dist");

@@ -30,7 +30,10 @@ export class DashboardStore {
   constructor(
     private readonly db: Database.Database,
     private readonly config: DashboardConfig,
-    private readonly departures: () => DashboardSnapshot["departures"] = () => mockDepartures(config),
+    private readonly boards: () => Pick<DashboardSnapshot, "departures" | "stationBoard" | "workBoard"> = () => {
+      const board = mockDepartures(config);
+      return { departures: board, stationBoard: board, workBoard: board };
+    },
   ) {
     this.shopping = mockShopping();
     this.climate = mockClimate(config);
@@ -43,13 +46,13 @@ export class DashboardStore {
     return {
       weather: mockWeather(this.config),
       wedding: weddingSnapshot(this.config),
-      calendar: mockCalendar(),
+      calendar: mockCalendar(new Date(), this.config.timezone),
       countdowns: mockCountdowns(this.config),
       shopping: this.shopping,
       climate: this.climate,
       todos: this.todos(),
       spotify: this.tickSpotify(),
-      departures: this.departures(),
+      ...this.boards(),
       photos: mockPhotos(),
       settings: this.settings(),
     };

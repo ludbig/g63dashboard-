@@ -1,0 +1,108 @@
+import type { DashboardSnapshot } from "@home/shared";
+import { api } from "../api";
+
+export function SpotifyWidget({
+  snap,
+  onChange,
+  compact = false,
+}: {
+  snap: DashboardSnapshot;
+  onChange: (snap: DashboardSnapshot) => void;
+  compact?: boolean;
+}) {
+  const progress = Math.round((snap.spotify.progressMs / Math.max(1, snap.spotify.durationMs)) * 100);
+  const run = (action: "play" | "pause" | "next" | "previous" | "volume", volume?: number) => {
+    void api.spotifyControl(action, volume).then(() => api.snapshot().then(onChange));
+  };
+  return (
+    <section className={compact ? "card spotify-widget compact" : "card spotify-widget"}>
+      <div className="spotify-now">
+        <div className="art" />
+        <div>
+          <div>{snap.spotify.title}</div>
+          <div className="muted">{snap.spotify.artist}</div>
+        </div>
+      </div>
+      <div className="progress">
+        <span style={{ width: `${progress}%` }} />
+      </div>
+      <div className="spotify-controls">
+        <button className="icon-btn" aria-label="Anterior" onClick={() => run("previous")}>
+          <PrevIcon />
+        </button>
+        <button
+          className="icon-btn accent-btn"
+          aria-label={snap.spotify.playing ? "Pausa" : "Play"}
+          onClick={() => run(snap.spotify.playing ? "pause" : "play")}
+        >
+          {snap.spotify.playing ? <PauseIcon /> : <PlayIcon />}
+        </button>
+        <button className="icon-btn" aria-label="Siguiente" onClick={() => run("next")}>
+          <NextIcon />
+        </button>
+        <button className="icon-btn" aria-label="Bajar volumen" onClick={() => run("volume", snap.spotify.volume - 5)}>
+          <VolDownIcon />
+        </button>
+        <button className="icon-btn" aria-label="Subir volumen" onClick={() => run("volume", snap.spotify.volume + 5)}>
+          <VolUpIcon />
+        </button>
+      </div>
+      {!compact && (
+        <div className="spotify-devices">
+          {snap.spotify.devices.map((device) => (
+            <button
+              key={device.id}
+              className={device.active ? "chip active" : "chip"}
+              onClick={() => void api.spotifyTransfer(device.id).then(() => api.snapshot().then(onChange))}
+            >
+              {device.name}
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function PrevIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path d="M6 6v12M18 6l-8 6 8 6z" />
+    </svg>
+  );
+}
+function NextIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path d="M18 6v12M6 6l8 6-8 6z" />
+    </svg>
+  );
+}
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path d="M8 6l10 6-10 6z" />
+    </svg>
+  );
+}
+function PauseIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path d="M8 6v12M16 6v12" />
+    </svg>
+  );
+}
+function VolDownIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path d="M4 10v4h3l4 3V7L7 10H4zM16 10l4 4M20 10l-4 4" />
+    </svg>
+  );
+}
+function VolUpIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path d="M4 10v4h3l4 3V7L7 10H4zM16 9a4 4 0 0 1 0 6M18.5 7a7 7 0 0 1 0 10" />
+    </svg>
+  );
+}

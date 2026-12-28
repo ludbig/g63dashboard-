@@ -72,13 +72,8 @@ function cityWeather(
   return { id, name, primary, detail, current, hourly, daily };
 }
 
-export function mockCalendar(now = new Date()): CalendarSnapshot {
-  const day = (offset: number, hour: number, minute = 0) => {
-    const date = new Date(now);
-    date.setDate(date.getDate() + offset);
-    date.setHours(hour, minute, 0, 0);
-    return date.toISOString();
-  };
+export function mockCalendar(now = new Date(), timeZone = "Europe/Berlin"): CalendarSnapshot {
+  const day = (offset: number, hour: number, minute = 0) => zonedIso(now, timeZone, offset, hour, minute);
   return {
     events: [
       { id: "e1", title: "Mercado de invierno", start: day(0, 17), end: day(0, 19), allDay: false, calendar: "agenda" },
@@ -227,6 +222,35 @@ export function photoSvg(id: string, title: string): string {
   <path d="M0 620 C 260 560, 520 700, 820 600 C 1020 530, 1160 640, 1280 590 L 1280 800 L 0 800 Z" fill="${c}" opacity="0.9"/>
   <text x="64" y="720" fill="${c}" font-family="Inter, sans-serif" font-size="42">${escapeXml(title)}</text>
 </svg>`;
+}
+
+function zonedIso(now: Date, timeZone: string, dayOffset: number, hour: number, minute: number): string {
+  const key = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+  const [year, month, day] = key.split("-").map(Number);
+  const utcGuess = Date.UTC(year ?? 1970, (month ?? 1) - 1, (day ?? 1) + dayOffset, hour, minute);
+  const offset = zoneOffsetMs(new Date(utcGuess), timeZone);
+  return new Date(utcGuess - offset).toISOString();
+}
+
+function zoneOffsetMs(date: Date, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).formatToParts(date);
+  const value = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((part) => part.type === type)?.value ?? "0");
+  const asUtc = Date.UTC(value("year"), value("month") - 1, value("day"), value("hour") % 24, value("minute"), value("second"));
+  return asUtc - date.getTime();
 }
 
 function escapeXml(value: string): string {

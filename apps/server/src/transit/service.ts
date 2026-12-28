@@ -6,6 +6,7 @@ const BOARD_SIZE = 10;
 
 export class TransitService {
   private current: DeparturesSnapshot;
+  private boards = new Map<string, DeparturesSnapshot>();
   private timer: ReturnType<typeof setInterval> | undefined;
   private inflight: Promise<void> | undefined;
 
@@ -20,6 +21,13 @@ export class TransitService {
 
   snapshot(): DeparturesSnapshot {
     return this.current;
+  }
+
+  board(id: string): DeparturesSnapshot {
+    const cached = this.boards.get(id);
+    if (cached) return cached;
+    const preset = this.presets.get(id) ?? this.presets.active();
+    return emptySnapshot(this.config, this.presets, preset);
   }
 
   start(): void {
@@ -69,7 +77,15 @@ export class TransitService {
   }
 
   private async load(): Promise<void> {
-    const preset = this.presets.active();
+    const ids = new Set(["todas", "trabajo", this.presets.active().id]);
+    await Promise.all([...ids].map((id) => this.loadOne(id)));
+    this.current = this.board(this.presets.active().id);
+    this.onChange();
+  }
+
+  private async loadOne(id: string): Promise<void> {
+    const preset = this.presets.get(id);
+    if (!preset) return;
     const presets = this.presets.list();
     const now = new Date();
     try {
@@ -77,7 +93,7 @@ export class TransitService {
         const journeys = (await this.client.journeys(preset.originStopId, preset.destinationStopId, BOARD_SIZE, now)).sort(
           (a, b) => Date.parse(a.departureEstimated) - Date.parse(b.departureEstimated),
         );
-        this.current = {
+        this.boards.set(id, {
           stopName: preset.destinationName ? `${preset.originName} → ${preset.destinationName}` : preset.originName,
           updatedAt: now.toISOString(),
           stale: false,
@@ -87,12 +103,12 @@ export class TransitService {
           mode: "journeys",
           departures: [],
           journeys,
-        };
+        });
       } else {
         const departures = (await this.client.departures(preset.originStopId, BOARD_SIZE, now)).sort(
           (a, b) => Date.parse(a.estimatedAt) - Date.parse(b.estimatedAt),
         );
-        this.current = {
+        this.boards.set(id, {
           stopName: preset.originName,
           updatedAt: now.toISOString(),
           stale: false,
@@ -102,23 +118,17 @@ export class TransitService {
           mode: "departures",
           departures,
           journeys: [],
-        };
+        });
       }
     } catch (error) {
       console.error("No se pudo actualizar el transporte", error);
-      this.current = {
-        ...this.current,
-        stale: true,
-        preset,
-        presets,
-      };
+      const previous = this.boards.get(id) ?? emptySnapshot(this.config, this.presets, preset);
+      this.boards.set(id, { ...previous, stale: true, preset, presets });
     }
-    this.onChange();
   }
 }
 
-function emptySnapshot(config: DashboardConfig, presets: PresetStore): DeparturesSnapshot {
-  const preset = presets.active();
+function emptySnapshot(config: DashboardConfig, presets: PresetStore, preset = presets.active()): DeparturesSnapshot {
   return {
     stopName: preset.originName,
     updatedAt: new Date(0).toISOString(),

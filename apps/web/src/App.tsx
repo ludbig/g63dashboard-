@@ -2,8 +2,11 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { countdownParts, type CityWeather, type DashboardSnapshot } from "@home/shared";
 import { getSkin, skinStyle, skins } from "@home/skins";
 import { api, type PublicConfig } from "./api";
+import { CityStrip, DusseldorfCard } from "./home/CityStrip";
+import { HomeTransit } from "./home/HomeTransit";
+import { SpotifyWidget } from "./home/SpotifyWidget";
+import { TodayCard } from "./home/TodayCard";
 import { TransitPanel } from "./transit/TransitPanel";
-import { liveMinutes } from "./transit/time";
 
 type Screen = "home" | "house" | "weather" | "agenda" | "photos";
 
@@ -91,7 +94,7 @@ function Kiosk() {
                   setScreen("weather");
                   setForecastOpen(true);
                 }}
-                onOpenTransit={() => setTransitOpen(true)}
+                onSpotify={setSnap}
               />
             )}
             {screen === "house" && !transitOpen && <House snap={snap} onChange={setSnap} />}
@@ -163,27 +166,25 @@ function Home({
   config,
   now,
   onOpenForecast,
-  onOpenTransit,
+  onSpotify,
 }: {
   snap: DashboardSnapshot;
   config: PublicConfig;
   now: Date;
   onOpenForecast: () => void;
-  onOpenTransit: () => void;
+  onSpotify: (snap: DashboardSnapshot) => void;
 }) {
   const primary = snap.weather.cities.find((city) => city.primary) ?? snap.weather.cities[0];
-  const next = snap.calendar.events[0];
-  const journey = snap.departures.journeys[0];
-  const departure = snap.departures.departures[0];
-  const nextRide = journey?.legs.find((leg) => !leg.walk);
   const parts = countdownParts(config.wedding.date, now, config.timezone);
   return (
     <div className="home">
-      <section className="card clock-card">
-        <div className="muted">{dayMoment(now, config.timezone)}</div>
-        <div className="display clock-time">{formatTime(now, config.timezone)}</div>
-        <div>{formatDate(now, config.timezone, config.locale)}</div>
-      </section>
+      <TodayCard
+        now={now}
+        timeZone={config.timezone}
+        locale={config.locale}
+        city={primary}
+        events={snap.calendar.events}
+      />
       <section className="card wedding-card">
         <div>
           <div className="muted">Cuenta atrás</div>
@@ -202,62 +203,11 @@ function Home({
           {snap.wedding.milestone && <div className="accent">{snap.wedding.milestone}</div>}
         </div>
       </section>
-      <div className="side-stack">
-        <button className="card" style={{ textAlign: "left", color: "inherit" }} onClick={onOpenForecast}>
-          <div className="muted">{primary?.name}</div>
-          <div className="display" style={{ fontSize: 48 }}>
-            {primary?.current.temperature}°
-          </div>
-          <div>{primary?.current.label}</div>
-          <div className="muted">
-            Sensación {primary?.current.feelsLike}° · Viento {primary?.current.windKmh} km/h
-          </div>
-        </button>
-        <section className="card">
-          <div className="muted">Ahora suena</div>
-          <div style={{ display: "flex", gap: 12, marginTop: 8 }}>
-            <div className="art" />
-            <div>
-              <div>{snap.spotify.title}</div>
-              <div className="muted">{snap.spotify.artist}</div>
-            </div>
-          </div>
-        </section>
-      </div>
-      <div className="bottom-row">
-        <section className="card">
-          <div className="muted">Próximo evento</div>
-          <div style={{ fontSize: 22, marginTop: 6 }}>{next?.title ?? "Nada en agenda"}</div>
-          <div className="muted">{next ? formatEvent(next.start, config.timezone) : ""}</div>
-        </section>
-        <button className="card" style={{ textAlign: "left", color: "inherit" }} onClick={onOpenTransit}>
-          <div className="muted">{snap.departures.preset.name}</div>
-          <div className="display" style={{ fontSize: 32 }}>
-            {journey && nextRide
-              ? `${nextRide.line} · ${liveMinutes(journey.departureEstimated, now)} min`
-              : departure
-                ? `${departure.line} · ${liveMinutes(departure.estimatedAt, now)} min`
-                : "Sin salidas"}
-          </div>
-          <div className="muted">
-            {journey
-              ? journey.direct
-                ? `Directo · ${nextRide?.destination ?? ""}`
-                : `${journey.transfers} transbordo · llega ${journey.legs.at(-1)?.to ?? ""}`
-              : (departure?.destination ?? snap.departures.stopName)}
-          </div>
-        </button>
-        <section className="card">
-          <div className="muted">Otras ciudades</div>
-          {snap.weather.cities
-            .filter((city) => !city.primary)
-            .map((city) => (
-              <div key={city.id} style={{ display: "flex", justifyContent: "space-between", marginTop: 6 }}>
-                <span>{city.name}</span>
-                <span className="display">{city.current.temperature}°</span>
-              </div>
-            ))}
-        </section>
+      <HomeTransit station={snap.stationBoard} work={snap.workBoard} now={now} timeZone={config.timezone} />
+      <div className="home-foot">
+        <DusseldorfCard city={primary} onOpen={onOpenForecast} />
+        <CityStrip cities={snap.weather.cities} />
+        <SpotifyWidget snap={snap} onChange={onSpotify} compact />
       </div>
     </div>
   );
@@ -342,62 +292,8 @@ function House({ snap, onChange }: { snap: DashboardSnapshot; onChange: (snap: D
             </button>
           ))}
         </div>
-        <SpotifyPanel snap={snap} onChange={onChange} />
+        <SpotifyWidget snap={snap} onChange={onChange} />
       </section>
-    </div>
-  );
-}
-
-function SpotifyPanel({ snap, onChange }: { snap: DashboardSnapshot; onChange: (snap: DashboardSnapshot) => void }) {
-  const progress = Math.round((snap.spotify.progressMs / snap.spotify.durationMs) * 100);
-  return (
-    <div style={{ marginTop: 18 }}>
-      <h2 className="display">Spotify</h2>
-      <div>
-        {snap.spotify.title} · {snap.spotify.artist}
-      </div>
-      <div className="progress">
-        <span style={{ width: `${progress}%` }} />
-      </div>
-      <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-        <button className="chip" onClick={() => void api.spotifyControl("previous").then(() => api.snapshot().then(onChange))}>
-          Anterior
-        </button>
-        <button
-          className="chip"
-          onClick={() =>
-            void api.spotifyControl(snap.spotify.playing ? "pause" : "play").then(() => api.snapshot().then(onChange))
-          }
-        >
-          {snap.spotify.playing ? "Pausa" : "Play"}
-        </button>
-        <button className="chip" onClick={() => void api.spotifyControl("next").then(() => api.snapshot().then(onChange))}>
-          Siguiente
-        </button>
-        <button
-          className="chip"
-          onClick={() => void api.spotifyControl("volume", snap.spotify.volume - 5).then(() => api.snapshot().then(onChange))}
-        >
-          Vol −
-        </button>
-        <button
-          className="chip"
-          onClick={() => void api.spotifyControl("volume", snap.spotify.volume + 5).then(() => api.snapshot().then(onChange))}
-        >
-          Vol +
-        </button>
-      </div>
-      <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-        {snap.spotify.devices.map((device) => (
-          <button
-            key={device.id}
-            className={device.active ? "chip active" : "chip"}
-            onClick={() => void api.spotifyTransfer(device.id).then(() => api.snapshot().then(onChange))}
-          >
-            {device.name}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }
@@ -594,24 +490,8 @@ function MobileTodos() {
   );
 }
 
-function formatTime(now: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat("es-ES", { timeZone, hour: "2-digit", minute: "2-digit", hour12: false }).format(now);
-}
-
-function formatDate(now: Date, timeZone: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, { timeZone, weekday: "long", day: "numeric", month: "long" }).format(now);
-}
-
 function formatEvent(iso: string, timeZone: string): string {
   return new Intl.DateTimeFormat("es-ES", { timeZone, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso));
-}
-
-function dayMoment(now: Date, timeZone: string): string {
-  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", hour12: false }).format(now));
-  if (hour < 7) return "Noche";
-  if (hour < 13) return "Mañana";
-  if (hour < 20) return "Tarde";
-  return "Noche";
 }
 
 function nightOpacity(now: Date, config: PublicConfig): number {

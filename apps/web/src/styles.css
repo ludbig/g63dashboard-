@@ -126,35 +126,213 @@ input {
 .home {
   height: 100%;
   display: grid;
-  grid-template-columns: 280px 1fr 340px;
-  grid-template-rows: 1fr 168px;
-  gap: 14px;
+  grid-template-columns: 318px minmax(0, 1fr) 430px;
+  grid-template-rows: minmax(0, 1fr) 118px;
+  gap: 12px;
 }
 
-.clock-card,
+.today-card,
 .wedding-card,
-.side-stack,
-.bottom-row {
+.home-transit,
+.home-foot {
   min-height: 0;
 }
 
-.side-stack {
+.home-transit {
+  grid-column: 3;
+  grid-row: 1 / span 2;
   display: grid;
-  grid-template-rows: 1.15fr 0.85fr;
-  gap: 14px;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px;
 }
 
-.bottom-row {
-  grid-column: 1 / -1;
+.home-foot {
+  grid-column: 1 / span 2;
   display: grid;
-  grid-template-columns: 1.2fr 1fr 1fr;
-  gap: 14px;
+  grid-template-columns: 150px minmax(0, 1fr) 250px;
+  gap: 12px;
 }
 
 .clock-time {
-  font-size: 72px;
+  font-size: 64px;
   line-height: 0.9;
-  margin: 8px 0;
+  margin: 4px 0;
+}
+
+.today-card {
+  display: grid;
+  grid-template-rows: auto auto auto auto auto;
+  align-content: start;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.today-date {
+  font-size: 15px;
+}
+
+.hour-strip {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.hour-cell {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.agenda-mini {
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.agenda-line {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 8px;
+  font-size: 14px;
+  margin-top: 3px;
+}
+
+.dus-card,
+.city-strip,
+.spotify-widget {
+  min-height: 0;
+  text-align: left;
+  color: inherit;
+}
+
+.dus-card {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+}
+
+.dus-icons,
+.city-col {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dus-range {
+  font-size: 28px;
+}
+
+.city-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.city-col {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.city-code {
+  font-size: 22px;
+  letter-spacing: 0.08em;
+}
+
+.weather-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.spotify-widget {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+}
+
+.spotify-now {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+
+.spotify-now .art {
+  width: 36px;
+  height: 36px;
+}
+
+.spotify-controls,
+.spotify-devices {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: var(--line) solid var(--border);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.icon-btn svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-btn.accent-btn {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.home-transit-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.home-transit .transit-scroll {
+  max-height: none;
+}
+
+.home-transit .transit-row {
+  min-height: 52px;
+  grid-template-columns: 58px 1fr auto;
+  padding: 6px 8px;
+}
+
+.home-transit .journey-row {
+  min-height: 78px;
+  align-items: start;
+}
+
+.home-transit .journey-legs,
+.home-transit .journey-row .muted {
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.home-transit .transit-line,
+.home-transit .transit-min {
+  font-size: 22px;
 }
 
 .wedding-card {
@@ -177,15 +355,15 @@ input {
 }
 
 .wedding-days {
-  font-size: 148px;
+  font-size: 132px;
   line-height: 0.82;
   margin: 8px 0 0;
 }
 
 .wedding-hms {
   display: flex;
-  gap: 18px;
-  font-size: 28px;
+  gap: 14px;
+  font-size: 24px;
 }
 
 .grid-2 {
