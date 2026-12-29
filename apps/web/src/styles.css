@@ -134,39 +134,39 @@ input {
 .home {
   height: 100%;
   display: grid;
-  grid-template-columns: 292px minmax(0, 1fr) 368px;
+  grid-template-columns: 300px minmax(0, 1fr) 332px;
   grid-template-rows: minmax(0, 1fr);
   gap: 14px;
 }
 
-.home > .today-card {
-  grid-column: 1;
-  grid-row: 1;
+.home-left,
+.home-center,
+.home-side,
+.today-card,
+.agenda-card,
+.wedding-card,
+.home-tasks,
+.home-transit,
+.thermo-strip,
+.home-photos {
+  min-height: 0;
 }
 
-.home-center {
-  min-height: 0;
-  grid-column: 2;
-  grid-row: 1;
+.home-left {
   display: grid;
-  grid-template-rows: 196px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 14px;
 }
 
-.today-card,
-.wedding-card,
-.home-transit,
-.home-side,
-.home-center,
-.thermo-strip {
-  min-height: 0;
+.home-center {
+  display: grid;
+  grid-template-rows: 148px minmax(0, 1fr) 188px;
+  gap: 14px;
 }
 
 .home-side {
-  grid-column: 3;
-  grid-row: 1;
   display: grid;
-  grid-template-rows: 196px auto minmax(0, 1fr);
+  grid-template-rows: 196px minmax(0, 1fr);
   gap: 14px;
 }
 
@@ -179,120 +179,138 @@ input {
 }
 
 .clock-time {
-  font-size: 76px;
+  font-size: 72px;
   line-height: 0.86;
   margin: 0;
 }
 
 .today-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
   gap: 12px;
   overflow: hidden;
-  padding: 18px 14px 14px;
+  padding: 18px 16px 14px;
+}
+
+.today-card:before,
+.wedding-card:before {
+  content: "";
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
 .today-date {
-  font-size: 16px;
+  font-size: 15px;
   margin-top: 8px;
+  color: var(--muted);
 }
 
-.today-weather {
-  display: grid;
-  gap: 16px;
-}
-
-.today-now {
+.duss-now {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
   width: 100%;
-  padding: 0;
+  min-height: 92px;
+  padding: 12px 14px;
   border: 0;
-  background: transparent;
+  border-radius: 16px;
+  background-color: #101010;
+  background-image: radial-gradient(#2a2a2a 1px, transparent 1px);
+  background-size: 7px 7px;
   color: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.today-temp {
-  font-size: 32px;
-  line-height: 1;
-}
-
-.today-place {
-  margin-left: auto;
+.duss-code {
   font-size: 13px;
+  letter-spacing: 0.14em;
 }
 
-.hour-strip,
-.day-strip {
-  --wx-gap: 4px;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 6 * var(--wx-gap)) / 7);
-  gap: var(--wx-gap);
+.duss-temp {
+  font-size: 42px;
+  line-height: 1;
+  margin-top: 4px;
 }
 
 .hour-strip {
+  --wx-gap: 2px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 5 * var(--wx-gap)) / 6);
+  gap: var(--wx-gap);
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  padding-bottom: 2px;
 }
 
-.hour-cell,
-.day-cell {
+.hour-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.hour-cell {
   display: grid;
   justify-items: center;
-  gap: 5px;
-  padding: 2px 0;
+  gap: 4px;
   font-size: 12px;
   scroll-snap-align: start;
-}
-
-.day-range {
-  display: flex;
-  gap: 2px;
-  justify-content: center;
-  font-size: 11px;
-  line-height: 1;
-  white-space: nowrap;
 }
 
 .other-cities {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  padding-top: 8px;
+  margin-top: auto;
   border-top: var(--line) solid var(--border);
 }
 
 .other-city {
   display: grid;
   justify-items: center;
-  gap: 3px;
+  gap: 4px;
+  padding: 10px 0 2px;
+  font-size: 16px;
+}
+
+.other-city + .other-city {
+  border-left: var(--line) solid var(--border);
+}
+
+.agenda-card {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 16px 16px 14px;
+  overflow: auto;
+}
+
+.agenda-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 15px;
 }
 
-.agenda-mini {
-  min-height: 0;
-  overflow: auto;
-  display: grid;
-  align-content: start;
-  gap: 12px;
-  padding-top: 12px;
-  border-top: var(--line) solid var(--border);
+.agenda-label:before {
+  content: "";
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--accent);
 }
 
 .agenda-line {
   display: grid;
-  grid-template-columns: 54px 1fr;
+  grid-template-columns: 52px 1fr;
   gap: 10px;
   font-size: 15px;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .spotify-widget {
@@ -321,22 +339,38 @@ input {
   padding: 22px 20px;
 }
 
-.home-side .spotify-widget {
+.home-spotify {
   height: 100%;
+  align-content: center;
+  gap: 10px;
+  padding: 14px 16px 12px;
 }
 
-.home-side .spotify-controls {
-  justify-content: space-between;
-  padding-top: 4px;
-}
-
-.home-side .spotify-now .art {
+.home-spotify .spotify-now .art {
   width: 52px;
   height: 52px;
+  border-radius: 12px;
 }
 
-.home-side .spotify-copy > div:first-child {
-  font-size: 20px;
+.spotify-bar {
+  display: contents;
+}
+
+.home-spotify .spotify-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.home-spotify .spotify-controls {
+  justify-content: flex-start;
+  gap: 0;
+}
+
+.home-spotify .chip {
+  min-height: 32px;
+  padding: 0 10px;
 }
 
 .spotify-now {
@@ -502,16 +536,6 @@ input {
   text-align: right;
 }
 
-.wedding-card:before {
-  content: "";
-  position: absolute;
-  right: 18px;
-  top: 18px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--accent);
-}
 
 .wedding-days {
   font-size: 72px;
@@ -528,8 +552,8 @@ input {
 }
 
 .home-photos {
-  aspect-ratio: 16 / 9;
   width: 100%;
+  height: 100%;
   padding: 0;
   overflow: hidden;
 }
@@ -569,7 +593,44 @@ input {
 
 .home-tasks-filters {
   display: flex;
-  gap: 12px;
+  gap: 8px;
+}
+
+.task-pill {
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: var(--line) solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.task-pill.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.home-task-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.task-check {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1.5px solid var(--muted);
+  flex: none;
+}
+
+.task-check.done {
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .home-tasks-list {
@@ -599,7 +660,9 @@ input {
 }
 
 .thermo-kicker {
-  padding: 0 4px 4px;
+  padding: 2px 4px 6px;
+  font-size: 22px;
+  letter-spacing: 0.06em;
 }
 
 .thermo-list {

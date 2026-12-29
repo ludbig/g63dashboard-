@@ -18,10 +18,10 @@ export function HomeTasks({
       <div className="home-tasks-head">
         <div className="display home-tasks-title">Tareas</div>
         <div className="home-tasks-filters">
-          <button className={filter === "open" ? "quiet-btn active" : "quiet-btn"} onClick={() => setFilter("open")}>
+          <button className={filter === "open" ? "task-pill active" : "task-pill"} onClick={() => setFilter("open")}>
             Pendientes
           </button>
-          <button className={filter === "done" ? "quiet-btn active" : "quiet-btn"} onClick={() => setFilter("done")}>
+          <button className={filter === "done" ? "task-pill active" : "task-pill"} onClick={() => setFilter("done")}>
             Hechas
           </button>
         </div>
@@ -34,7 +34,10 @@ export function HomeTasks({
             className={item.done ? "home-task done" : "home-task"}
             onClick={() => void api.toggleTodo(item.id).then(onChange)}
           >
-            <span>{item.title}</span>
+            <span className="home-task-title">
+              <span className={item.done ? "task-check done" : "task-check"} aria-hidden="true" />
+              {item.title}
+            </span>
             <span className="muted">{dueLabel(item, timeZone)}</span>
           </button>
         ))}

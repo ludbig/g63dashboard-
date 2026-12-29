@@ -3,7 +3,7 @@ import type { ClimateDevice } from "@home/shared";
 export function ThermostatStrip({ devices }: { devices: ClimateDevice[] }) {
   return (
     <section className="card thermo-strip">
-      <div className="muted thermo-kicker">Casa</div>
+      <div className="thermo-kicker">G.63A</div>
       <div className="thermo-list">
         {devices.map((device) => (
           <div key={device.entityId} className="thermo-row">

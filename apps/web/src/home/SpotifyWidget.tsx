@@ -5,17 +5,19 @@ export function SpotifyWidget({
   snap,
   onChange,
   compact = false,
+  home = false,
 }: {
   snap: DashboardSnapshot;
   onChange: (snap: DashboardSnapshot) => void;
   compact?: boolean;
+  home?: boolean;
 }) {
   const progress = Math.round((snap.spotify.progressMs / Math.max(1, snap.spotify.durationMs)) * 100);
   const run = (action: "play" | "pause" | "next" | "previous" | "volume", volume?: number) => {
     void api.spotifyControl(action, volume).then(() => api.snapshot().then(onChange));
   };
   return (
-    <section className={compact ? "card spotify-widget compact" : "card spotify-widget"}>
+    <section className={home ? "card spotify-widget home-spotify" : compact ? "card spotify-widget compact" : "card spotify-widget"}>
       <div className="spotify-now">
         {!compact && <div className="art" />}
         <div className="spotify-copy">
@@ -26,7 +28,13 @@ export function SpotifyWidget({
       <div className="progress">
         <span style={{ width: `${progress}%` }} />
       </div>
+      <div className={home ? "spotify-bar" : undefined}>
       <div className="spotify-controls">
+        {home && (
+          <button className="icon-btn" aria-label="Aleatorio" type="button">
+            <ShuffleIcon />
+          </button>
+        )}
         <button className="icon-btn" aria-label="Anterior" onClick={() => run("previous")}>
           <PrevIcon />
         </button>
@@ -40,12 +48,20 @@ export function SpotifyWidget({
         <button className="icon-btn" aria-label="Siguiente" onClick={() => run("next")}>
           <NextIcon />
         </button>
-        <button className="icon-btn" aria-label="Bajar volumen" onClick={() => run("volume", snap.spotify.volume - 5)}>
-          <VolDownIcon />
-        </button>
-        <button className="icon-btn" aria-label="Subir volumen" onClick={() => run("volume", snap.spotify.volume + 5)}>
-          <VolUpIcon />
-        </button>
+        {home ? (
+          <button className="icon-btn" aria-label="Repetir" type="button">
+            <RepeatIcon />
+          </button>
+        ) : (
+          <>
+            <button className="icon-btn" aria-label="Bajar volumen" onClick={() => run("volume", snap.spotify.volume - 5)}>
+              <VolDownIcon />
+            </button>
+            <button className="icon-btn" aria-label="Subir volumen" onClick={() => run("volume", snap.spotify.volume + 5)}>
+              <VolUpIcon />
+            </button>
+          </>
+        )}
       </div>
       {!compact && (
         <div className="spotify-devices">
@@ -60,6 +76,7 @@ export function SpotifyWidget({
           ))}
         </div>
       )}
+      </div>
     </section>
   );
 }
@@ -89,6 +106,21 @@ function PauseIcon() {
   return (
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
       <path d="M8 6v12M16 6v12" />
+    </svg>
+  );
+}
+function ShuffleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path d="M4 7h3l10 10h3M4 17h3l3-3M14 7h6M17 4l3 3-3 3M17 14l3 3-3 3" />
+    </svg>
+  );
+}
+function RepeatIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path d="M7 7h9a4 4 0 0 1 0 8h-1M17 17H8a4 4 0 0 1 0-8h1" />
+      <path d="M15 5l2 2-2 2M9 15l-2 2 2 2" />
     </svg>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { countdownParts, type CityWeather, type DashboardSnapshot } from "@home/shared";
 import { getSkin, skinStyle, skins } from "@home/skins";
 import { api, type PublicConfig } from "./api";
+import { AgendaCard } from "./home/AgendaCard";
 import { HomePhotos } from "./home/HomePhotos";
 import { HomeTasks } from "./home/HomeTasks";
 import { HomeTransit } from "./home/HomeTransit";
@@ -205,14 +206,16 @@ function Home({
   const parts = countdownParts(config.wedding.date, new Date(), config.timezone);
   return (
     <div className="home">
-      <TodayCard
-        timeZone={config.timezone}
-        locale={config.locale}
-        city={primary}
-        cities={snap.weather.cities}
-        events={snap.calendar.events}
-        onOpenForecast={onOpenForecast}
-      />
+      <div className="home-left">
+        <TodayCard
+          timeZone={config.timezone}
+          locale={config.locale}
+          city={primary}
+          cities={snap.weather.cities}
+          onOpenForecast={onOpenForecast}
+        />
+        <AgendaCard events={snap.calendar.events} timeZone={config.timezone} />
+      </div>
       <div className="home-center">
         <section className="card wedding-card">
           <div>
@@ -225,11 +228,11 @@ function Home({
           </div>
         </section>
         <HomeTasks todos={snap.todos} timeZone={config.timezone} onChange={onTodos} />
+        <SpotifyWidget snap={snap} onChange={onSpotify} home />
       </div>
       <div className="home-side">
         <ThermostatStrip devices={snap.climate.devices} />
         <HomePhotos photos={snap.photos} active={photosActive} />
-        <SpotifyWidget snap={snap} onChange={onSpotify} />
       </div>
     </div>
   );
