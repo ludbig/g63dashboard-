@@ -24,6 +24,7 @@ export const configSchema = z
       dim: z.number().min(0).max(1),
     }),
     idleReturnSeconds: z.number().int().positive(),
+    mobileUiUrl: z.string().default("http://192.168.0.179:8797/m/todos"),
     weatherRefreshSeconds: z.number().int().min(60).max(3600).default(600),
     calendarRefreshSeconds: z.number().int().min(60).max(3600).default(900),
     cities: z.array(citySchema).min(1),
@@ -53,6 +54,7 @@ export const configSchema = z
       shoppingList: z.string().min(1),
       climates: z.array(z.string().min(1)).length(5),
       temperatureRefreshSeconds: z.number().int().min(15).max(3600).default(60),
+      shoppingRefreshSeconds: z.number().int().min(15).max(3600).default(60),
       temperatureSensors: z
         .array(
           z.object({

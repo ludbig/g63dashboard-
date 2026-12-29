@@ -1338,3 +1338,31 @@ a.chip {
 .task-del:hover {
   color: var(--accent);
 }
+
+.qr-box {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+  opacity: 0.6;
+}
+
+.qr-label {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.task-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-name.done {
+  text-decoration: line-through;
+  opacity: 0.55;
+}

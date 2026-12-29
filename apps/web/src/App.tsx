@@ -9,7 +9,7 @@ import { HomeTasks } from "./home/HomeTasks";
 import { HomeTransit } from "./home/HomeTransit";
 import { SpotifyWidget } from "./home/SpotifyWidget";
 import { TaskEditor } from "./home/TaskEditor";
-import { TemperaturePanel } from "./home/TemperaturePanel";
+import { QrLink } from "./home/QrLink";
 import { ThermostatStrip } from "./home/ThermostatStrip";
 import { TodayCard } from "./home/TodayCard";
 import { useMinuteClock } from "./useMinuteClock";
@@ -126,7 +126,7 @@ function Kiosk() {
             )}
             {mounted.house && (
               <div className="pane" hidden={screen !== "house"}>
-                <House snap={snap} onChange={setSnap} timeZone={config.timezone} />
+                <House snap={snap} onChange={setSnap} timeZone={config.timezone} mobileUiUrl={config.mobileUiUrl} />
               </div>
             )}
             {mounted.weather && (
@@ -240,24 +240,26 @@ function Home({
   );
 }
 
-function House({ snap, onChange, timeZone }: { snap: DashboardSnapshot; onChange: (snap: DashboardSnapshot) => void; timeZone: string }) {
+function House({ snap, onChange, timeZone, mobileUiUrl }: { snap: DashboardSnapshot; onChange: (snap: DashboardSnapshot) => void; timeZone: string; mobileUiUrl: string }) {
   const [filter, setFilter] = useState<"open" | "done">("open");
   const todos = snap.todos.items.filter((item) => (filter === "open" ? !item.done : item.done));
   return (
     <div className="grid-2">
       <section className="card">
-        <TemperaturePanel temps={snap.temperatures} />
-        <h2 className="display">Compra</h2>
-        <div className="list">
+        <h2 className="display" style={{ marginTop: 0 }}>
+          Lista de la compra
+        </h2>
+        <div className="task-rows">
+          {snap.shopping.items.length === 0 && <div className="muted">La lista está vacía.</div>}
           {snap.shopping.items.map((item) => (
-            <button
-              key={item.id}
-              className={item.done ? "row-btn done" : "row-btn"}
-              onClick={() => void api.toggleShopping(item.id).then(() => api.snapshot().then(onChange))}
-            >
-              <span>{item.title}</span>
-              <span>{item.done ? "Hecho" : "Pendiente"}</span>
-            </button>
+            <div key={item.id} className={item.done ? "task-row done" : "task-row"}>
+              <button
+                className={item.done ? "task-check done" : "task-check"}
+                aria-label={item.done ? "Quitar de hecha" : "Marcar hecha"}
+                onClick={() => void api.toggleShopping(item.id).then(() => api.snapshot().then(onChange))}
+              />
+              <span className={item.done ? "task-name done" : "task-name"}>{item.title}</span>
+            </div>
           ))}
         </div>
       </section>
@@ -278,7 +280,7 @@ function House({ snap, onChange, timeZone }: { snap: DashboardSnapshot; onChange
         <div className="list">
           <TaskEditor todos={{ items: todos }} timeZone={timeZone} onSync={onChange} />
         </div>
-        <SpotifyWidget snap={snap} onChange={onChange} />
+        <QrLink url={mobileUiUrl} label="Gestionar desde el móvil" />
       </section>
     </div>
   );

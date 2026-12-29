@@ -45,6 +45,8 @@ export class DashboardStore {
     private readonly calendar: () => CalendarSnapshot = () => mockCalendar(new Date(), config.timezone),
     private readonly photos: () => PhotosSnapshot = mockPhotos,
     private readonly spotifyReal?: () => SpotifySnapshot,
+    private readonly shoppingProvider?: () => ShoppingSnapshot,
+    private readonly shoppingToggle?: (id: string) => Promise<ShoppingSnapshot>,
   ) {
     this.shopping = mockShopping();
     this.climate = mockClimate(config);
@@ -60,7 +62,7 @@ export class DashboardStore {
       wedding: weddingSnapshot(this.config),
       calendar: this.calendar(),
       countdowns: mockCountdowns(this.config),
-      shopping: this.shopping,
+      shopping: this.shoppingProvider ? this.shoppingProvider() : this.shopping,
       climate: this.climate,
       temperatures: this.temperatures(),
       todos: this.todos(),
@@ -80,7 +82,12 @@ export class DashboardStore {
     return () => this.listeners.delete(listener);
   }
 
-  toggleShopping(id: string): ShoppingSnapshot {
+  async toggleShopping(id: string): Promise<ShoppingSnapshot> {
+    if (this.shoppingToggle) {
+      const next = await this.shoppingToggle(id);
+      this.emit();
+      return next;
+    }
     this.shopping = {
       items: this.shopping.items.map((item) => (item.id === id ? { ...item, done: !item.done } : item)),
     };

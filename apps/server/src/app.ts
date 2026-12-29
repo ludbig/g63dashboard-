@@ -29,6 +29,7 @@ export function createApp(
       timezone: config.timezone,
       night: config.night,
       idleReturnSeconds: config.idleReturnSeconds,
+      mobileUiUrl: config.mobileUiUrl,
       wedding: config.wedding,
       cities: config.cities.map(({ id, name, primary, detail }) => ({ id, name, primary, detail })),
     }),
@@ -39,7 +40,7 @@ export function createApp(
   app.get("/api/calendar", (c) => c.json(store.snapshot().calendar));
   app.get("/api/countdowns", (c) => c.json(store.snapshot().countdowns));
   app.get("/api/shopping", (c) => c.json(store.snapshot().shopping));
-  app.post("/api/shopping/:id/toggle", (c) => c.json(store.toggleShopping(c.req.param("id"))));
+  app.post("/api/shopping/:id/toggle", async (c) => c.json(await store.toggleShopping(c.req.param("id"))));
   app.get("/api/climate", (c) => c.json(store.snapshot().climate));
   app.get("/api/temperatures", (c) => c.json(store.snapshot().temperatures));
   app.post("/api/climate/:entity/target", async (c) => {

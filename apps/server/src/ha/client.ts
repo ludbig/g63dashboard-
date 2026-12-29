@@ -18,4 +18,14 @@ export class HaClient {
     if (!response.ok) throw new Error(`HA ${response.status}`);
     return (await response.json()) as HaEntityState[];
   }
+
+  async callService(domain: string, service: string, data: Record<string, unknown>): Promise<void> {
+    const response = await this.fetchImpl(`${this.url.replace(/\/$/, "")}/api/services/${domain}/${service}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) throw new Error(`HA service ${domain}.${service} -> ${response.status}`);
+  }
 }

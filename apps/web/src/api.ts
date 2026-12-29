@@ -5,6 +5,7 @@ export interface PublicConfig {
   timezone: string;
   night: { start: string; end: string; dim: number };
   idleReturnSeconds: number;
+  mobileUiUrl: string;
   wedding: { title: string; date: string };
   cities: { id: string; name: string; primary: boolean; detail: "current" | "extended" }[];
 }

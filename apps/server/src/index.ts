@@ -9,6 +9,7 @@ import type { ServiceAccountJson } from "./gcal/client.js";
 import { CalendarService } from "./gcal/service.js";
 import { HaClient } from "./ha/client.js";
 import { TemperatureService } from "./ha/service.js";
+import { ShoppingService } from "./ha/shopping-service.js";
 import { loadConfig, loadEnv } from "./load.js";
 import { OwmClient } from "./owm/client.js";
 import { WeatherService } from "./owm/service.js";
@@ -35,6 +36,7 @@ const transit = new TransitService(config, presets, new VrrClient({ timeZone: co
 // HA real solo si hay URL+token (env del contenedor desde Infisical); si no, mockTemperatures.
 const ha = env.HA_URL && env.HA_TOKEN ? new HaClient(env.HA_URL, env.HA_TOKEN) : undefined;
 const temperatures = ha ? new TemperatureService(config, ha, () => holder.store?.notify()) : undefined;
+const shopping = ha ? new ShoppingService(config, ha, () => holder.store?.notify()) : undefined;
 // Clima real solo si hay OWM_API_KEY (secreto `open-weather-map-api` de Infisical); si no, mock.
 const owm = env.OWM_API_KEY ? new OwmClient(env.OWM_API_KEY) : undefined;
 const weather = owm ? new WeatherService(config, owm, () => holder.store?.notify()) : undefined;
@@ -72,10 +74,11 @@ const store = new DashboardStore(db, config, () => ({
   departures: transit.snapshot(),
   stationBoard: transit.board("todas"),
   workBoard: transit.board("trabajo"),
-}), temperatures ? () => temperatures.snapshot() : undefined, weather ? () => weather.snapshot() : undefined, agenda ? () => agenda.snapshot() : undefined, () => (photos.hasReal() ? photos.list() : mockPhotos()), spotify ? () => spotify.snapshot() : undefined);
+}), temperatures ? () => temperatures.snapshot() : undefined, weather ? () => weather.snapshot() : undefined, agenda ? () => agenda.snapshot() : undefined, () => (photos.hasReal() ? photos.list() : mockPhotos()), spotify ? () => spotify.snapshot() : undefined, shopping ? () => shopping.snapshot() : undefined, shopping ? (id: string) => shopping.toggle(id) : undefined);
 holder.store = store;
 transit.start();
 temperatures?.start();
+shopping?.start();
 weather?.start();
 agenda?.start();
 spotify?.start();
@@ -87,6 +90,6 @@ const app = createApp(store, config, existsSync(webRoot) ? webRoot : undefined, 
 
 serve({ fetch: app.fetch, port: env.PORT, hostname: env.HOST }, (info) => {
   console.log(
-    `home-dashboard en http://${info.address}:${info.port} (temperaturas: ${ha ? "HA real" : "mock"}, clima: ${owm ? "OWM real" : "mock"}, agenda: ${gcal ? "Google real" : "mock"}, fotos: ${photos.hasReal() ? "Google álbum" : "mock"}, spotify: ${spotify ? (spotify.authorized() ? "real" : "pendiente OAuth") : "mock"})`,
+    `home-dashboard en http://${info.address}:${info.port} (temperaturas: ${ha ? "HA real" : "mock"}, compra: ${shopping ? `HA ${config.homeAssistant.shoppingList}` : "mock"}, clima: ${owm ? "OWM real" : "mock"}, agenda: ${gcal ? "Google real" : "mock"}, fotos: ${photos.hasReal() ? "Google álbum" : "mock"}, spotify: ${spotify ? (spotify.authorized() ? "real" : "pendiente OAuth") : "mock"})`,
   );
 });
