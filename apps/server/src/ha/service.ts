@@ -3,7 +3,7 @@ import type { HaClient } from "./client.js";
 import { mapTemperatures } from "./temperatures.js";
 
 // Espejo de TransitService: refresco periódico, último snapshot válido en cache y notify al store.
-// Si HA cae o responde sin lecturas, se conserva el último snapshot (regla de docs/integraciones.md).
+// Si HA cae, se conserva el último snapshot. Si responde sin lectura, la sala sale con guion.
 export class TemperatureService {
   private current: TemperatureSnapshot = { updatedAt: "", sensors: [] };
   private timer: ReturnType<typeof setInterval> | undefined;

@@ -29,7 +29,7 @@ HA ya vive en `h25`. Las temperaturas de la vista Casa leen sensores reales:
 
 Están en `config.json` → `homeAssistant.temperatureSensors`. El refresco es `temperatureRefreshSeconds` (60).
 
-La tira G.63A de Inicio usa el mismo canal `temperatures`. Si falta la humedad, muestra un guion.
+La tira G.63A de Inicio y el panel de Casa usan el mismo canal `temperatures`. Las salas configuradas se muestran siempre. Si falta la temperatura o la humedad, la celda muestra un guion.
 
 Siguen en mock los `climate.*` y `todo.alexa_shopping_list`. Esos ids del mock hay que contrastarlos con HA antes de conectarlos.
 
@@ -42,7 +42,7 @@ El compose pasa esas variables desde el `.env` del stack. `HA_URL` tiene que ser
 
 El token es de larga duración, se queda en el entorno o en el almacén de secretos de la Pi, y no entra en git.
 
-`GET /api/temperatures` y el snapshot publican el canal. Si HA cae o no hay lecturas numéricas, se conserva el último snapshot bueno. La lista de la compra se marca con `POST /api/shopping/:id/toggle` y hoy muta el mock.
+`GET /api/temperatures` y el snapshot publican el canal. Si la petición a HA falla, se conserva el último snapshot bueno. Si HA responde y una sala no tiene lectura, esa sala sigue visible con un guion. La lista de la compra se marca con `POST /api/shopping/:id/toggle` y hoy muta el mock.
 
 ## Clima
 

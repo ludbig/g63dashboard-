@@ -64,4 +64,4 @@ El compose actual fija `MOCK_DATA=true`. Arrancar con `MOCK_DATA=false` detiene 
 
 ## Qué ya es real
 
-El transporte consulta el VRR. La tira G.63A y las temperaturas de Casa consultan Home Assistant cuando hay URL y token. El clima consulta OpenWeatherMap cuando hay `OWM_API_KEY`. Si HA o OpenWeatherMap caen, se conserva la última lectura. El HTML no se cachea; los assets con hash sí. El calendario, Spotify, las fotos, los termostatos y la lista de la compra siguen en mock.
+El transporte consulta el VRR. La tira G.63A y las temperaturas de Casa consultan Home Assistant cuando hay URL y token. Las salas configuradas se muestran siempre; sin lectura, un guion. El clima consulta OpenWeatherMap cuando hay `OWM_API_KEY`. Si la petición a HA o a OpenWeatherMap falla, se conserva la última lectura. El HTML no se cachea; los assets con hash sí. El calendario, Spotify, las fotos, los termostatos y la lista de la compra siguen en mock.
