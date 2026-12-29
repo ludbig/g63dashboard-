@@ -44,6 +44,7 @@ export class DashboardStore {
     private readonly weather: () => WeatherSnapshot = () => mockWeather(config),
     private readonly calendar: () => CalendarSnapshot = () => mockCalendar(new Date(), config.timezone),
     private readonly photos: () => PhotosSnapshot = mockPhotos,
+    private readonly spotifyReal?: () => SpotifySnapshot,
   ) {
     this.shopping = mockShopping();
     this.climate = mockClimate(config);
@@ -63,7 +64,7 @@ export class DashboardStore {
       climate: this.climate,
       temperatures: this.temperatures(),
       todos: this.todos(),
-      spotify: this.currentSpotify(),
+      spotify: this.spotifySection(),
       ...this.boards(),
       photos: this.photos(),
       settings: this.settings(),
@@ -219,6 +220,13 @@ export class DashboardStore {
       ...this.spotify,
       progressMs: (this.spotify.progressMs + elapsed) % Math.max(1, this.spotify.durationMs),
     };
+  }
+
+  // Spotify real sólo si el servicio está autorizado; si no, el mock de siempre
+  // (patrón «sin clave, mock» de HA/OWM/gcal).
+  private spotifySection(): SpotifySnapshot {
+    const real = this.spotifyReal?.();
+    return real && real.authorized ? real : this.currentSpotify();
   }
 
   private seedTodos(): void {

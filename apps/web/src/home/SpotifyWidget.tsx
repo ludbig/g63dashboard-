@@ -74,6 +74,13 @@ export function SpotifyWidget({
               {device.name}
             </button>
           ))}
+          {!snap.spotify.authorized && (
+            // El backend guarda el PKCE y el callback en SQLite: da igual desde dónde se
+            // pulse, la sesión de Spotify aterriza siempre en dash.ludbig.com.
+            <a className="chip" href="/api/spotify/auth/start" rel="noreferrer">
+              Conectar Spotify
+            </a>
+          )}
         </div>
       )}
       </div>

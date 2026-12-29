@@ -153,6 +153,7 @@ export function mockTemperatures(config: DashboardConfig, now = new Date()): Tem
 
 export function mockSpotify(): SpotifySnapshot {
   return {
+    authorized: false,
     playing: true,
     title: "Lontano, lontano",
     artist: "Luigi Tenco",

@@ -132,6 +132,8 @@ export interface SpotifyDevice {
 }
 
 export interface SpotifySnapshot {
+  /** false mientras no se ha completado el OAuth (el widget ofrece «Conectar Spotify»). */
+  authorized: boolean;
   playing: boolean;
   title: string;
   artist: string;

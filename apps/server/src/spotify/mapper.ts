@@ -1,0 +1,42 @@
+import type { SpotifyDevice, SpotifySnapshot } from "@home/shared";
+import type { SpotifyDeviceRaw, SpotifyPlayerState } from "./types.js";
+
+// /me/player + /me/player/devices → la forma que consume el widget (SpotifySnapshot).
+// Sin dispositivo activo NO se vuelve al mock: sale un vacío real (authorized: true)
+// para que el marco no muestre una canción ficticia cuando Spotify está apagado.
+export function mapPlayback(player: SpotifyPlayerState | null, devicesRaw: SpotifyDeviceRaw[]): SpotifySnapshot {
+  const devices: SpotifyDevice[] = devicesRaw.map((device) => ({
+    id: device.id ?? "",
+    name: device.name,
+    active: device.is_active,
+  }));
+  const active = devicesRaw.find((device) => device.is_active) ?? player?.device;
+  const volume = Math.round(active?.volume_percent ?? 0);
+  const item = player?.item ?? null;
+  if (!player || !item) {
+    return {
+      authorized: true,
+      playing: false,
+      title: "Nada sonando",
+      artist: "",
+      album: "",
+      progressMs: 0,
+      durationMs: 1,
+      volume,
+      artwork: "",
+      devices,
+    };
+  }
+  return {
+    authorized: true,
+    playing: Boolean(player.is_playing),
+    title: item.name,
+    artist: (item.artists ?? []).map((artist) => artist.name).join(", "),
+    album: item.album?.name ?? "",
+    progressMs: player.progress_ms ?? 0,
+    durationMs: item.duration_ms || 1,
+    volume,
+    artwork: item.album?.images?.[0]?.url ?? "",
+    devices,
+  };
+}

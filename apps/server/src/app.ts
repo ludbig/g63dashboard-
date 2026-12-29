@@ -7,6 +7,7 @@ import { Readable } from "node:stream";
 import type { DashboardConfig } from "@home/shared";
 import { mockPhotos, photoSvg } from "./mock.js";
 import type { PhotosService } from "./photos/service.js";
+import type { SpotifyService } from "./spotify/service.js";
 import type { DashboardStore } from "./store.js";
 import type { TransitService } from "./transit/service.js";
 
@@ -16,6 +17,7 @@ export function createApp(
   webRoot?: string,
   transit?: TransitService,
   photos?: PhotosService,
+  spotify?: SpotifyService,
 ) {
   const app = new Hono();
   app.use("/api/*", cors());
@@ -60,14 +62,37 @@ export function createApp(
   app.delete("/api/todos/:id", (c) => c.json(store.deleteTodo(c.req.param("id"))));
   app.get("/api/spotify/now-playing", (c) => c.json(store.snapshot().spotify));
   app.get("/api/spotify/devices", (c) => c.json({ devices: store.snapshot().spotify.devices }));
+  // OAuth authorization code + PKCE. /start guarda el PKCE pendiente y saca al navegador
+  // de Spotify; /callback cambia el code por el grant (SQLite) y devuelve al panel.
+  // La URI de retorno debe estar dada de alta en el dashboard de desarrollador de Spotify.
+  app.get("/api/spotify/auth/start", (c) => {
+    if (!spotify) return c.json({ error: "Spotify no está configurado (SPOTIFY_CLIENT_ID/SECRET)" }, 503);
+    return c.redirect(spotify.authStartUrl(), 302);
+  });
+  app.get("/api/spotify/auth/callback", async (c) => {
+    if (!spotify) return c.json({ error: "Spotify no está configurado" }, 503);
+    const denied = c.req.query("error");
+    const code = c.req.query("code");
+    const state = c.req.query("state");
+    if (denied) return c.json({ error: `Spotify rechazó la autorización: ${denied}` }, 400);
+    if (!code || !state) return c.json({ error: "Faltan code o state" }, 400);
+    try {
+      await spotify.handleCallback(code, state);
+      return c.redirect("/");
+    } catch (error) {
+      return c.json({ error: error instanceof Error ? error.message : "oauth" }, 400);
+    }
+  });
   app.post("/api/spotify/transfer", async (c) => {
     const body = (await c.req.json()) as { deviceId?: string };
     if (!body.deviceId) return c.json({ error: "deviceId requerido" }, 400);
+    if (spotify?.authorized()) return c.json(await spotify.transfer(body.deviceId));
     return c.json(store.transferSpotify(body.deviceId));
   });
   app.post("/api/spotify/control", async (c) => {
     const body = (await c.req.json()) as { action?: "play" | "pause" | "next" | "previous" | "volume"; volume?: number };
     if (!body.action) return c.json({ error: "action requerida" }, 400);
+    if (spotify?.authorized()) return c.json(await spotify.control(body.action, body.volume));
     return c.json(store.controlSpotify(body.action, body.volume));
   });
   app.get("/api/departures", (c) => c.json(store.snapshot().departures));

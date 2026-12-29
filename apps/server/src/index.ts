@@ -14,6 +14,8 @@ import { OwmClient } from "./owm/client.js";
 import { WeatherService } from "./owm/service.js";
 import { mockPhotos } from "./mock.js";
 import { PhotosService } from "./photos/service.js";
+import { SpotifyClient } from "./spotify/client.js";
+import { SpotifyService } from "./spotify/service.js";
 import { DashboardStore } from "./store.js";
 import { PresetStore } from "./transit/presets.js";
 import { TransitService } from "./transit/service.js";
@@ -51,24 +53,40 @@ const photosCandidates = [
   resolve(process.cwd(), "../../", config.photosDir, "google-album"),
 ];
 const photos = new PhotosService(photosCandidates.find((c) => existsSync(c)) ?? photosCandidates[0]!);
+// Spotify real sólo si hay client y secreto (secretos `Spotify-App-client-id` y
+// `Spotify-App-client-secret` de Infisical → .env del stack). Sin login OAuth hecho,
+// el store sigue mostrando el mock; tras autorizar una vez, la sesión vive en SQLite.
+const spotify =
+  env.SPOTIFY_CLIENT_ID && env.SPOTIFY_CLIENT_SECRET
+    ? new SpotifyService(
+        new SpotifyClient(
+          env.SPOTIFY_CLIENT_ID,
+          env.SPOTIFY_CLIENT_SECRET,
+          env.SPOTIFY_REDIRECT_URI || "https://dash.ludbig.com/api/spotify/auth/callback",
+        ),
+        db,
+        () => holder.store?.notify(),
+      )
+    : undefined;
 const store = new DashboardStore(db, config, () => ({
   departures: transit.snapshot(),
   stationBoard: transit.board("todas"),
   workBoard: transit.board("trabajo"),
-}), temperatures ? () => temperatures.snapshot() : undefined, weather ? () => weather.snapshot() : undefined, agenda ? () => agenda.snapshot() : undefined, () => (photos.hasReal() ? photos.list() : mockPhotos()));
+}), temperatures ? () => temperatures.snapshot() : undefined, weather ? () => weather.snapshot() : undefined, agenda ? () => agenda.snapshot() : undefined, () => (photos.hasReal() ? photos.list() : mockPhotos()), spotify ? () => spotify.snapshot() : undefined);
 holder.store = store;
 transit.start();
 temperatures?.start();
 weather?.start();
 agenda?.start();
+spotify?.start();
 // Resuelto desde el módulo, no desde process.cwd(): en el contenedor el WORKDIR es /app
 // y ../web/dist apuntaría a /web/dist (inexistente), dejando el frontal sin montar → 404.
 // Desde apps/server/dist el relative ../../web/dist funciona igual en dev y en Docker.
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../web/dist");
-const app = createApp(store, config, existsSync(webRoot) ? webRoot : undefined, transit, photos);
+const app = createApp(store, config, existsSync(webRoot) ? webRoot : undefined, transit, photos, spotify);
 
 serve({ fetch: app.fetch, port: env.PORT, hostname: env.HOST }, (info) => {
   console.log(
-    `home-dashboard en http://${info.address}:${info.port} (temperaturas: ${ha ? "HA real" : "mock"}, clima: ${owm ? "OWM real" : "mock"}, agenda: ${gcal ? "Google real" : "mock"}, fotos: ${photos.hasReal() ? "Google álbum" : "mock"})`,
+    `home-dashboard en http://${info.address}:${info.port} (temperaturas: ${ha ? "HA real" : "mock"}, clima: ${owm ? "OWM real" : "mock"}, agenda: ${gcal ? "Google real" : "mock"}, fotos: ${photos.hasReal() ? "Google álbum" : "mock"}, spotify: ${spotify ? (spotify.authorized() ? "real" : "pendiente OAuth") : "mock"})`,
   );
 });
