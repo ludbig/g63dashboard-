@@ -234,11 +234,11 @@ input {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 118px;
-  padding: 16px 16px;
+  min-height: 96px;
+  padding: 12px 14px 12px 16px;
   border: 0;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--accent) 42%, var(--card));
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--accent) 18%, var(--card));
   color: inherit;
   text-align: left;
   cursor: pointer;
@@ -246,31 +246,35 @@ input {
 
 .duss-code {
   font-size: 13px;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   color: var(--text);
 }
 
 .duss-readout {
   display: flex;
-  align-items: flex-end;
-  gap: 10px;
-  margin-top: 4px;
+  align-items: center;
+  gap: 12px;
+  margin-top: 2px;
 }
 
 .duss-temp {
-  font-size: 48px;
-  line-height: 1;
+  font-size: 56px;
+  line-height: 0.9;
   color: var(--accent);
 }
 
 .duss-meta {
   display: grid;
-  gap: 1px;
-  padding-bottom: 3px;
+  gap: 2px;
   color: var(--text);
-  font-size: 12px;
-  line-height: 1.2;
+  font-size: 13px;
+  line-height: 1.25;
   white-space: nowrap;
+}
+
+.duss-now .weather-icon {
+  color: var(--text);
+  flex: none;
 }
 
 .hour-strip {
@@ -298,8 +302,9 @@ input {
   scroll-snap-align: start;
 }
 
-.hour-cell .display {
-  font-size: 15px;
+.hour-cell > div:last-child {
+  font-size: 14px;
+  color: var(--text);
 }
 
 .day-strip {
@@ -311,9 +316,9 @@ input {
 .day-cell {
   display: grid;
   justify-items: center;
-  gap: 7px;
-  padding: 14px 0 10px;
-  font-size: 20px;
+  gap: 6px;
+  padding: 12px 0 8px;
+  font-size: 16px;
 }
 
 .day-cell + .day-cell {
@@ -753,11 +758,10 @@ input {
 }
 
 .thermo-kicker {
-  padding: 2px 4px 4px;
-  font-size: 22px;
-  font-weight: 500;
+  padding: 0 4px 2px;
+  font-size: 32px;
   line-height: 1;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
 }
 
 .thermo-list {
@@ -818,6 +822,7 @@ input {
 .thermo-hum {
   min-width: 46px;
   text-align: right;
+  font-size: 12.8px;
 }
 
 .thermo-legend .thermo-temp,

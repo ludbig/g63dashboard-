@@ -44,14 +44,14 @@ export function TodayCard({
             )}
           </div>
         </div>
-        {city && <WeatherIcon condition={city.current.condition} size={36} />}
+        {city && <WeatherIcon condition={city.current.condition} size={42} />}
       </button>
       <div className="hour-strip" aria-label="Próximas horas">
         {hours.map((hour) => (
           <div key={hour.time} className="hour-cell">
             <div className="muted">{hourLabel(hour.time, timeZone)}</div>
             <WeatherIcon condition={hour.condition} size={18} />
-            <div className="display">{hour.temperature}°</div>
+            <div>{hour.temperature}°</div>
           </div>
         ))}
       </div>
@@ -60,7 +60,7 @@ export function TodayCard({
           <div key={day.date} className="day-cell">
             <div className="muted">{weekday(day.date, timeZone)}</div>
             <WeatherIcon condition={day.condition} size={16} />
-            <div className="display">{day.max}°</div>
+            <div>{day.max}°</div>
           </div>
         ))}
       </div>
