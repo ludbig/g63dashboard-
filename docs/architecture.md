@@ -61,10 +61,12 @@ El transporte ya consulta el VRR. La tira G.63A y las temperaturas de Casa consu
 | `POST` | `/api/todos/:id/toggle` | SQLite |
 | `PATCH` | `/api/todos/:id` | SQLite. Cambia `title` o `dueAt` |
 | `DELETE` | `/api/todos/:id` | SQLite |
-| `GET` | `/api/spotify/now-playing` | Mock |
-| `GET` | `/api/spotify/devices` | Mock |
-| `POST` | `/api/spotify/transfer` | Mock |
-| `POST` | `/api/spotify/control` | Mock |
+| `GET` | `/api/spotify/now-playing` | Spotify API (OAuth) o mock |
+| `GET` | `/api/spotify/devices` | Spotify API (OAuth) o mock |
+| `POST` | `/api/spotify/transfer` | Spotify API (OAuth) o mock |
+| `POST` | `/api/spotify/control` | Spotify API (OAuth) o mock |
+| `GET` | `/api/spotify/auth/start` | OAuth: 302 a Spotify con PKCE |
+| `GET` | `/api/spotify/auth/callback` | OAuth: guarda el grant en SQLite |
 | `GET` | `/api/departures` | VRR |
 | `GET` | `/api/transit/stops?q=` | VRR |
 | `POST` | `/api/transit/presets/:id/activate` | VRR |
@@ -90,4 +92,4 @@ El transporte ya consulta el VRR. La tira G.63A y las temperaturas de Casa consu
 
 ## Siguiente fase
 
-Las temperaturas de Casa ya pueden leer HA. El clima ya puede leer OpenWeatherMap. La agenda ya puede leer Google Calendar. Las fotos ya pueden salir del álbum publicado. Sigue pendiente: termostatos reales, lista de Alexa, cuentas atrás y Spotify. El detalle está en [integraciones.md](integraciones.md).
+Las temperaturas de Casa ya pueden leer HA. El clima ya puede leer OpenWeatherMap. La agenda ya puede leer Google Calendar. Las fotos ya pueden salir del álbum publicado. Spotify ya puede leer y manejar la reproducción tras un único login OAuth (ver [integraciones.md](integraciones.md) § Spotify). Sigue pendiente: termostatos reales, lista de Alexa y cuentas atrás. El detalle está en [integraciones.md](integraciones.md).

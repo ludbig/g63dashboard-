@@ -17,7 +17,7 @@ La UI ya tiene sitio para cada dato. Lo que falta es cambiar el origen, no redib
 | Lista de la compra | Mock | Home Assistant, `todo.alexa_shopping_list` |
 | Agenda | Google Calendar si hay cuenta de servicio y `calendars.agenda`; si no, mock | Ya conectado |
 | Cuentas atrás | Mock | Google Calendar, `calendars.countdowns` |
-| Spotify | Mock | Spotify Web API, OAuth en el backend |
+| Spotify | Spotify Web API real si hay `SPOTIFY_CLIENT_ID`/`SPOTIFY_CLIENT_SECRET` **y** login OAuth hecho; si no, mock | Ya conectado (falta el login una vez) |
 | Fotos | Álbum de Google Fotos si hay fotos servibles en `photosDir/google-album`; si no, SVG mock | Ya conectado |
 
 ## Home Assistant y Alexa
@@ -74,6 +74,18 @@ Las cuentas atrás siguen en mock. `calendars.countdowns` está vacío.
 El backend lee `manifest.json` y sirve JPEG, PNG y WebP. Un HEIC se descarga y no se muestra. Sin fotos servibles, la UI usa el mock. Inicio y la vista Fotos rotan al azar cada 8 segundos. La imagen visible no cambia hasta que la siguiente está cargada.
 
 `GET /api/photos` y `GET /api/photos/:id` publican el canal.
+
+## Spotify
+
+Authorization code + PKCE en el backend (`apps/server/src/spotify/`). El cliente y el secreto salen del `.env` del stack (`SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`; secretos **`Spotify-App-client-id`** y **`Spotify-App-client-secret`** en Infisical) y `SPOTIFY_REDIRECT_URI` fija la URI de retorno (por defecto `https://dash.ludbig.com/api/spotify/auth/callback`). **Esa URI debe estar dada de alta en el dashboard de desarrollador de Spotify**, o el authorize la rechaza.
+
+El flujo:
+
+1. `GET /api/spotify/auth/start` guarda el PKCE pendiente (state + verifier) en SQLite y devuelve 302 a `accounts.spotify.com`. El acceso lo hace **una sola vez** Pedro desde un navegador con sesión de Spotify; el marco de cocina no se toca.
+2. `GET /api/spotify/auth/callback` valida el state, cambia el code por el grant de larga duración y lo guarda en la tabla `settings` (clave `spotify_playback_grant`). Desde ahí el backend renueva el access token en memoria y no se vuelve a loguear salvo revocación.
+3. El `SpotifyService` sondea `/me/player` y `/me/player/devices` cada 5 s y publica el `SpotifySnapshot` de siempre por snapshot/`/api/stream`. `control` y `transfer` llaman a la API real; un error (p. ej. 404 sin dispositivo activo) no rompe: se refleja refrescando el snapshot.
+
+Comportamiento: sin client/secreto o sin login, el store mantiene el **mock** de siempre y el widget muestra el chip «Conectar Spotify» (`SpotifySnapshot.authorized=false`). Con login pero sin música sonando, sale el vacío real («Nada sonando», dispositivos incluidos), no el mock. Si Spotify revoca el grant, se borra y se vuelve al mock hasta repetir el paso 1. Alcances pedidos: `user-read-private user-read-playback-state user-modify-playback-state` (leer tema/dispositivos/volumen y manejarlos; no se pueden iniciar playlists desde cero con estos scopes — se reproduce lo que el usuario ya tiene montado).
 
 ## Cómo conectar una fuente
 
