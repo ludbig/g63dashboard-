@@ -135,28 +135,27 @@ input {
   height: 100%;
   display: grid;
   grid-template-columns: 292px minmax(0, 1fr) 368px;
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) 168px;
+  grid-template-rows: minmax(0, 1fr);
   gap: 14px;
 }
 
 .home > .today-card {
   grid-column: 1;
-  grid-row: 1 / span 2;
+  grid-row: 1;
 }
 
 .home-center {
   min-height: 0;
   grid-column: 2;
-  grid-row: 1 / span 2;
+  grid-row: 1;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 0.72fr) minmax(0, 1.28fr);
   gap: 14px;
 }
 
 .today-card,
 .wedding-card,
 .home-transit,
-.home-foot,
 .home-side,
 .home-center,
 .thermo-strip {
@@ -165,7 +164,7 @@ input {
 
 .home-side {
   grid-column: 3;
-  grid-row: 1 / span 2;
+  grid-row: 1;
   display: grid;
   grid-template-rows: minmax(0, 1fr) 214px;
   gap: 14px;
@@ -179,14 +178,6 @@ input {
   overflow: hidden;
 }
 
-.home-foot {
-  grid-column: 1 / span 3;
-  grid-row: 3;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
-  gap: 14px;
-}
-
 .clock-time {
   font-size: 76px;
   line-height: 0.86;
@@ -197,9 +188,9 @@ input {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  gap: 20px;
+  gap: 12px;
   overflow: hidden;
-  padding: 22px 18px 20px;
+  padding: 18px 14px 14px;
 }
 
 .today-date {
@@ -207,28 +198,92 @@ input {
   margin-top: 8px;
 }
 
-.hour-strip {
+.today-weather {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-  padding: 8px 0;
+  gap: 16px;
 }
 
-.hour-cell {
+.today-now {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.today-temp {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.today-place {
+  margin-left: auto;
+  font-size: 13px;
+}
+
+.hour-strip,
+.day-strip {
+  --wx-gap: 4px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 6 * var(--wx-gap)) / 7);
+  gap: var(--wx-gap);
+}
+
+.hour-strip {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.hour-cell,
+.day-cell {
   display: grid;
   justify-items: center;
+  gap: 5px;
+  padding: 2px 0;
+  font-size: 12px;
+  scroll-snap-align: start;
+}
+
+.day-range {
+  display: flex;
+  gap: 2px;
+  justify-content: center;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.other-cities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
-  font-size: 13px;
+  padding-top: 8px;
+  border-top: var(--line) solid var(--border);
+}
+
+.other-city {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  font-size: 15px;
 }
 
 .agenda-mini {
   min-height: 0;
-  margin-top: auto;
   overflow: auto;
   display: grid;
   align-content: start;
-  gap: 16px;
-  padding-top: 16px;
+  gap: 12px;
+  padding-top: 12px;
   border-top: var(--line) solid var(--border);
 }
 
@@ -240,72 +295,15 @@ input {
   margin-top: 6px;
 }
 
-.dus-card,
-.city-strip,
 .spotify-widget {
   min-height: 0;
   text-align: left;
   color: inherit;
 }
 
-.dus-card {
-  display: grid;
-  grid-template-columns: 118px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-}
-
-.dus-head {
-  display: grid;
-  gap: 6px;
-}
-
-.dus-now {
-  font-size: 36px;
-  line-height: 1;
-}
-
-.dus-week {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.dus-day {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  font-size: 13px;
-}
-
-.city-now {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.city-strip {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  align-items: center;
-  padding: 10px 6px;
-}
-
-.city-col {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-}
-
 .city-code {
-  font-size: 15px;
+  font-size: 13px;
   letter-spacing: 0.12em;
-}
-
-.city-temp {
-  font-size: 22px;
-  line-height: 1;
 }
 
 .weather-icon {

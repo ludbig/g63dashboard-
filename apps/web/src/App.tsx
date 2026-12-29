@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { countdownParts, type CityWeather, type DashboardSnapshot } from "@home/shared";
 import { getSkin, skinStyle, skins } from "@home/skins";
 import { api, type PublicConfig } from "./api";
-import { CityStrip, DusseldorfCard } from "./home/CityStrip";
 import { HomeTransit } from "./home/HomeTransit";
 import { SpotifyWidget } from "./home/SpotifyWidget";
 import { ThermostatStrip } from "./home/ThermostatStrip";
@@ -208,7 +207,9 @@ function Home({
         timeZone={config.timezone}
         locale={config.locale}
         city={primary}
+        cities={snap.weather.cities}
         events={snap.calendar.events}
+        onOpenForecast={onOpenForecast}
       />
       <div className="home-center">
         <section className="card wedding-card">
@@ -226,10 +227,6 @@ function Home({
       <div className="home-side">
         <ThermostatStrip devices={snap.climate.devices} />
         <SpotifyWidget snap={snap} onChange={onSpotify} />
-      </div>
-      <div className="home-foot">
-        <DusseldorfCard city={primary} timeZone={config.timezone} onOpen={onOpenForecast} />
-        <CityStrip cities={snap.weather.cities} />
       </div>
     </div>
   );
