@@ -10,7 +10,7 @@ El marco solo habla con el backend de la Raspberry Pi. El frontend no llama APIs
 - Los tipos viven en `packages/shared`.
 - Los skins viven en `packages/skins`. El transporte VRR vive en `packages/transit`.
 
-`MOCK_DATA=true` es obligatorio. Con `MOCK_DATA=false` el servidor se detiene. Aunque el flag esté en mock, el transporte consulta el VRR. Con `HA_URL` y `HA_TOKEN`, las temperaturas salen de Home Assistant. Con `OWM_API_KEY`, el clima sale de OpenWeatherMap.
+`MOCK_DATA=true` es obligatorio. Con `MOCK_DATA=false` el servidor se detiene. Aunque el flag esté en mock, el transporte consulta el VRR. Con `HA_URL` y `HA_TOKEN`, las temperaturas salen de Home Assistant. Con `OWM_API_KEY`, el clima sale de OpenWeatherMap. Con el fichero de la cuenta de servicio y `calendars.agenda`, la agenda sale de Google Calendar.
 
 ## Flujo
 
@@ -27,7 +27,7 @@ flowchart LR
   HA -.-> Alexa["todo.alexa_shopping_list"]
 ```
 
-El transporte ya consulta el VRR. La tira G.63A y las temperaturas de Casa consultan Home Assistant cuando hay URL y token. El clima consulta OpenWeatherMap cuando hay `OWM_API_KEY`. Las flechas discontinuas que quedan son el destino previsto; esas fuentes salen de `apps/server/src/mock.ts`.
+El transporte ya consulta el VRR. La tira G.63A y las temperaturas de Casa consultan Home Assistant cuando hay URL y token. El clima consulta OpenWeatherMap cuando hay `OWM_API_KEY`. La agenda consulta Google Calendar cuando hay cuenta de servicio y `calendars.agenda`. Las flechas discontinuas que quedan son el destino previsto; esas fuentes salen de `apps/server/src/mock.ts`.
 
 ## Paquetes
 
@@ -49,7 +49,7 @@ El transporte ya consulta el VRR. La tira G.63A y las temperaturas de Casa consu
 | `GET` | `/api/stream` | SSE del snapshot |
 | `GET` | `/api/weather` | OpenWeatherMap si hay `OWM_API_KEY`; si no, mock. Düsseldorf extendido; el resto, solo actual |
 | `GET` | `/api/wedding` | Desde `config.json` |
-| `GET` | `/api/calendar` | Mock |
+| `GET` | `/api/calendar` | Google Calendar si hay cuenta de servicio y `calendars.agenda`; si no, mock |
 | `GET` | `/api/countdowns` | Mock |
 | `GET` | `/api/shopping` | Mock |
 | `POST` | `/api/shopping/:id/toggle` | Mock |
@@ -83,8 +83,9 @@ El transporte ya consulta el VRR. La tira G.63A y las temperaturas de Casa consu
 - Parada: Düsseldorf Wehrhahn, `20018019`.
 - Presets: `todas` y `trabajo` (destino Völklinger Straße, `20018115`).
 - Home Assistant: `todo.alexa_shopping_list`, cinco `climate.*` de mock, y `temperatureSensors` reales (Living, Habitación principal, Habitación huéspedes).
-- Refresco de transporte: 30 s. Refresco de temperaturas: 60 s. Refresco de clima: 600 s.
+- Calendario: `calendars.agenda` es el id de la agenda real. `calendars.countdowns` sigue vacío.
+- Refresco de transporte: 30 s. Refresco de temperaturas: 60 s. Refresco de clima: 600 s. Refresco de agenda: 900 s.
 
 ## Siguiente fase
 
-Las temperaturas de Casa ya pueden leer HA. El clima ya puede leer OpenWeatherMap. Sigue pendiente: termostatos reales, lista de Alexa, fotos, Google Calendar y Spotify. El detalle está en [integraciones.md](integraciones.md).
+Las temperaturas de Casa ya pueden leer HA. El clima ya puede leer OpenWeatherMap. La agenda ya puede leer Google Calendar. Sigue pendiente: termostatos reales, lista de Alexa, cuentas atrás, fotos y Spotify. El detalle está en [integraciones.md](integraciones.md).

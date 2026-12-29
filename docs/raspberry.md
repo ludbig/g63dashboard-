@@ -53,6 +53,7 @@ Tiene que responder `{"ok":true,"mock":true}` mientras `MOCK_DATA=true`.
 |---|---|---|
 | `./data/photos` | `/data/photos` | Fotos. Hoy la UI sigue mostrando fotos mock. |
 | `./data/db` | `/app/data` | SQLite de tareas, presets y skin. |
+| `./secrets/gcal-sa.json` | `/app/secrets/gcal-sa.json` | Cuenta de servicio de Google Calendar, solo lectura. El fichero tiene que existir antes de `docker compose up`. |
 
 `config.json` va dentro de la imagen (`CONFIG_PATH=/app/config.json`). Un cambio de ciudades, parada o entidades de Home Assistant pide reconstruir la imagen, o montar el fichero.
 
@@ -62,6 +63,8 @@ El compose actual fija `MOCK_DATA=true`. Arrancar con `MOCK_DATA=false` detiene 
 
 `HA_URL`, `HA_TOKEN` y `OWM_API_KEY` se leen del `.env` junto al compose y entran al contenedor. Sin las dos de Home Assistant, la tira G.63A y las temperaturas de Casa quedan en mock. Sin `OWM_API_KEY`, el clima queda en mock. `HA_URL` tiene que ser alcanzable desde el contenedor: la URL local de HA en el puerto 8484, no `ha.ludbig.com`. El token y la clave no se commitean.
 
+El compose monta `./secrets/gcal-sa.json` y define `GOOGLE_SA_FILE=/app/secrets/gcal-sa.json`. Sin ese fichero, la agenda queda en mock. El JSON no entra en git ni en la imagen.
+
 ## Qué ya es real
 
-El transporte consulta el VRR. La tira G.63A y las temperaturas de Casa consultan Home Assistant cuando hay URL y token. Las salas configuradas se muestran siempre; sin lectura, un guion. El clima consulta OpenWeatherMap cuando hay `OWM_API_KEY`. Si la petición a HA o a OpenWeatherMap falla, se conserva la última lectura. El HTML no se cachea; los assets con hash sí. El calendario, Spotify, las fotos, los termostatos y la lista de la compra siguen en mock.
+El transporte consulta el VRR. La tira G.63A y las temperaturas de Casa consultan Home Assistant cuando hay URL y token. Las salas configuradas se muestran siempre; sin lectura, un guion. El clima consulta OpenWeatherMap cuando hay `OWM_API_KEY`. La agenda consulta Google Calendar cuando está montada la cuenta de servicio. Si la petición a HA, a OpenWeatherMap o a Calendar falla, se conserva la última lectura. El HTML no se cachea; los assets con hash sí. Las cuentas atrás, Spotify, las fotos, los termostatos y la lista de la compra siguen en mock.

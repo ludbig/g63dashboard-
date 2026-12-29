@@ -15,7 +15,8 @@ La UI ya tiene sitio para cada dato. Lo que falta es cambiar el origen, no redib
 | Tira G.63A de Inicio | El mismo canal `temperatures` | Ya conectado por sensores |
 | Termostatos | Mock | Home Assistant, `climate.*` de `config.json` |
 | Lista de la compra | Mock | Home Assistant, `todo.alexa_shopping_list` |
-| Calendario y cuentas atrás | Mock | Google Calendar |
+| Agenda | Google Calendar si hay cuenta de servicio y `calendars.agenda`; si no, mock | Ya conectado |
+| Cuentas atrás | Mock | Google Calendar, `calendars.countdowns` |
 | Spotify | Mock | Spotify Web API, OAuth en el backend |
 | Fotos | SVG mock | Carpeta `photosDir` |
 
@@ -55,6 +56,16 @@ OWM_API_KEY=
 El compose pasa la clave desde el `.env` del stack (secreto **`open-weather-map-api`** en Infisical). No entra en git. Nota: `data/3.0/onecall` NO funciona con esta clave (401, requiere plan aparte). Sin la clave, el clima queda en mock. Si OpenWeatherMap cae, se conserva el último snapshot bueno. Hasta la primera lectura, el panel de Düsseldorf muestra un guion.
 
 `GET /api/weather` y el snapshot publican el canal.
+
+## Agenda
+
+Con el JSON de la cuenta de servicio y `calendars.agenda`, el backend pide a Calendar API los eventos confirmados desde una hora antes hasta 14 días. El refresco es `calendarRefreshSeconds` (900). Un evento sin título se muestra como `(sin título)`. Los cancelados no salen.
+
+El compose monta `./secrets/gcal-sa.json` en `/app/secrets/gcal-sa.json` (secreto **`google-service-account-raspberry`** en Infisical) y define `GOOGLE_SA_FILE`. El JSON no entra en git ni en la imagen. Sin el fichero, la agenda queda en mock. Si Calendar falla, se conserva el último snapshot bueno. Hasta la primera lectura, la agenda queda vacía.
+
+Las cuentas atrás siguen en mock. `calendars.countdowns` está vacío.
+
+`GET /api/calendar` y el snapshot publican el canal.
 
 ## Cómo conectar una fuente
 
