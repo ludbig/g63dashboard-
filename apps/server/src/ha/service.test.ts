@@ -36,10 +36,12 @@ describe("TemperatureService", () => {
     expect(service.snapshot()).toBe(good);
   });
 
-  it("no pisa el snapshot con una respuesta vacía", async () => {
+  it("una respuesta vacía deja las salas configuradas como offline (con guion)", async () => {
     const client = { states: async () => [] } as unknown as HaClient;
     const service = new TemperatureService(config, client, () => {});
     await service.refresh();
-    expect(service.snapshot().sensors).toEqual([]);
+    expect(service.snapshot().sensors).toEqual([
+      { entityId: "sensor.a", label: "Living", celsius: null },
+    ]);
   });
 });

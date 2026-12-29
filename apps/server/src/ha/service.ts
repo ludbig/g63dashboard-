@@ -35,7 +35,7 @@ export class TemperatureService {
     if (this.inflight) return this.inflight;
     this.inflight = (async () => {
       try {
-        const next = mapTemperatures(this.config.homeAssistant.temperatureSensors, await this.client.states());
+        const next = mapTemperatures(this.config.homeAssistant.temperatureSensors, await this.client.states(), undefined, true);
         if (next.sensors.length > 0) this.current = next;
       } catch {
         // fuente caída: conservar el último snapshot bueno

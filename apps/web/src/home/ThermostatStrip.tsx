@@ -35,8 +35,8 @@ export function ThermostatStrip({ temps }: { temps: TemperatureSnapshot }) {
         {temps.sensors.map((sensor) => (
           <div key={sensor.entityId} className="thermo-row">
             <div className="thermo-name">{sensor.label}</div>
-            <div className="display thermo-temp" aria-label={`Temperatura ${sensor.celsius.toFixed(1)} grados`}>
-              {sensor.celsius.toFixed(1)}°
+            <div className="display thermo-temp" aria-label={sensor.celsius != null ? `Temperatura ${sensor.celsius.toFixed(1)} grados` : `Sin lectura`}>
+              {sensor.celsius != null ? `${sensor.celsius.toFixed(1)}°` : "–"}
             </div>
             <div className="muted thermo-hum" aria-label={sensor.humidity != null ? `Humedad ${sensor.humidity} por ciento` : `Sin sensor de humedad`}>
               {sensor.humidity != null ? `${Math.round(sensor.humidity)}%` : "–"}

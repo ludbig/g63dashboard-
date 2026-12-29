@@ -19,17 +19,27 @@ export function mapTemperatures(
   sensors: TemperatureSensorConfig[],
   states: HaEntityState[],
   now = new Date(),
+  includeOffline = false,
 ): TemperatureSnapshot {
   const byId = new Map(states.map((entity) => [entity.entity_id, entity]));
   const rows: TemperatureReading[] = [];
   for (const sensor of sensors) {
     const celsius = numericState(byId.get(sensor.entityId));
-    if (celsius === null) continue;
     const humidity = sensor.humidityEntity ? numericState(byId.get(sensor.humidityEntity)) : null;
+    if (celsius === null && !includeOffline) continue;
+    if (celsius === null && includeOffline) {
+      rows.push({
+        entityId: sensor.entityId,
+        label: sensor.label,
+        celsius: null,
+        ...(humidity === null ? {} : { humidity: Math.round(humidity) }),
+      });
+      continue;
+    }
     rows.push({
       entityId: sensor.entityId,
       label: sensor.label,
-      celsius: Math.round(celsius * 10) / 10,
+      celsius: Math.round(celsius! * 10) / 10,
       ...(humidity === null ? {} : { humidity: Math.round(humidity) }),
     });
   }

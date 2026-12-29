@@ -38,6 +38,20 @@ describe("mapTemperatures", () => {
     ]);
   });
 
+  it("con includeOffline, las salas sin lectura salen con celsius null (se muestran con guion)", () => {
+    const states = [
+      state("sensor.echo_dot_living_h25_temperatura", "unavailable"),
+      state("sensor.hab_principal_temperature", "20"),
+      humidity("sensor.hab_principal_humidity", "50"),
+    ];
+    const snapshot = mapTemperatures(sensors, states, new Date(), true);
+    expect(snapshot.sensors).toEqual([
+      { entityId: "sensor.echo_dot_living_h25_temperatura", label: "Living", celsius: null },
+      { entityId: "sensor.hab_principal_temperature", label: "Habitación principal", celsius: 20, humidity: 50 },
+      { entityId: "sensor.hab_huespedes_temperature", label: "Habitación huéspedes", celsius: null, humidity: undefined },
+    ]);
+  });
+
   it("devuelve lista vacía si HA no responde con nada útil", () => {
     expect(mapTemperatures(sensors, []).sensors).toEqual([]);
   });

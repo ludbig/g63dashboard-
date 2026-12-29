@@ -16,8 +16,8 @@ export function TemperaturePanel({ temps }: { temps: TemperatureSnapshot }) {
         {temps.sensors.map((sensor) => (
           <div className="temp" key={sensor.entityId}>
             <div className="temp-value">
-              {sensor.celsius.toFixed(1)}°
-              {sensor.humidity != null && <span className="temp-hum"> · {Math.round(sensor.humidity)}%</span>}
+              {sensor.celsius != null ? sensor.celsius.toFixed(1) + "°" : "–"}
+              {sensor.celsius != null && sensor.humidity != null && <span className="temp-hum"> · {Math.round(sensor.humidity)}%</span>}
             </div>
             <div className="muted">{sensor.label}</div>
           </div>

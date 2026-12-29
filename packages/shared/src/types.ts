@@ -104,7 +104,7 @@ export interface ClimateSnapshot {
 export interface TemperatureReading {
   entityId: string;
   label: string;
-  celsius: number;
+  celsius: number | null;
   humidity?: number | undefined;
 }
 
