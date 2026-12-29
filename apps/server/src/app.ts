@@ -2,12 +2,21 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { streamSSE } from "hono/streaming";
 import { serveStatic } from "@hono/node-server/serve-static";
+import { createReadStream } from "node:fs";
+import { Readable } from "node:stream";
 import type { DashboardConfig } from "@home/shared";
 import { mockPhotos, photoSvg } from "./mock.js";
+import type { PhotosService } from "./photos/service.js";
 import type { DashboardStore } from "./store.js";
 import type { TransitService } from "./transit/service.js";
 
-export function createApp(store: DashboardStore, config: DashboardConfig, webRoot?: string, transit?: TransitService) {
+export function createApp(
+  store: DashboardStore,
+  config: DashboardConfig,
+  webRoot?: string,
+  transit?: TransitService,
+  photos?: PhotosService,
+) {
   const app = new Hono();
   app.use("/api/*", cors());
 
@@ -95,6 +104,14 @@ export function createApp(store: DashboardStore, config: DashboardConfig, webRoo
   });
   app.get("/api/photos", (c) => c.json(store.snapshot().photos));
   app.get("/api/photos/:id", (c) => {
+    const real = photos?.get(c.req.param("id"));
+    if (real) {
+      return c.body(Readable.toWeb(createReadStream(real.path)) as ReadableStream, 200, {
+        "Content-Type": real.type,
+        // el id es el hash del token: una foto reemplazada cambia de id, así que esto es inmutable
+        "Cache-Control": "public, max-age=31536000, immutable",
+      });
+    }
     const photo = mockPhotos().items.find((item) => item.id === c.req.param("id"));
     if (!photo) return c.text("No encontrada", 404);
     return c.body(photoSvg(photo.id, photo.title), 200, { "Content-Type": "image/svg+xml" });

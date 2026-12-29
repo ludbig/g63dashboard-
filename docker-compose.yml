@@ -14,6 +14,8 @@ services:
       OWM_API_KEY: ${OWM_API_KEY}
       GOOGLE_SA_FILE: /app/secrets/gcal-sa.json
     volumes:
-      - ./data/photos:/data/photos
+      # ./data/photos (config.photosDir, relativo a /app) es también donde publica
+      # el álbum scripts/gphotos_sync.py; :ro porque el backend solo lee.
+      - ./data/photos:/app/data/photos:ro
       - ./secrets/gcal-sa.json:/app/secrets/gcal-sa.json:ro
       - ./data/db:/app/data

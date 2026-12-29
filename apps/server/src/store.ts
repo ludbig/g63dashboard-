@@ -3,6 +3,7 @@ import type {
   ClimateSnapshot,
   DashboardConfig,
   DashboardSnapshot,
+  PhotosSnapshot,
   SettingsSnapshot,
   ShoppingSnapshot,
   SpotifySnapshot,
@@ -42,6 +43,7 @@ export class DashboardStore {
     private readonly temperatures: () => TemperatureSnapshot = () => mockTemperatures(config),
     private readonly weather: () => WeatherSnapshot = () => mockWeather(config),
     private readonly calendar: () => CalendarSnapshot = () => mockCalendar(new Date(), config.timezone),
+    private readonly photos: () => PhotosSnapshot = mockPhotos,
   ) {
     this.shopping = mockShopping();
     this.climate = mockClimate(config);
@@ -63,7 +65,7 @@ export class DashboardStore {
       todos: this.todos(),
       spotify: this.currentSpotify(),
       ...this.boards(),
-      photos: mockPhotos(),
+      photos: this.photos(),
       settings: this.settings(),
     };
   }

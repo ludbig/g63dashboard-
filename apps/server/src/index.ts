@@ -12,6 +12,8 @@ import { TemperatureService } from "./ha/service.js";
 import { loadConfig, loadEnv } from "./load.js";
 import { OwmClient } from "./owm/client.js";
 import { WeatherService } from "./owm/service.js";
+import { mockPhotos } from "./mock.js";
+import { PhotosService } from "./photos/service.js";
 import { DashboardStore } from "./store.js";
 import { PresetStore } from "./transit/presets.js";
 import { TransitService } from "./transit/service.js";
@@ -41,11 +43,19 @@ const gcalSa =
     : undefined;
 const gcal = gcalSa && config.calendars.agenda ? new GcalClient(gcalSa) : undefined;
 const agenda = gcal && config.calendars.agenda ? new CalendarService(config, gcal, config.calendars.agenda, () => holder.store?.notify()) : undefined;
+// Fotos reales: las publica scripts/gphotos_sync.py (Cronicle, h25) con su manifest.
+// Resuelto como load.ts: en Docker el cwd es /app; en pnpm dev es apps/server, así que
+// se prueba también ../../config.photosDir antes de quedarse en el mock.
+const photosCandidates = [
+  resolve(process.cwd(), config.photosDir, "google-album"),
+  resolve(process.cwd(), "../../", config.photosDir, "google-album"),
+];
+const photos = new PhotosService(photosCandidates.find((c) => existsSync(c)) ?? photosCandidates[0]!);
 const store = new DashboardStore(db, config, () => ({
   departures: transit.snapshot(),
   stationBoard: transit.board("todas"),
   workBoard: transit.board("trabajo"),
-}), temperatures ? () => temperatures.snapshot() : undefined, weather ? () => weather.snapshot() : undefined, agenda ? () => agenda.snapshot() : undefined);
+}), temperatures ? () => temperatures.snapshot() : undefined, weather ? () => weather.snapshot() : undefined, agenda ? () => agenda.snapshot() : undefined, () => (photos.hasReal() ? photos.list() : mockPhotos()));
 holder.store = store;
 transit.start();
 temperatures?.start();
@@ -55,10 +65,10 @@ agenda?.start();
 // y ../web/dist apuntaría a /web/dist (inexistente), dejando el frontal sin montar → 404.
 // Desde apps/server/dist el relative ../../web/dist funciona igual en dev y en Docker.
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../web/dist");
-const app = createApp(store, config, existsSync(webRoot) ? webRoot : undefined, transit);
+const app = createApp(store, config, existsSync(webRoot) ? webRoot : undefined, transit, photos);
 
 serve({ fetch: app.fetch, port: env.PORT, hostname: env.HOST }, (info) => {
   console.log(
-    `home-dashboard en http://${info.address}:${info.port} (temperaturas: ${ha ? "HA real" : "mock"}, clima: ${owm ? "OWM real" : "mock"}, agenda: ${gcal ? "Google real" : "mock"})`,
+    `home-dashboard en http://${info.address}:${info.port} (temperaturas: ${ha ? "HA real" : "mock"}, clima: ${owm ? "OWM real" : "mock"}, agenda: ${gcal ? "Google real" : "mock"}, fotos: ${photos.hasReal() ? "Google álbum" : "mock"})`,
   );
 });
