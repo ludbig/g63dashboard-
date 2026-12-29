@@ -4,7 +4,7 @@ import { getSkin, skinStyle, skins } from "@home/skins";
 import { api, type PublicConfig } from "./api";
 import { AgendaRows } from "./home/AgendaCard";
 import { HomePhotos } from "./home/HomePhotos";
-import { useRandomRotation } from "./home/useRandomRotation";
+import { usePreloadedSrc, useRandomRotation } from "./home/useRandomRotation";
 import { HomeTasks } from "./home/HomeTasks";
 import { HomeTransit } from "./home/HomeTransit";
 import { SpotifyWidget } from "./home/SpotifyWidget";
@@ -428,10 +428,11 @@ function Photos({
 }) {
   const index = useRandomRotation(snap.photos.items.length, active);
   const photo = snap.photos.items[index];
+  const src = usePreloadedSrc(photo ? `/api/photos/${photo.id}` : "");
   if (!photo) return <div className="card">Sin fotos</div>;
   return (
     <button className={full ? "photo-stage full" : "photo-stage"} onClick={() => onFull(!full)} style={{ padding: 0, width: "100%" }}>
-      <img key={photo.id} src={`/api/photos/${photo.id}`} alt={photo.title} />
+      <img src={src} alt={photo.title} />
     </button>
   );
 }

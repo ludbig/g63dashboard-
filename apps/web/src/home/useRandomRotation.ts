@@ -16,3 +16,18 @@ export function useRandomRotation(count: number, active: boolean, ms = 8000): nu
   }, [active, count, ms]);
   return count === 0 ? 0 : Math.min(index, count - 1);
 }
+
+/**
+ * Precarga `src` y devuelve la última imagen totalmente cargada: el <img> cambia
+ * de golpe al terminar la descarga, sin pintados progresivos ni huecos en blanco.
+ */
+export function usePreloadedSrc(src: string): string {
+  const [loaded, setLoaded] = useState(src);
+  useEffect(() => {
+    if (src === loaded) return;
+    const img = new Image();
+    img.onload = () => setLoaded(src);
+    img.src = src;
+  }, [src, loaded]);
+  return loaded;
+}

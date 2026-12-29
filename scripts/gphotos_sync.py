@@ -129,7 +129,10 @@ def reconcile(remote_ids: set[str], manifest: dict, allow_empty: bool = False,
 
 
 def download_item(token: str, dest: Path) -> dict:
-    data, headers = fetch(f"https://lh3.googleusercontent.com/pw/{token}=d")
+    # Render de 1600 px en vez del original (=d): 2.5 MB→~400 KB. El marco es 1280×800
+    # y con originales el túnel los pintaba en barras (cambio "lento"). Los originales
+    # siguen vivos en Google Fotos; aquí solo interesa la visualización.
+    data, headers = fetch(f"https://lh3.googleusercontent.com/pw/{token}=s1600")
     ext = ext_from_magic(data)
     if ext is None:
         raise SyncError(f"archivo no reconocido para item {item_id(token)[:8]}…")
