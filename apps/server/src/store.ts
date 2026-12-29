@@ -103,13 +103,13 @@ export class DashboardStore {
     return this.climate;
   }
 
-  addTodo(title: string): TodoSnapshot {
+  addTodo(title: string, dueAt?: string | null): TodoSnapshot {
     const item: TodoItem = {
       id: `t-${Date.now()}`,
       title: title.trim(),
       done: false,
       createdAt: new Date().toISOString(),
-      dueAt: null,
+      dueAt: dueAt ?? null,
     };
     this.db
       .prepare("INSERT INTO todos (id, title, done, created_at, due_at) VALUES (?, ?, 0, ?, ?)")
@@ -120,6 +120,23 @@ export class DashboardStore {
 
   toggleTodo(id: string): TodoSnapshot {
     this.db.prepare("UPDATE todos SET done = CASE done WHEN 1 THEN 0 ELSE 1 END WHERE id = ?").run(id);
+    this.emit();
+    return this.todos();
+  }
+
+  updateTodo(id: string, patch: { title?: string; dueAt?: string | null }): TodoSnapshot {
+    if (patch.title !== undefined) {
+      this.db.prepare("UPDATE todos SET title = ? WHERE id = ?").run(patch.title.trim(), id);
+    }
+    if (patch.dueAt !== undefined) {
+      this.db.prepare("UPDATE todos SET due_at = ? WHERE id = ?").run(patch.dueAt, id);
+    }
+    this.emit();
+    return this.todos();
+  }
+
+  deleteTodo(id: string): TodoSnapshot {
+    this.db.prepare("DELETE FROM todos WHERE id = ?").run(id);
     this.emit();
     return this.todos();
   }

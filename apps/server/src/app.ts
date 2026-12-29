@@ -47,11 +47,17 @@ export function createApp(
   });
   app.get("/api/todos", (c) => c.json(store.snapshot().todos));
   app.post("/api/todos", async (c) => {
-    const body = (await c.req.json()) as { title?: string };
+    const body = (await c.req.json()) as { title?: string; dueAt?: string | null };
     if (!body.title?.trim()) return c.json({ error: "title requerido" }, 400);
-    return c.json(store.addTodo(body.title));
+    return c.json(store.addTodo(body.title, body.dueAt ?? null));
   });
   app.post("/api/todos/:id/toggle", (c) => c.json(store.toggleTodo(c.req.param("id"))));
+  app.patch("/api/todos/:id", async (c) => {
+    const body = (await c.req.json()) as { title?: string; dueAt?: string | null };
+    if (body.title !== undefined && !body.title.trim()) return c.json({ error: "title vacío" }, 400);
+    return c.json(store.updateTodo(c.req.param("id"), body));
+  });
+  app.delete("/api/todos/:id", (c) => c.json(store.deleteTodo(c.req.param("id"))));
   app.get("/api/spotify/now-playing", (c) => c.json(store.snapshot().spotify));
   app.get("/api/spotify/devices", (c) => c.json({ devices: store.snapshot().spotify.devices }));
   app.post("/api/spotify/transfer", async (c) => {

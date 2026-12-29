@@ -1198,3 +1198,114 @@ input {
 .temp-hum {
   font-size: 1rem;
 }
+
+.task-editor {
+  display: grid;
+  gap: 8px;
+}
+
+.task-add {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.task-input {
+  background: transparent;
+  border: var(--line) solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  font: inherit;
+  padding: 8px 12px;
+}
+
+.task-input.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.task-due-input {
+  flex: none;
+  font-size: 12px;
+  color-scheme: dark;
+}
+
+.task-add-btn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: var(--line) solid var(--accent);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.task-rows {
+  display: grid;
+  gap: 2px;
+}
+
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: var(--line) solid var(--border);
+  min-width: 0;
+}
+
+.task-rows .task-row:last-child {
+  border-bottom: 0;
+}
+
+.task-row.done .task-title {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+.task-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  padding: 0;
+}
+
+.task-due {
+  flex: none;
+  font-size: 12px;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-family: inherit;
+  padding: 2px 4px;
+}
+
+.task-del {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.task-del:hover {
+  color: var(--accent);
+}

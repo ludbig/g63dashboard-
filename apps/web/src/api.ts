@@ -28,7 +28,11 @@ export const api = {
       body: JSON.stringify({ target }),
     }),
   toggleTodo: (id: string) => request<TodoSnapshot>(`/api/todos/${id}/toggle`, { method: "POST" }),
-  addTodo: (title: string) => request("/api/todos", { method: "POST", body: JSON.stringify({ title }) }),
+  addTodo: (title: string, dueAt?: string | null) =>
+    request<TodoSnapshot>("/api/todos", { method: "POST", body: JSON.stringify({ title, dueAt: dueAt ?? null }) }),
+  updateTodo: (id: string, patch: { title?: string; dueAt?: string | null }) =>
+    request<TodoSnapshot>(`/api/todos/${id}`, { method: "PATCH", body: JSON.stringify(patch) }),
+  deleteTodo: (id: string) => request<TodoSnapshot>(`/api/todos/${id}`, { method: "DELETE" }),
   spotifyControl: (action: string, volume?: number) =>
     request("/api/spotify/control", { method: "POST", body: JSON.stringify({ action, volume }) }),
   spotifyTransfer: (deviceId: string) =>

@@ -8,6 +8,7 @@ import { usePreloadedSrc, useRandomRotation } from "./home/useRandomRotation";
 import { HomeTasks } from "./home/HomeTasks";
 import { HomeTransit } from "./home/HomeTransit";
 import { SpotifyWidget } from "./home/SpotifyWidget";
+import { TaskEditor } from "./home/TaskEditor";
 import { TemperaturePanel } from "./home/TemperaturePanel";
 import { ThermostatStrip } from "./home/ThermostatStrip";
 import { TodayCard } from "./home/TodayCard";
@@ -125,7 +126,7 @@ function Kiosk() {
             )}
             {mounted.house && (
               <div className="pane" hidden={screen !== "house"}>
-                <House snap={snap} onChange={setSnap} />
+                <House snap={snap} onChange={setSnap} timeZone={config.timezone} />
               </div>
             )}
             {mounted.weather && (
@@ -239,7 +240,7 @@ function Home({
   );
 }
 
-function House({ snap, onChange }: { snap: DashboardSnapshot; onChange: (snap: DashboardSnapshot) => void }) {
+function House({ snap, onChange, timeZone }: { snap: DashboardSnapshot; onChange: (snap: DashboardSnapshot) => void; timeZone: string }) {
   const [filter, setFilter] = useState<"open" | "done">("open");
   const todos = snap.todos.items.filter((item) => (filter === "open" ? !item.done : item.done));
   return (
@@ -275,15 +276,7 @@ function House({ snap, onChange }: { snap: DashboardSnapshot; onChange: (snap: D
           </div>
         </div>
         <div className="list">
-          {todos.map((item) => (
-            <button
-              key={item.id}
-              className={item.done ? "row-btn done" : "row-btn"}
-              onClick={() => void api.toggleTodo(item.id).then(() => api.snapshot().then(onChange))}
-            >
-              <span>{item.title}</span>
-            </button>
-          ))}
+          <TaskEditor todos={{ items: todos }} timeZone={timeZone} onSync={onChange} />
         </div>
         <SpotifyWidget snap={snap} onChange={onChange} />
       </section>
@@ -439,34 +432,15 @@ function Photos({
 
 function MobileTodos() {
   const [snap, setSnap] = useState<DashboardSnapshot | null>(null);
-  const [title, setTitle] = useState("");
+  const [timeZone, setTimeZone] = useState("Europe/Berlin");
   useEffect(() => {
     void api.snapshot().then(setSnap);
+    void api.config().then((c) => setTimeZone(c.timezone));
   }, []);
   return (
     <div className="mobile">
       <h1>Tareas</h1>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (!title.trim()) return;
-          void api.addTodo(title).then(() => api.snapshot().then(setSnap));
-          setTitle("");
-        }}
-      >
-        <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Nueva tarea" />
-      </form>
-      <div className="list" style={{ marginTop: 16 }}>
-        {snap?.todos.items.map((item) => (
-          <button
-            key={item.id}
-            className={item.done ? "row-btn done" : "row-btn"}
-            onClick={() => void api.toggleTodo(item.id).then(() => api.snapshot().then(setSnap))}
-          >
-            {item.title}
-          </button>
-        ))}
-      </div>
+      {snap && <TaskEditor todos={snap.todos} timeZone={timeZone} onSync={setSnap} />}
     </div>
   );
 }
