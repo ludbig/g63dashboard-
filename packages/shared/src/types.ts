@@ -93,6 +93,7 @@ export interface ClimateDevice {
   name: string;
   current: number;
   target: number;
+  humidity: number;
   state: "heat" | "idle" | "off";
 }
 

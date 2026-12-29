@@ -14,21 +14,32 @@ function order(id: string): number {
   return index === -1 ? ORDER.length : index;
 }
 
-export function DusseldorfCard({ city, onOpen }: { city: CityWeather | undefined; onOpen: () => void }) {
-  const today = city?.daily?.[0];
-  const icons = (city?.hourly ?? []).filter((_, index) => index % 3 === 0).slice(0, 4);
+export function DusseldorfCard({
+  city,
+  timeZone,
+  onOpen,
+}: {
+  city: CityWeather | undefined;
+  timeZone: string;
+  onOpen: () => void;
+}) {
+  const days = city?.daily?.slice(0, 7) ?? [];
   return (
     <button className="card dus-card" onClick={onOpen}>
-      <div className="muted">{city?.name ?? "Düsseldorf"}</div>
-      <div className="dus-icons">
-        {(icons.length > 0 ? icons : city ? [{ condition: city.current.condition, time: "now" }] : []).map((hour) => (
-          <WeatherIcon key={hour.time} condition={hour.condition} size={22} />
-        ))}
+      <div className="dus-head">
+        <div className="muted">{city?.name ?? "Düsseldorf"}</div>
+        <div className="display dus-now">{city ? `${city.current.temperature}°` : "—"}</div>
       </div>
-      <div className="display dus-range">
-        {today ? `${today.min}°` : "—"}
-        <span className="muted"> / </span>
-        {today ? `${today.max}°` : "—"}
+      <div className="dus-week">
+        {days.map((day) => (
+          <div key={day.date} className="dus-day">
+            <div className="muted">{weekday(day.date, timeZone)}</div>
+            <WeatherIcon condition={day.condition} size={22} />
+            <div className="display">
+              {day.min}° <span className="muted">{day.max}°</span>
+            </div>
+          </div>
+        ))}
       </div>
     </button>
   );
@@ -43,11 +54,18 @@ export function CityStrip({ cities }: { cities: CityWeather[] }) {
         .map((city) => (
           <div key={city.id} className="city-col">
             <div className="display city-code">{INITIALS[city.id] ?? city.name.slice(0, 3).toUpperCase()}</div>
-            <WeatherIcon condition={city.current.condition} size={32} />
-            <div className="display city-temp">{city.current.temperature}°</div>
-            <div className="muted city-label">{city.current.label}</div>
+            <div className="city-now">
+              <WeatherIcon condition={city.current.condition} size={18} />
+              <span className="display city-temp">{city.current.temperature}°</span>
+            </div>
           </div>
         ))}
     </section>
   );
+}
+
+function weekday(date: string, timeZone: string): string {
+  return new Intl.DateTimeFormat("es-ES", { weekday: "short", timeZone })
+    .format(new Date(`${date}T12:00:00Z`))
+    .replace(".", "");
 }

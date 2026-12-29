@@ -117,15 +117,17 @@ export function mockShopping(): ShoppingSnapshot {
 }
 
 export function mockClimate(config: DashboardConfig): ClimateSnapshot {
-  const names = ["Salón", "Dormitorio", "Despacho"];
-  const current = [20.5, 19.0, 21.0];
-  const target = [21.5, 19.5, 20.0];
+  const names = ["Living", "Habitación principal", "Habitación huéspedes", "Cocina", "Baño arriba"];
+  const current = [21.0, 19.5, 18.5, 20.5, 22.0];
+  const target = [21.5, 19.5, 19.0, 20.0, 22.0];
+  const humidity = [46, 52, 49, 58, 64];
   return {
     devices: config.homeAssistant.climates.map((entityId, index) => ({
       entityId,
       name: names[index] ?? entityId,
       current: current[index] ?? 20,
       target: target[index] ?? 20,
+      humidity: humidity[index] ?? 50,
       state: (target[index] ?? 20) > (current[index] ?? 20) ? "heat" : "idle",
     })),
   };

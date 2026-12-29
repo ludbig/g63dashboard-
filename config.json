@@ -74,7 +74,13 @@
   },
   "homeAssistant": {
     "shoppingList": "todo.alexa_shopping_list",
-    "climates": ["climate.salon", "climate.dormitorio", "climate.despacho"]
+    "climates": [
+      "climate.living",
+      "climate.principal",
+      "climate.huespedes",
+      "climate.cocina",
+      "climate.bano_arriba"
+    ]
   },
   "calendars": {
     "agenda": "",

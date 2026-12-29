@@ -49,7 +49,7 @@ export const configSchema = z
     }),
     homeAssistant: z.object({
       shoppingList: z.string().min(1),
-      climates: z.array(z.string().min(1)).length(3),
+      climates: z.array(z.string().min(1)).length(5),
     }),
     calendars: z.object({
       agenda: z.string(),

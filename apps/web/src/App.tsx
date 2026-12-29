@@ -5,6 +5,7 @@ import { api, type PublicConfig } from "./api";
 import { CityStrip, DusseldorfCard } from "./home/CityStrip";
 import { HomeTransit } from "./home/HomeTransit";
 import { SpotifyWidget } from "./home/SpotifyWidget";
+import { ThermostatStrip } from "./home/ThermostatStrip";
 import { TodayCard } from "./home/TodayCard";
 import { TransitPanel } from "./transit/TransitPanel";
 
@@ -178,7 +179,6 @@ function Home({
   const parts = countdownParts(config.wedding.date, now, config.timezone);
   return (
     <div className="home">
-      <div className="home-main">
       <TodayCard
         now={now}
         timeZone={config.timezone}
@@ -186,29 +186,25 @@ function Home({
         city={primary}
         events={snap.calendar.events}
       />
-      <section className="card wedding-card">
-        <div>
-          <div className="muted">Cuenta atrás</div>
-          <h1 className="display wedding-title">{snap.wedding.title}</h1>
-        </div>
-        <div className="display wedding-days">{parts.days}</div>
-        <div>
-          <div className="muted">días · 25.06.2027</div>
-          <div className="display wedding-hms">
-            <span>{parts.hours} h</span>
-            <span>{parts.minutes} min</span>
-            <span>{parts.seconds} s</span>
+      <div className="home-center">
+        <section className="card wedding-card">
+          <div>
+            <div className="muted">Cuenta atrás</div>
+            <h1 className="display wedding-title">{snap.wedding.title}</h1>
           </div>
-          {snap.wedding.milestone && <div className="accent">{snap.wedding.milestone}</div>}
-        </div>
-      </section>
+          <div className="wedding-count">
+            <div className="display wedding-days">{parts.days}</div>
+            <div className="muted">días · 25.06.2027</div>
+          </div>
+        </section>
+        <HomeTransit station={snap.stationBoard} work={snap.workBoard} now={now} timeZone={config.timezone} />
       </div>
       <div className="home-side">
-        <HomeTransit station={snap.stationBoard} work={snap.workBoard} now={now} timeZone={config.timezone} />
+        <ThermostatStrip devices={snap.climate.devices} />
         <SpotifyWidget snap={snap} onChange={onSpotify} />
       </div>
       <div className="home-foot">
-        <DusseldorfCard city={primary} onOpen={onOpenForecast} />
+        <DusseldorfCard city={primary} timeZone={config.timezone} onOpen={onOpenForecast} />
         <CityStrip cities={snap.weather.cities} />
       </div>
     </div>
@@ -229,7 +225,7 @@ function House({ snap, onChange }: { snap: DashboardSnapshot; onChange: (snap: D
             <div>
               <div>{device.name}</div>
               <div className="muted">
-                {device.current.toFixed(1)}° · objetivo {device.target.toFixed(1)}° ·{" "}
+                {device.current.toFixed(1)}° · {device.humidity}% · objetivo {device.target.toFixed(1)}° ·{" "}
                 <span className={device.state === "heat" ? "accent" : ""}>
                   {device.state === "heat" ? "calentando" : "en reposo"}
                 </span>
