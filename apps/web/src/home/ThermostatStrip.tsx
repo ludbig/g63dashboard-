@@ -1,4 +1,4 @@
-import type { ClimateDevice } from "@home/shared";
+import type { TemperatureSnapshot } from "@home/shared";
 
 function ThermoIcon() {
   return (
@@ -18,7 +18,7 @@ function HumidityIcon() {
   );
 }
 
-export function ThermostatStrip({ devices }: { devices: ClimateDevice[] }) {
+export function ThermostatStrip({ temps }: { temps: TemperatureSnapshot }) {
   return (
     <section className="card thermo-strip">
       <div className="display thermo-kicker">G.63A</div>
@@ -32,14 +32,14 @@ export function ThermostatStrip({ devices }: { devices: ClimateDevice[] }) {
             <HumidityIcon />
           </div>
         </div>
-        {devices.map((device) => (
-          <div key={device.entityId} className="thermo-row">
-            <div className="thermo-name">{device.name}</div>
-            <div className="display thermo-temp" aria-label={`Temperatura ${device.current.toFixed(1)} grados`}>
-              {device.current.toFixed(1)}°
+        {temps.sensors.map((sensor) => (
+          <div key={sensor.entityId} className="thermo-row">
+            <div className="thermo-name">{sensor.label}</div>
+            <div className="display thermo-temp" aria-label={`Temperatura ${sensor.celsius.toFixed(1)} grados`}>
+              {sensor.celsius.toFixed(1)}°
             </div>
-            <div className="muted thermo-hum" aria-label={`Humedad ${device.humidity} por ciento`}>
-              {device.humidity}%
+            <div className="muted thermo-hum" aria-label={sensor.humidity != null ? `Humedad ${sensor.humidity} por ciento` : `Sin sensor de humedad`}>
+              {sensor.humidity != null ? `${Math.round(sensor.humidity)}%` : "–"}
             </div>
           </div>
         ))}

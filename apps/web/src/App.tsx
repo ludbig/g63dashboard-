@@ -230,7 +230,7 @@ function Home({
         <SpotifyWidget snap={snap} onChange={onSpotify} home />
       </div>
       <div className="home-side">
-        <ThermostatStrip devices={snap.climate.devices} />
+        <ThermostatStrip temps={snap.temperatures} />
         <HomePhotos photos={snap.photos} active={photosActive} />
       </div>
     </div>
