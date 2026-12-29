@@ -1153,6 +1153,11 @@ input {
 }
 
 .mobile {
+  --text: #f5f5f5;
+  --muted: #9a9a9a;
+  --border: #333;
+  --accent: #d71920;
+  --line: 1px;
   max-width: 520px;
   margin: 0 auto;
   padding: 20px;
@@ -1168,6 +1173,21 @@ input {
   background: #141414;
   color: #fff;
   padding: 0 12px;
+}
+
+.mobile .task-add {
+  flex-wrap: wrap;
+}
+
+.mobile .task-add .task-input.grow {
+  flex: 1 1 100%;
+  width: 100%;
+}
+
+.mobile .task-add .task-due-input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
 }
 
 .art {

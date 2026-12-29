@@ -57,8 +57,10 @@ El transporte ya consulta el VRR. La tira G.63A y las temperaturas de Casa consu
 | `POST` | `/api/climate/:entity/target` | Mock |
 | `GET` | `/api/temperatures` | Home Assistant si hay `HA_URL` y `HA_TOKEN`; si no, mock |
 | `GET` | `/api/todos` | SQLite |
-| `POST` | `/api/todos` | SQLite |
+| `POST` | `/api/todos` | SQLite. Acepta `title` y `dueAt` opcional |
 | `POST` | `/api/todos/:id/toggle` | SQLite |
+| `PATCH` | `/api/todos/:id` | SQLite. Cambia `title` o `dueAt` |
+| `DELETE` | `/api/todos/:id` | SQLite |
 | `GET` | `/api/spotify/now-playing` | Mock |
 | `GET` | `/api/spotify/devices` | Mock |
 | `POST` | `/api/spotify/transfer` | Mock |

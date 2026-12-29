@@ -25,7 +25,7 @@ Las otras ciudades (Chascomús, Barcelona, Miggiano) no están en Inicio. Se ven
 | Vista | Qué muestra |
 |---|---|
 | Wehrhan | Salidas reales de Düsseldorf Wehrhahn. Filtro Trabajo: combinaciones hacia Völklinger Straße. El directo es el tren con destino Bergisch Gladbach. |
-| Casa | Temperaturas de Home Assistant (Living, Habitación principal, Habitación huéspedes). Una sala sin lectura muestra un guion. También lista de la compra, tareas y Spotify. |
+| Casa | Temperaturas de Home Assistant (Living, Habitación principal, Habitación huéspedes). Una sala sin lectura muestra un guion. También lista de la compra, tareas y Spotify. En tareas se puede crear con vencimiento, renombrar, cambiar la fecha, marcar y borrar. |
 | Clima | Düsseldorf extendido y el tiempo actual de las otras tres ciudades. Con `OWM_API_KEY` esos datos salen de OpenWeatherMap. |
 | Agenda | Los mismos 5 próximos eventos que Inicio, con chip de fecha, título y hora. A la derecha, las cuentas atrás, que siguen en mock. |
 | Fotos | Foto a pantalla. Rota al azar cada 8 segundos y espera a que la siguiente imagen esté cargada. Un toque la pone a pantalla completa. |
@@ -39,4 +39,4 @@ Las otras ciudades (Chascomús, Barcelona, Miggiano) no están en Inicio. Se ven
 
 ## Tareas desde el móvil
 
-`/m/todos` lista, crea y marca tareas. En producción es el mismo puerto que el marco.
+`/m/todos` lista, crea con vencimiento, renombra, cambia la fecha, marca y borra tareas. En producción es el mismo puerto que el marco.
