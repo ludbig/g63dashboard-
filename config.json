@@ -12,6 +12,7 @@
     "dim": 0.42
   },
   "idleReturnSeconds": 180,
+  "weatherRefreshSeconds": 600,
   "cities": [
     {
       "id": "dusseldorf",

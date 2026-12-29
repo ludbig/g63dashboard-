@@ -24,6 +24,7 @@ export const configSchema = z
       dim: z.number().min(0).max(1),
     }),
     idleReturnSeconds: z.number().int().positive(),
+    weatherRefreshSeconds: z.number().int().min(60).max(3600).default(600),
     cities: z.array(citySchema).min(1),
     stops: z.array(
       z.object({
@@ -96,6 +97,7 @@ export const envSchema = z.object({
   HOST: z.string().default("0.0.0.0"),
   HA_URL: z.string().optional().default(""),
   HA_TOKEN: z.string().optional().default(""),
+  OWM_API_KEY: z.string().optional().default(""),
   GOOGLE_CALENDAR_ICAL_URL: z.string().optional().default(""),
   GOOGLE_COUNTDOWNS_ICAL_URL: z.string().optional().default(""),
   GOOGLE_CLIENT_ID: z.string().optional().default(""),
