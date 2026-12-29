@@ -10,7 +10,7 @@ El marco solo habla con el backend de la Raspberry Pi. El frontend no llama APIs
 - Los tipos viven en `packages/shared`.
 - Los skins viven en `packages/skins`. El transporte VRR vive en `packages/transit`.
 
-`MOCK_DATA=true` es obligatorio. Con `MOCK_DATA=false` el servidor se detiene. Aunque el flag esté en mock, el transporte consulta el VRR. Con `HA_URL` y `HA_TOKEN`, las temperaturas salen de Home Assistant. Con `OWM_API_KEY`, el clima sale de OpenWeatherMap. Con el fichero de la cuenta de servicio y `calendars.agenda`, la agenda sale de Google Calendar. Si `photosDir/google-album` tiene fotos servibles, esas fotos sustituyen al mock.
+`MOCK_DATA=true` es obligatorio. Con `MOCK_DATA=false` el servidor se detiene. Aunque el flag esté en mock, el transporte consulta el VRR. Con `HA_URL` y `HA_TOKEN`, las temperaturas salen de Home Assistant. Con `OWM_API_KEY`, el clima sale de OpenWeatherMap. Con el fichero de la cuenta de servicio y `calendars.agenda`, la agenda sale de Google Calendar. Si `photosDir/google-album` tiene fotos servibles, esas fotos sustituyen al mock. Con `SPOTIFY_CLIENT_ID` y `SPOTIFY_CLIENT_SECRET`, y después del login OAuth, Spotify lee y maneja la reproducción real.
 
 ## Flujo
 
@@ -27,7 +27,7 @@ flowchart LR
   HA -.-> Alexa["todo.alexa_shopping_list"]
 ```
 
-El transporte ya consulta el VRR. La tira G.63A y las temperaturas de Casa consultan Home Assistant cuando hay URL y token. El clima consulta OpenWeatherMap cuando hay `OWM_API_KEY`. La agenda consulta Google Calendar cuando hay cuenta de servicio y `calendars.agenda`. Las fotos salen del álbum publicado en `photosDir/google-album` cuando hay ficheros servibles. Las flechas discontinuas que quedan son el destino previsto; esas fuentes salen de `apps/server/src/mock.ts`.
+El transporte ya consulta el VRR. La tira G.63A y las temperaturas de Casa consultan Home Assistant cuando hay URL y token. El clima consulta OpenWeatherMap cuando hay `OWM_API_KEY`. La agenda consulta Google Calendar cuando hay cuenta de servicio y `calendars.agenda`. Las fotos salen del álbum publicado en `photosDir/google-album` cuando hay ficheros servibles. Spotify consulta la Web API cuando hay cliente, secreto y login OAuth. Las flechas discontinuas que quedan son el destino previsto; esas fuentes salen de `apps/server/src/mock.ts`.
 
 ## Paquetes
 

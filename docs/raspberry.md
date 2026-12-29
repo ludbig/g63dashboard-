@@ -61,7 +61,7 @@ Tiene que responder `{"ok":true,"mock":true}` mientras `MOCK_DATA=true`.
 
 El compose actual fija `MOCK_DATA=true`. Arrancar con `MOCK_DATA=false` detiene el servidor.
 
-`HA_URL`, `HA_TOKEN` y `OWM_API_KEY` se leen del `.env` junto al compose y entran al contenedor. Sin las dos de Home Assistant, la tira G.63A y las temperaturas de Casa quedan en mock. Sin `OWM_API_KEY`, el clima queda en mock. `HA_URL` tiene que ser alcanzable desde el contenedor: la URL local de HA en el puerto 8484, no `ha.ludbig.com`. El token y la clave no se commitean.
+`HA_URL`, `HA_TOKEN`, `OWM_API_KEY`, `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` y `SPOTIFY_REDIRECT_URI` se leen del `.env` junto al compose y entran al contenedor. Sin las dos de Home Assistant, la tira G.63A y las temperaturas de Casa quedan en mock. Sin `OWM_API_KEY`, el clima queda en mock. Sin cliente y secreto de Spotify, o sin el login OAuth, Spotify queda en mock. `HA_URL` tiene que ser alcanzable desde el contenedor: la URL local de HA en el puerto 8484, no `ha.ludbig.com`. El token, la clave y el secreto de Spotify no se commitean.
 
 El compose monta `./secrets/gcal-sa.json` y define `GOOGLE_SA_FILE=/app/secrets/gcal-sa.json`. Sin ese fichero, la agenda queda en mock. El JSON no entra en git ni en la imagen.
 

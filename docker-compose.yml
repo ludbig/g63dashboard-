@@ -13,6 +13,9 @@ services:
       HA_TOKEN: ${HA_TOKEN}
       OWM_API_KEY: ${OWM_API_KEY}
       GOOGLE_SA_FILE: /app/secrets/gcal-sa.json
+      SPOTIFY_CLIENT_ID: ${SPOTIFY_CLIENT_ID}
+      SPOTIFY_CLIENT_SECRET: ${SPOTIFY_CLIENT_SECRET}
+      SPOTIFY_REDIRECT_URI: ${SPOTIFY_REDIRECT_URI}
     volumes:
       # ./data/photos (config.photosDir, relativo a /app) es también donde publica
       # el álbum scripts/gphotos_sync.py; :ro porque el backend solo lee.
