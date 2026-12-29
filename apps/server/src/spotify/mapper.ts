@@ -1,13 +1,20 @@
 import type { SpotifyDevice, SpotifySnapshot } from "@home/shared";
 import type { SpotifyDeviceRaw, SpotifyPlayerState } from "./types.js";
 
+// Spotify/alexa exponen los Echo como «Echo Dot X H25»; en el marco deben leerse como
+// la sala. Lo demás (móviles, grupos tipo «en todas partes») pasa tal cual.
+export function shortDeviceName(name: string): string {
+  const m = /^echo\s?dot\s+(.+?)(\s+h25)?$/i.exec(name.trim());
+  return m?.[1] ?? name;
+}
+
 // /me/player + /me/player/devices → la forma que consume el widget (SpotifySnapshot).
 // Sin dispositivo activo NO se vuelve al mock: sale un vacío real (authorized: true)
 // para que el marco no muestre una canción ficticia cuando Spotify está apagado.
 export function mapPlayback(player: SpotifyPlayerState | null, devicesRaw: SpotifyDeviceRaw[]): SpotifySnapshot {
   const devices: SpotifyDevice[] = devicesRaw.map((device) => ({
     id: device.id ?? "",
-    name: device.name,
+    name: shortDeviceName(device.name),
     active: device.is_active,
   }));
   const active = devicesRaw.find((device) => device.is_active) ?? player?.device;

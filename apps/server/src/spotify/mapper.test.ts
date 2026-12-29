@@ -49,6 +49,16 @@ describe("mapPlayback", () => {
     expect(snap.devices).toHaveLength(1);
   });
 
+  it("acorta los Echo de Alexa a la sala y deja el resto intacto", () => {
+    const snap = mapPlayback(null, [
+      device({ name: "Echo Dot Cocina H25" }),
+      device({ id: "d3", name: "Echo dot Dormitorio" }),
+      device({ id: "d4", name: "en todas partes" }),
+      device({ id: "d5", name: "Pixel 9" }),
+    ]);
+    expect(snap.devices.map((d) => d.name)).toEqual(["Cocina", "Dormitorio", "en todas partes", "Pixel 9"]);
+  });
+
   it("usa el device embebido en /me/player cuando devices viene vacío", () => {
     const snap = mapPlayback({ ...player, device: device() }, []);
     expect(snap.volume).toBe(30);

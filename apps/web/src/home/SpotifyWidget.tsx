@@ -71,6 +71,7 @@ export function SpotifyWidget({
               className={device.active ? "chip active" : "chip"}
               onClick={() => void api.spotifyTransfer(device.id).then(() => api.snapshot().then(onChange))}
             >
+              <SpeakerIcon />
               {device.name}
             </button>
           ))}
@@ -85,6 +86,15 @@ export function SpotifyWidget({
       )}
       </div>
     </section>
+  );
+}
+
+function SpeakerIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 10v4h3l4 3V7l-4 3H4z" />
+      <path d="M14.5 9.5a3.5 3.5 0 0 1 0 5" />
+    </svg>
   );
 }
 

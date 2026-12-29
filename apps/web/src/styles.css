@@ -581,6 +581,23 @@ a.chip {
   text-decoration: none;
 }
 
+/* Chips de dispositivos Spotify: icono de altavoz pequeño + sala */
+.spotify-devices .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.spotify-devices .chip svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .icon-btn {
   width: 40px;
   height: 40px;
