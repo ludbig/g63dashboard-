@@ -12,7 +12,8 @@ La UI ya tiene sitio para cada dato. Lo que falta es cambiar el origen, no redib
 | Cuenta atrás | `config.json` | Se queda en config |
 | Clima | Mock | Open-Meteo, sin API key |
 | Temperaturas de Casa | Home Assistant si hay `HA_URL` y `HA_TOKEN`; si no, mock | Ya conectado por sensores |
-| Termostatos / tira G.63A | Mock | Home Assistant, `climate.*` de `config.json` |
+| Tira G.63A de Inicio | El mismo canal `temperatures` | Ya conectado por sensores |
+| Termostatos | Mock | Home Assistant, `climate.*` de `config.json` |
 | Lista de la compra | Mock | Home Assistant, `todo.alexa_shopping_list` |
 | Calendario y cuentas atrás | Mock | Google Calendar |
 | Spotify | Mock | Spotify Web API, OAuth en el backend |
@@ -28,7 +29,9 @@ HA ya vive en `h25`. Las temperaturas de la vista Casa leen sensores reales:
 
 Están en `config.json` → `homeAssistant.temperatureSensors`. El refresco es `temperatureRefreshSeconds` (60).
 
-Siguen en mock los `climate.*` y `todo.alexa_shopping_list`. Esos ids del mock hay que contrastarlos con HA antes de conectarlos. La tira G.63A de Inicio todavía usa el canal `climate` mock.
+La tira G.63A de Inicio usa el mismo canal `temperatures`. Si falta la humedad, muestra un guion.
+
+Siguen en mock los `climate.*` y `todo.alexa_shopping_list`. Esos ids del mock hay que contrastarlos con HA antes de conectarlos.
 
 ```bash
 HA_URL=

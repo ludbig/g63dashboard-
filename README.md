@@ -2,7 +2,7 @@
 
 Dashboard táctil para el marco digital BIGASUO / Frameo de 10,1" (1280×800). El marco solo habla con el backend. El backend se sirve desde la Raspberry Pi `h25`.
 
-El transporte consulta el VRR. Las temperaturas de la vista Casa salen de Home Assistant si `HA_URL` y `HA_TOKEN` están definidos; si no, usan mock. El clima, el calendario, Spotify, las fotos, la lista de la compra y la tira G.63A de Inicio siguen en mock (`MOCK_DATA=true`). Las tareas viven en SQLite.
+El transporte consulta el VRR. La tira G.63A de Inicio y las temperaturas de Casa salen de Home Assistant si `HA_URL` y `HA_TOKEN` están definidos; si no, usan mock. El clima, el calendario, Spotify, las fotos y la lista de la compra siguen en mock (`MOCK_DATA=true`). Las tareas viven en SQLite.
 
 ## Arranque local
 

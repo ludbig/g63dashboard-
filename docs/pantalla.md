@@ -16,7 +16,7 @@ Tocar el panel DUSS abre el forecast de Düsseldorf: 12 horas y 7 días.
 
 **Centro.** Cuenta atrás de Amore & Quilombo (`2027-06-25`). Tareas con filtro Pendientes / Hechas, ordenadas por la deadline más cercana. Un toque marca o desmarca. Widget de Spotify: tema, progreso, controles y dispositivos.
 
-**Derecha.** G.63A: Living, Habitación principal, Habitación huéspedes, Cocina y Baño arriba. Temperatura y humedad. Hoy esa tira sigue en mock. Debajo, una foto.
+**Derecha.** G.63A: Living, Habitación principal y Habitación huéspedes. Temperatura y humedad. Si un sensor no tiene humedad, la fila muestra un guion. Debajo, una foto.
 
 Las otras ciudades (Chascomús, Barcelona, Miggiano) no están en Inicio. Se ven en Clima, solo con el tiempo actual.
 

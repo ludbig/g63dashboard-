@@ -27,7 +27,7 @@ flowchart LR
   HA -.-> Alexa["todo.alexa_shopping_list"]
 ```
 
-Las flechas discontinuas son el destino previsto. El transporte ya consulta el VRR. Las temperaturas de Casa consultan Home Assistant cuando hay URL y token. El resto de esas fuentes sale de `apps/server/src/mock.ts`.
+Las flechas discontinuas son el destino previsto. El transporte ya consulta el VRR. La tira G.63A y las temperaturas de Casa consultan Home Assistant cuando hay URL y token. El resto de esas fuentes sale de `apps/server/src/mock.ts`.
 
 ## Paquetes
 

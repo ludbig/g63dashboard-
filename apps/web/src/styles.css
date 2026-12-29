@@ -767,7 +767,8 @@ input {
 .thermo-list {
   min-height: 0;
   display: grid;
-  grid-template-rows: auto repeat(5, minmax(0, 1fr));
+  grid-template-rows: auto;
+  grid-auto-rows: minmax(0, 1fr);
 }
 
 .thermo-row {
