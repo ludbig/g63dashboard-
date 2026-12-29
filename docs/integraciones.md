@@ -18,7 +18,7 @@ La UI ya tiene sitio para cada dato. Lo que falta es cambiar el origen, no redib
 | Agenda | Google Calendar si hay cuenta de servicio y `calendars.agenda`; si no, mock | Ya conectado |
 | Cuentas atrás | Mock | Google Calendar, `calendars.countdowns` |
 | Spotify | Mock | Spotify Web API, OAuth en el backend |
-| Fotos | SVG mock | Carpeta `photosDir` |
+| Fotos | Álbum de Google Fotos si hay fotos servibles en `photosDir/google-album`; si no, SVG mock | Ya conectado |
 
 ## Home Assistant y Alexa
 
@@ -66,6 +66,14 @@ El compose monta `./secrets/gcal-sa.json` en `/app/secrets/gcal-sa.json` (secret
 Las cuentas atrás siguen en mock. `calendars.countdowns` está vacío.
 
 `GET /api/calendar` y el snapshot publican el canal.
+
+## Fotos
+
+`scripts/gphotos_sync.py` reconcilia un álbum compartido con `data/photos/google-album/`. El enlace vive en `secrets/gphotos-album.url` y no se imprime. Si el inventario remoto falla o llega vacío, no borra las fotos locales.
+
+El backend lee `manifest.json` y sirve JPEG, PNG y WebP. Un HEIC se descarga y no se muestra. Sin fotos servibles, la UI usa el mock. Inicio y la vista Fotos rotan al azar cada 8 segundos.
+
+`GET /api/photos` y `GET /api/photos/:id` publican el canal.
 
 ## Cómo conectar una fuente
 

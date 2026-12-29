@@ -10,7 +10,7 @@ El marco solo habla con el backend de la Raspberry Pi. El frontend no llama APIs
 - Los tipos viven en `packages/shared`.
 - Los skins viven en `packages/skins`. El transporte VRR vive en `packages/transit`.
 
-`MOCK_DATA=true` es obligatorio. Con `MOCK_DATA=false` el servidor se detiene. Aunque el flag esté en mock, el transporte consulta el VRR. Con `HA_URL` y `HA_TOKEN`, las temperaturas salen de Home Assistant. Con `OWM_API_KEY`, el clima sale de OpenWeatherMap. Con el fichero de la cuenta de servicio y `calendars.agenda`, la agenda sale de Google Calendar.
+`MOCK_DATA=true` es obligatorio. Con `MOCK_DATA=false` el servidor se detiene. Aunque el flag esté en mock, el transporte consulta el VRR. Con `HA_URL` y `HA_TOKEN`, las temperaturas salen de Home Assistant. Con `OWM_API_KEY`, el clima sale de OpenWeatherMap. Con el fichero de la cuenta de servicio y `calendars.agenda`, la agenda sale de Google Calendar. Si `photosDir/google-album` tiene fotos servibles, esas fotos sustituyen al mock.
 
 ## Flujo
 
@@ -27,7 +27,7 @@ flowchart LR
   HA -.-> Alexa["todo.alexa_shopping_list"]
 ```
 
-El transporte ya consulta el VRR. La tira G.63A y las temperaturas de Casa consultan Home Assistant cuando hay URL y token. El clima consulta OpenWeatherMap cuando hay `OWM_API_KEY`. La agenda consulta Google Calendar cuando hay cuenta de servicio y `calendars.agenda`. Las flechas discontinuas que quedan son el destino previsto; esas fuentes salen de `apps/server/src/mock.ts`.
+El transporte ya consulta el VRR. La tira G.63A y las temperaturas de Casa consultan Home Assistant cuando hay URL y token. El clima consulta OpenWeatherMap cuando hay `OWM_API_KEY`. La agenda consulta Google Calendar cuando hay cuenta de servicio y `calendars.agenda`. Las fotos salen del álbum publicado en `photosDir/google-album` cuando hay ficheros servibles. Las flechas discontinuas que quedan son el destino previsto; esas fuentes salen de `apps/server/src/mock.ts`.
 
 ## Paquetes
 
@@ -68,8 +68,8 @@ El transporte ya consulta el VRR. La tira G.63A y las temperaturas de Casa consu
 | `POST` | `/api/transit/presets/:id/activate` | VRR |
 | `POST` | `/api/transit/presets` | SQLite + VRR |
 | `DELETE` | `/api/transit/presets/:id` | SQLite |
-| `GET` | `/api/photos` | Mock |
-| `GET` | `/api/photos/:id` | SVG mock |
+| `GET` | `/api/photos` | Álbum publicado si hay fotos servibles; si no, mock |
+| `GET` | `/api/photos/:id` | JPEG, PNG o WebP del álbum; si no, SVG mock |
 | `GET` | `/api/settings` | SQLite |
 | `POST` | `/api/settings` | SQLite |
 
@@ -88,4 +88,4 @@ El transporte ya consulta el VRR. La tira G.63A y las temperaturas de Casa consu
 
 ## Siguiente fase
 
-Las temperaturas de Casa ya pueden leer HA. El clima ya puede leer OpenWeatherMap. La agenda ya puede leer Google Calendar. Sigue pendiente: termostatos reales, lista de Alexa, cuentas atrás, fotos y Spotify. El detalle está en [integraciones.md](integraciones.md).
+Las temperaturas de Casa ya pueden leer HA. El clima ya puede leer OpenWeatherMap. La agenda ya puede leer Google Calendar. Las fotos ya pueden salir del álbum publicado. Sigue pendiente: termostatos reales, lista de Alexa, cuentas atrás y Spotify. El detalle está en [integraciones.md](integraciones.md).

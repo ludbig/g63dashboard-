@@ -16,7 +16,7 @@ Tocar el panel DUSS abre el forecast de Düsseldorf: 12 horas y 7 días.
 
 **Centro.** Cuenta atrás de Amore & Quilombo (`2027-06-25`). Tareas con filtro Pendientes / Hechas, ordenadas por la deadline más cercana. Un toque marca o desmarca. Widget de Spotify: tema, progreso, controles y dispositivos.
 
-**Derecha.** G.63A: Living, Habitación principal y Habitación huéspedes. Las tres salas se muestran siempre. Si falta la temperatura o la humedad, esa celda muestra un guion. Debajo, una foto.
+**Derecha.** G.63A: Living, Habitación principal y Habitación huéspedes. Las tres salas se muestran siempre. Si falta la temperatura o la humedad, esa celda muestra un guion. Debajo, una foto que rota al azar cada 8 segundos.
 
 Las otras ciudades (Chascomús, Barcelona, Miggiano) no están en Inicio. Se ven en Clima, solo con el tiempo actual.
 
@@ -28,7 +28,7 @@ Las otras ciudades (Chascomús, Barcelona, Miggiano) no están en Inicio. Se ven
 | Casa | Temperaturas de Home Assistant (Living, Habitación principal, Habitación huéspedes). Una sala sin lectura muestra un guion. También lista de la compra, tareas y Spotify. |
 | Clima | Düsseldorf extendido y el tiempo actual de las otras tres ciudades. Con `OWM_API_KEY` esos datos salen de OpenWeatherMap. |
 | Agenda | Los mismos 5 próximos eventos que Inicio, con chip de fecha, título y hora. A la derecha, las cuentas atrás, que siguen en mock. |
-| Fotos | Foto a pantalla. |
+| Fotos | Foto a pantalla. Rota al azar cada 8 segundos. Un toque la pone a pantalla completa. |
 | Skin | Nothing OS o Papel. La elección se guarda en SQLite. |
 
 ## Tipografía
