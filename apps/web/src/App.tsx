@@ -219,8 +219,7 @@ function Home({
       <div className="home-center">
         <section className="card wedding-card">
           <div>
-            <div className="muted">Cuenta atrás</div>
-            <h1 className="display wedding-title">{snap.wedding.title}</h1>
+            <h1 className="wedding-title">{snap.wedding.title}</h1>
           </div>
           <div className="wedding-count">
             <div className="display wedding-days">{parts.days}</div>

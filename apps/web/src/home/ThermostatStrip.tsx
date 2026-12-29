@@ -1,15 +1,46 @@
 import type { ClimateDevice } from "@home/shared";
 
+function ThermoIcon() {
+  return (
+    <svg className="thermo-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d="M10 13.2V6.2a2 2 0 1 1 4 0v7a3.2 3.2 0 1 1-4 0z" />
+      <path d="M12 8.2v6.2" />
+      <circle cx="12" cy="16.4" r="1.15" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function HumidityIcon() {
+  return (
+    <svg className="thermo-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d="M12 3.2c3.4 4.4 6.2 7.5 6.2 10.6A6.2 6.2 0 1 1 5.8 13.8C5.8 10.7 8.6 7.6 12 3.2z" />
+    </svg>
+  );
+}
+
 export function ThermostatStrip({ devices }: { devices: ClimateDevice[] }) {
   return (
     <section className="card thermo-strip">
-      <div className="thermo-kicker">G.63A</div>
+      <div className="display thermo-kicker">G.63A</div>
       <div className="thermo-list">
+        <div className="thermo-row thermo-legend">
+          <div />
+          <div className="thermo-temp" aria-label="Temperatura">
+            <ThermoIcon />
+          </div>
+          <div className="thermo-hum" aria-label="Humedad">
+            <HumidityIcon />
+          </div>
+        </div>
         {devices.map((device) => (
           <div key={device.entityId} className="thermo-row">
             <div className="thermo-name">{device.name}</div>
-            <div className="display thermo-temp">{device.current.toFixed(1)}°</div>
-            <div className="muted thermo-hum">{device.humidity}%</div>
+            <div className="display thermo-temp" aria-label={`Temperatura ${device.current.toFixed(1)} grados`}>
+              {device.current.toFixed(1)}°
+            </div>
+            <div className="muted thermo-hum" aria-label={`Humedad ${device.humidity} por ciento`}>
+              {device.humidity}%
+            </div>
           </div>
         ))}
       </div>

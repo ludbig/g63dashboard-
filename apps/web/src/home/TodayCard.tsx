@@ -25,6 +25,8 @@ export function TodayCard({
 }) {
   const now = useMinuteClock();
   const hours = city?.hourly ?? [];
+  const today = todayKey(now, timeZone);
+  const days = (city?.daily ?? []).filter((day) => day.date !== today).slice(0, 3);
   const others = [...cities]
     .filter((item) => !item.primary)
     .sort((a, b) => cityOrder(a.id) - cityOrder(b.id));
@@ -48,6 +50,15 @@ export function TodayCard({
             <div className="muted">{hourLabel(hour.time, timeZone)}</div>
             <WeatherIcon condition={hour.condition} size={18} />
             <div className="display">{hour.temperature}°</div>
+          </div>
+        ))}
+      </div>
+      <div className="day-strip" aria-label="Próximos días">
+        {days.map((day) => (
+          <div key={day.date} className="day-cell">
+            <div className="muted">{weekday(day.date, timeZone)}</div>
+            <WeatherIcon condition={day.condition} size={16} />
+            <div className="display">{day.max}°</div>
           </div>
         ))}
       </div>
@@ -77,9 +88,25 @@ function hourLabel(iso: string, timeZone: string): string {
   return new Intl.DateTimeFormat("es-ES", { timeZone, hour: "2-digit", hour12: false }).format(new Date(iso));
 }
 
+function todayKey(now: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+function weekday(date: string, timeZone: string): string {
+  return new Intl.DateTimeFormat("es-ES", { weekday: "short", timeZone })
+    .format(new Date(`${date}T12:00:00Z`))
+    .replace(".", "")
+    .toUpperCase();
+}
+
 function formatDate(now: Date, timeZone: string, locale: string): string {
   const weekday = new Intl.DateTimeFormat(locale, { timeZone, weekday: "long" }).format(now);
   const day = new Intl.DateTimeFormat(locale, { timeZone, day: "numeric" }).format(now);
   const month = new Intl.DateTimeFormat(locale, { timeZone, month: "long" }).format(now);
-  return `${weekday}, ${day} ${month}`;
+  return `${weekday}, ${day} de ${month}`;
 }

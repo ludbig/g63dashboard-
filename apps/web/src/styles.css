@@ -120,7 +120,8 @@ input {
 
 .display {
   font-family: var(--font-display);
-  letter-spacing: 0.02em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
 .muted {
@@ -154,7 +155,7 @@ input {
 
 .home-left {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
   gap: 14px;
 }
 
@@ -188,9 +189,9 @@ input {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   overflow: hidden;
-  padding: 18px 16px 14px;
+  padding: 18px 16px 12px;
 }
 
 .today-card:before,
@@ -263,10 +264,32 @@ input {
   scroll-snap-align: start;
 }
 
+.day-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: var(--line) solid var(--border);
+}
+
+.day-cell {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 0 2px;
+  font-size: 16px;
+}
+
+.day-cell + .day-cell {
+  border-left: var(--line) solid var(--border);
+}
+
+.day-cell .muted {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
 .other-cities {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: auto;
   border-top: var(--line) solid var(--border);
 }
 
@@ -517,7 +540,7 @@ input {
 }
 
 .wedding-title {
-  margin: 4px 0 0;
+  margin: 0;
   font-size: 22px;
   font-weight: 500;
 }
@@ -660,21 +683,22 @@ input {
 }
 
 .thermo-kicker {
-  padding: 2px 4px 6px;
-  font-size: 22px;
-  letter-spacing: 0.06em;
+  padding: 0 4px 0;
+  font-size: 32px;
+  line-height: 1;
+  letter-spacing: 0.1em;
 }
 
 .thermo-list {
   min-height: 0;
   display: grid;
-  grid-template-rows: repeat(5, minmax(0, 1fr));
+  grid-template-rows: auto repeat(5, minmax(0, 1fr));
 }
 
 .thermo-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
   padding: 0 4px;
   border-bottom: var(--line) solid var(--border);
@@ -684,20 +708,50 @@ input {
   border-bottom: 0;
 }
 
+.thermo-legend {
+  min-height: 22px;
+  border-bottom: 0;
+}
+
 .thermo-name {
   min-width: 0;
-  font-size: 15px;
-  line-height: 1.2;
+  font-size: 14px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.thermo-temp,
+.thermo-hum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
 }
 
 .thermo-temp {
-  font-size: 22px;
+  min-width: 62px;
+  font-size: 18px;
+  letter-spacing: 0.02em;
   text-align: right;
 }
 
 .thermo-hum {
-  min-width: 42px;
+  min-width: 46px;
   text-align: right;
+}
+
+.thermo-legend .thermo-temp,
+.thermo-legend .thermo-hum {
+  color: var(--text);
+}
+
+.thermo-icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .grid-2 {
