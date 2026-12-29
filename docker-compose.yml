@@ -9,6 +9,8 @@ services:
       MOCK_DATA: "true"
       CONFIG_PATH: /app/config.json
       DB_PATH: /app/data/dashboard.db
+      HA_URL: ${HA_URL}
+      HA_TOKEN: ${HA_TOKEN}
     volumes:
       - ./data/photos:/data/photos
       - ./data/db:/app/data
