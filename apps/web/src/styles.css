@@ -478,6 +478,7 @@ input {
   min-height: 0;
   text-align: left;
   color: inherit;
+  position: relative; /* ancla del botón de altavoces y del menú */
 }
 
 .city-code {
@@ -565,8 +566,7 @@ input {
   height: 36px;
 }
 
-.spotify-controls,
-.spotify-devices {
+.spotify-controls {
   display: flex;
   gap: 4px;
   align-items: center;
@@ -581,30 +581,81 @@ a.chip {
   text-decoration: none;
 }
 
-/* Chips de dispositivos Spotify: icono de altavoz pequeño + sala.
-   nowrap + scroll horizontal: en la tarjeta de Inicio (≈480 px) caben 2-3 salas y
-   el resto se desliza con el dedo; nada de partir nombres en dos líneas. */
-.spotify-devices {
-  overflow-x: auto;
-  scrollbar-width: none;
-  flex-wrap: nowrap;
-}
-
-.spotify-devices::-webkit-scrollbar {
-  display: none;
-}
-
-.spotify-devices .chip {
+/* Altavoces: botón discreto arriba a la derecha de la tarjeta; al pulsarlo se abre
+   un menú (modal ligero) para elegir dónde suena Spotify. */
+.spotify-device-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 50%;
+  border: var(--line) solid var(--border);
+  background: var(--card);
+  color: var(--muted);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  flex: none;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
 }
 
-.spotify-devices .chip svg {
-  width: 13px;
-  height: 13px;
+.spotify-device-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.spotify-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+
+.spotify-device-menu {
+  position: absolute;
+  top: 50px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 190px;
+  padding: 6px;
+  border: var(--line) solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 45%);
+}
+
+.spotify-device-menu button,
+.spotify-device-menu a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.spotify-device-menu button.active {
+  color: var(--accent);
+}
+
+.spotify-device-menu svg {
+  width: 14px;
+  height: 14px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;

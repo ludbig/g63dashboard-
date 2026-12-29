@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { DashboardSnapshot } from "@home/shared";
 import { api } from "../api";
 
@@ -12,12 +13,24 @@ export function SpotifyWidget({
   compact?: boolean;
   home?: boolean;
 }) {
+  const [devicesOpen, setDevicesOpen] = useState(false);
   const progress = Math.round((snap.spotify.progressMs / Math.max(1, snap.spotify.durationMs)) * 100);
   const run = (action: "play" | "pause" | "next" | "previous" | "volume", volume?: number) => {
     void api.spotifyControl(action, volume).then(() => api.snapshot().then(onChange));
   };
+  const moveTo = (deviceId: string) => {
+    setDevicesOpen(false);
+    void api.spotifyTransfer(deviceId).then(() => api.snapshot().then(onChange));
+  };
   return (
     <section className={home ? "card spotify-widget home-spotify" : compact ? "card spotify-widget compact" : "card spotify-widget"}>
+      <button
+        className="spotify-device-btn"
+        aria-label="Altavoces"
+        onClick={() => setDevicesOpen((open) => !open)}
+      >
+        <SpeakerIcon />
+      </button>
       <div className="spotify-now">
         {!compact && <div className="art" />}
         <div className="spotify-copy">
@@ -63,28 +76,29 @@ export function SpotifyWidget({
           </>
         )}
       </div>
-      {!compact && (
-        <div className="spotify-devices">
-          {snap.spotify.devices.map((device) => (
-            <button
-              key={device.id}
-              className={device.active ? "chip active" : "chip"}
-              onClick={() => void api.spotifyTransfer(device.id).then(() => api.snapshot().then(onChange))}
-            >
-              <SpeakerIcon />
-              {device.name}
-            </button>
-          ))}
-          {!snap.spotify.authorized && (
-            // El backend guarda el PKCE y el callback en SQLite: da igual desde dónde se
-            // pulse, la sesión de Spotify aterriza siempre en dash.ludbig.com.
-            <a className="chip" href="/api/spotify/auth/start" rel="noreferrer">
-              Conectar Spotify
-            </a>
-          )}
+      </div>
+      {devicesOpen && (
+        <div className="spotify-menu-backdrop" onClick={() => setDevicesOpen(false)}>
+          <div className="spotify-device-menu" onClick={(e) => e.stopPropagation()}>
+            {!snap.spotify.authorized && (
+              // El backend guarda el PKCE y el callback en SQLite: la sesión de Spotify
+              // aterriza siempre en dash.ludbig.com, se pulse desde donde se pulse.
+              <a href="/api/spotify/auth/start" rel="noreferrer">Conectar Spotify</a>
+            )}
+            {snap.spotify.devices.map((device) => (
+              <button
+                key={device.id}
+                className={device.active ? "active" : ""}
+                onClick={() => moveTo(device.id)}
+              >
+                <SpeakerIcon />
+                {device.name}
+              </button>
+            ))}
+            {snap.spotify.authorized && snap.spotify.devices.length === 0 && <span className="muted">Sin dispositivos</span>}
+          </div>
         </div>
       )}
-      </div>
     </section>
   );
 }
