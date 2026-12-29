@@ -507,7 +507,7 @@ input {
   align-content: center;
   gap: 10px;
   padding: 14px 16px 12px;
-  overflow: hidden;
+  overflow: visible;
   background:
     radial-gradient(160px 100px at 0% 100%, color-mix(in srgb, var(--accent) 40%, transparent), transparent 74%),
     var(--card);
@@ -620,8 +620,11 @@ a.chip {
 
 .spotify-device-menu {
   position: absolute;
-  top: 50px;
   right: 10px;
+  bottom: calc(100% + 6px);
+  z-index: 21;
+  max-height: 280px;
+  overflow: auto;
   display: flex;
   flex-direction: column;
   gap: 2px;

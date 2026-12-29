@@ -78,8 +78,9 @@ export function SpotifyWidget({
       </div>
       </div>
       {devicesOpen && (
-        <div className="spotify-menu-backdrop" onClick={() => setDevicesOpen(false)}>
-          <div className="spotify-device-menu" onClick={(e) => e.stopPropagation()}>
+        <>
+          <div className="spotify-menu-backdrop" onClick={() => setDevicesOpen(false)} />
+          <div className="spotify-device-menu">
             {!snap.spotify.authorized && (
               // El backend guarda el PKCE y el callback en SQLite: la sesión de Spotify
               // aterriza siempre en dash.ludbig.com, se pulse desde donde se pulse.
@@ -97,7 +98,7 @@ export function SpotifyWidget({
             ))}
             {snap.spotify.authorized && snap.spotify.devices.length === 0 && <span className="muted">Sin dispositivos</span>}
           </div>
-        </div>
+        </>
       )}
     </section>
   );
