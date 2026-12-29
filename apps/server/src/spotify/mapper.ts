@@ -2,8 +2,15 @@ import type { SpotifyDevice, SpotifySnapshot } from "@home/shared";
 import type { SpotifyDeviceRaw, SpotifyPlayerState } from "./types.js";
 
 // Spotify/alexa exponen los Echo como «Echo Dot X H25»; en el marco deben leerse como
-// la sala. Lo demás (móviles, grupos tipo «en todas partes») pasa tal cual.
+// la sala. Los alias recortan nombres de móvil ("Pixel de Pedro" → "Pixel").
+// Lo demás (grupos tipo «en todas partes») pasa tal cual.
+const DEVICE_ALIASES: Record<string, string> = {
+  "pixel de pedro": "Pixel",
+};
+
 export function shortDeviceName(name: string): string {
+  const alias = DEVICE_ALIASES[name.trim().toLowerCase()];
+  if (alias) return alias;
   const m = /^echo\s?dot\s+(.+?)(\s+h25)?$/i.exec(name.trim());
   return m?.[1] ?? name;
 }

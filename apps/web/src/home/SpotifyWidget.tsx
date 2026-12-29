@@ -32,7 +32,11 @@ export function SpotifyWidget({
         <SpeakerIcon />
       </button>
       <div className="spotify-now">
-        {!compact && <div className="art" />}
+        {!compact && (
+          <div className="art">
+            {snap.spotify.artwork && <img src={snap.spotify.artwork} alt="" />}
+          </div>
+        )}
         <div className="spotify-copy">
           <div>{snap.spotify.title}</div>
           <div className="muted">{snap.spotify.artist}</div>

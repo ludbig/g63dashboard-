@@ -54,9 +54,10 @@ describe("mapPlayback", () => {
       device({ name: "Echo Dot Cocina H25" }),
       device({ id: "d3", name: "Echo dot Dormitorio" }),
       device({ id: "d4", name: "en todas partes" }),
-      device({ id: "d5", name: "Pixel 9" }),
+      device({ id: "d5", name: "Pixel de Pedro" }),
+      device({ id: "d6", name: "Pixel 9" }),
     ]);
-    expect(snap.devices.map((d) => d.name)).toEqual(["Cocina", "Dormitorio", "en todas partes", "Pixel 9"]);
+    expect(snap.devices.map((d) => d.name)).toEqual(["Cocina", "Dormitorio", "en todas partes", "Pixel", "Pixel 9"]);
   });
 
   it("usa el device embebido en /me/player cuando devices viene vacío", () => {
