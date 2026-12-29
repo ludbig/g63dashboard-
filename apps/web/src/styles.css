@@ -75,6 +75,14 @@ input {
   overflow: hidden;
 }
 
+.pane {
+  height: 100%;
+}
+
+.pane[hidden] {
+  display: none;
+}
+
 .nav {
   display: grid;
   grid-template-columns: repeat(6, 1fr);

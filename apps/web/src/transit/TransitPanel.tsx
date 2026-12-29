@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { DeparturesSnapshot, TransitStop } from "@home/shared";
 import { api } from "../api";
 import { DepartureRow } from "./DepartureRow";
@@ -8,18 +8,21 @@ import { ScrollList } from "./ScrollList";
 
 export function TransitPanel({
   board,
-  now,
   timeZone,
   onBoard,
   onClose,
 }: {
   board: DeparturesSnapshot;
-  now: Date;
   timeZone: string;
   onBoard: (board: DeparturesSnapshot) => void;
   onClose?: () => void;
 }) {
   const [adding, setAdding] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 10_000);
+    return () => window.clearInterval(timer);
+  }, []);
   return (
     <section className="card transit-panel">
       <div className="transit-head">

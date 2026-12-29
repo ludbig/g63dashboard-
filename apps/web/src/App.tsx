@@ -33,6 +33,13 @@ function Kiosk() {
   const [photoFull, setPhotoFull] = useState(false);
   const [transitOpen, setTransitOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
+  const [mounted, setMounted] = useState<Record<Screen, boolean>>({
+    home: true,
+    house: false,
+    weather: false,
+    agenda: false,
+    photos: false,
+  });
   const kiosk = new URLSearchParams(window.location.search).get("kiosk") === "1";
 
   useEffect(() => {
@@ -42,7 +49,7 @@ function Kiosk() {
     source.addEventListener("snapshot", (event) => {
       setSnap(JSON.parse((event as MessageEvent).data) as DashboardSnapshot);
     });
-    const clock = window.setInterval(() => setNow(new Date()), 1000);
+    const clock = window.setInterval(() => setNow(new Date()), 30_000);
     const poll = window.setInterval(() => {
       void api.snapshot().then(setSnap);
     }, 30_000);
@@ -67,6 +74,10 @@ function Kiosk() {
     };
   }, [config, screen]);
 
+  useEffect(() => {
+    setMounted((current) => (current[screen] ? current : { ...current, [screen]: true }));
+  }, [screen]);
+
   const skin = getSkin(snap?.settings.skin ?? "nothing-os");
   const style = skinStyle(skin.tokens) as CSSProperties;
   const night = config ? nightOpacity(now, config) : 0;
@@ -86,40 +97,54 @@ function Kiosk() {
       <div className="frame" style={style}>
         <div className="dash">
           <div className="screen">
-            {screen === "home" && !transitOpen && (
-              <Home
-                snap={snap}
-                config={config}
-                now={now}
-                onOpenForecast={() => {
-                  setScreen("weather");
-                  setForecastOpen(true);
-                }}
-                onSpotify={setSnap}
-              />
+            {mounted.home && (
+              <div className="pane" hidden={screen !== "home" || transitOpen}>
+                <Home
+                  snap={snap}
+                  config={config}
+                  onOpenForecast={() => {
+                    setScreen("weather");
+                    setForecastOpen(true);
+                  }}
+                  onSpotify={setSnap}
+                />
+              </div>
             )}
-            {screen === "house" && !transitOpen && <House snap={snap} onChange={setSnap} />}
-            {screen === "weather" && !transitOpen && (
-              <Weather
-                snap={snap}
-                timeZone={config.timezone}
-                forecastOpen={forecastOpen}
-                onForecast={setForecastOpen}
-                onOpenTransit={() => setTransitOpen(true)}
-              />
+            {mounted.house && (
+              <div className="pane" hidden={screen !== "house" || transitOpen}>
+                <House snap={snap} onChange={setSnap} />
+              </div>
+            )}
+            {mounted.weather && (
+              <div className="pane" hidden={screen !== "weather" || transitOpen}>
+                <Weather
+                  snap={snap}
+                  timeZone={config.timezone}
+                  forecastOpen={forecastOpen}
+                  onForecast={setForecastOpen}
+                  onOpenTransit={() => setTransitOpen(true)}
+                />
+              </div>
             )}
             {transitOpen && (
-              <TransitPanel
-                board={snap.departures}
-                now={now}
-                timeZone={config.timezone}
-                onClose={() => setTransitOpen(false)}
-                onBoard={(board) => setSnap((current) => (current ? { ...current, departures: board } : current))}
-              />
+              <div className="pane">
+                <TransitPanel
+                  board={snap.departures}
+                  timeZone={config.timezone}
+                  onClose={() => setTransitOpen(false)}
+                  onBoard={(board) => setSnap((current) => (current ? { ...current, departures: board } : current))}
+                />
+              </div>
             )}
-            {screen === "agenda" && !transitOpen && <Agenda snap={snap} config={config} />}
-            {screen === "photos" && !transitOpen && (
-              <Photos snap={snap} full={photoFull} onFull={setPhotoFull} />
+            {mounted.agenda && (
+              <div className="pane" hidden={screen !== "agenda" || transitOpen}>
+                <Agenda snap={snap} config={config} />
+              </div>
+            )}
+            {mounted.photos && (
+              <div className="pane" hidden={screen !== "photos" || transitOpen}>
+                <Photos snap={snap} full={photoFull} active={screen === "photos" && !transitOpen} onFull={setPhotoFull} />
+              </div>
             )}
           </div>
           <nav className="nav">
@@ -165,22 +190,19 @@ function Kiosk() {
 function Home({
   snap,
   config,
-  now,
   onOpenForecast,
   onSpotify,
 }: {
   snap: DashboardSnapshot;
   config: PublicConfig;
-  now: Date;
   onOpenForecast: () => void;
   onSpotify: (snap: DashboardSnapshot) => void;
 }) {
   const primary = snap.weather.cities.find((city) => city.primary) ?? snap.weather.cities[0];
-  const parts = countdownParts(config.wedding.date, now, config.timezone);
+  const parts = countdownParts(config.wedding.date, new Date(), config.timezone);
   return (
     <div className="home">
       <TodayCard
-        now={now}
         timeZone={config.timezone}
         locale={config.locale}
         city={primary}
@@ -197,7 +219,7 @@ function Home({
             <div className="muted">días · 25.06.2027</div>
           </div>
         </section>
-        <HomeTransit station={snap.stationBoard} work={snap.workBoard} now={now} timeZone={config.timezone} />
+        <HomeTransit station={snap.stationBoard} work={snap.workBoard} timeZone={config.timezone} />
       </div>
       <div className="home-side">
         <ThermostatStrip devices={snap.climate.devices} />
@@ -433,18 +455,20 @@ function Agenda({ snap, config }: { snap: DashboardSnapshot; config: PublicConfi
 function Photos({
   snap,
   full,
+  active,
   onFull,
 }: {
   snap: DashboardSnapshot;
   full: boolean;
+  active: boolean;
   onFull: (full: boolean) => void;
 }) {
   const [index, setIndex] = useState(0);
   useEffect(() => {
-    if (snap.photos.items.length === 0) return;
+    if (!active || snap.photos.items.length === 0) return;
     const timer = window.setInterval(() => setIndex((value) => (value + 1) % snap.photos.items.length), 8000);
     return () => window.clearInterval(timer);
-  }, [snap.photos.items.length]);
+  }, [active, snap.photos.items.length]);
   const photo = snap.photos.items[index];
   if (!photo) return <div className="card">Sin fotos</div>;
   return (
