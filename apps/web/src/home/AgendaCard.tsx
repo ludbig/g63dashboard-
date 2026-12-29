@@ -23,14 +23,23 @@ export function AgendaRows({
   if (upcoming.length === 0) return <div className="muted">Nada en la agenda</div>;
   return (
     <>
-      {upcoming.map((event) => {
-        const key = dayKey(new Date(event.start), timeZone);
-        const label = key === today ? "Hoy" : key === tomorrow ? "Mañana" : shortDate(new Date(event.start), timeZone);
+      {upcoming.map((event, index) => {
+        const start = new Date(event.allDay ? `${event.start.slice(0, 10)}T12:00:00Z` : event.start);
+        const key = dayKey(start, timeZone);
+        const when = event.allDay
+          ? "Todo el día"
+          : new Intl.DateTimeFormat("es-ES", { timeZone, hour: "2-digit", minute: "2-digit", hour12: false }).format(start);
+        const month = key === today ? "HOY" : key === tomorrow ? "MAÑANA" : new Intl.DateTimeFormat("es-ES", { timeZone, month: "short" }).format(start).replace(".", "").toUpperCase();
         return (
           <div key={event.id} className="agenda-line">
-            <span className="agenda-badge">{label}</span>
-            <span className="agenda-time">{event.allDay ? "todo el día" : formatTime(new Date(event.start), timeZone)}</span>
-            <span className="agenda-title">{event.title}</span>
+            <div className={index === 0 ? "agenda-chip next" : "agenda-chip"}>
+              <span className="agenda-chip-day">{String(start.getDate()).padStart(2, "0")}</span>
+              <span className="agenda-chip-month">{month}</span>
+            </div>
+            <div className="agenda-info">
+              <div className="agenda-title">{event.title}</div>
+              <div className="agenda-time">{when}</div>
+            </div>
           </div>
         );
       })}
@@ -51,7 +60,7 @@ export function AgendaCard({
   return (
     <section className={embedded ? "agenda-card embedded" : "card agenda-card"}>
       <div className="agenda-group">
-        <div className="agenda-label">Próximos</div>
+        <div className="agenda-label">Próximos eventos</div>
         <AgendaRows events={events} timeZone={timeZone} limit={5} now={now} />
       </div>
     </section>
@@ -69,12 +78,4 @@ function endOf(event: CalendarEvent, timeZone: string): string {
 
 function dayKey(date: Date, timeZone: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
-}
-
-function shortDate(date: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat("es-ES", { timeZone, weekday: "short", day: "numeric", month: "short" }).format(date);
-}
-
-function formatTime(now: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat("es-ES", { timeZone, hour: "2-digit", minute: "2-digit", hour12: false }).format(now);
 }

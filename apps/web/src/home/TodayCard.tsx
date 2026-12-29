@@ -35,7 +35,9 @@ export function TodayCard({
         <div>
           <div className="duss-code">DUSS</div>
           <div className="duss-readout">
-            <div className="display duss-temp">{city ? `${city.current.temperature}°` : "—"}</div>
+            <div className="display duss-temp">
+            {city ? <>{Math.trunc(city.current.temperature)}<span className="duss-dec">.{Math.abs(Math.round((city.current.temperature % 1) * 10))}°</span></> : "—"}
+          </div>
             {city && (
               <div className="duss-meta">
                 {city.current.feelsLike !== undefined && <div>Sens. {city.current.feelsLike}°</div>}
