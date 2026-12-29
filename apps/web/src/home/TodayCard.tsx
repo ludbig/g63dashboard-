@@ -37,10 +37,22 @@ export function TodayCard({
         <div className="display clock-time">{formatTime(now, timeZone)}</div>
         <div className="today-date">{formatDate(now, timeZone, locale)}</div>
       </div>
-      <button className="duss-now" onClick={onOpenForecast}>
+      <button
+        className="duss-now"
+        onClick={onOpenForecast}
+        aria-label={city ? dussLabel(city) : "Clima de Düsseldorf"}
+      >
         <div>
           <div className="duss-code">DUSS</div>
-          <div className="display duss-temp">{city ? `${city.current.temperature}°` : "—"}</div>
+          <div className="duss-readout">
+            <div className="display duss-temp">{city ? `${city.current.temperature}°` : "—"}</div>
+            {city && (
+              <div className="duss-meta">
+                {city.current.feelsLike !== undefined && <div>Sens. {city.current.feelsLike}°</div>}
+                {city.current.windKmh !== undefined && <div>Viento {city.current.windKmh} km/h</div>}
+              </div>
+            )}
+          </div>
         </div>
         {city && <WeatherIcon condition={city.current.condition} size={36} />}
       </button>
@@ -102,6 +114,16 @@ function weekday(date: string, timeZone: string): string {
     .format(new Date(`${date}T12:00:00Z`))
     .replace(".", "")
     .toUpperCase();
+}
+
+function dussLabel(city: CityWeather): string {
+  const feels =
+    city.current.feelsLike !== undefined
+      ? `, sensación ${city.current.feelsLike} ${city.current.feelsLike === 1 ? "grado" : "grados"}`
+      : "";
+  const wind = city.current.windKmh !== undefined ? `, viento ${city.current.windKmh} kilómetros por hora` : "";
+  const tempUnit = city.current.temperature === 1 ? "grado" : "grados";
+  return `Düsseldorf, ${city.current.temperature} ${tempUnit}${feels}${wind}`;
 }
 
 function formatDate(now: Date, timeZone: string, locale: string): string {

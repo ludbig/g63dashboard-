@@ -234,10 +234,26 @@ input {
   letter-spacing: 0.14em;
 }
 
+.duss-readout {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
 .duss-temp {
   font-size: 42px;
   line-height: 1;
-  margin-top: 4px;
+}
+
+.duss-meta {
+  display: grid;
+  gap: 1px;
+  padding-bottom: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .hour-strip {
