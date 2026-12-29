@@ -125,6 +125,17 @@ export function createApp(store: DashboardStore, config: DashboardConfig, webRoo
   );
 
   if (webRoot) {
+    // El HTML nunca se cachea (el túnel y el WebView del marco deben ver siempre la última
+    // versión); los assets llevan hash de contenido en el nombre, así que son inmutables.
+    app.use("*", async (c, next) => {
+      await next();
+      const path = new URL(c.req.url).pathname;
+      if (path === "/" || path.endsWith(".html")) {
+        c.res.headers.set("Cache-Control", "no-cache");
+      } else if (path.startsWith("/assets/")) {
+        c.res.headers.set("Cache-Control", "public, max-age=31536000, immutable");
+      }
+    });
     app.use("/*", serveStatic({ root: webRoot }));
     app.get("*", serveStatic({ path: `${webRoot}/index.html` }));
   }
