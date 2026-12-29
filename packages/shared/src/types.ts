@@ -105,7 +105,7 @@ export interface TemperatureReading {
   entityId: string;
   label: string;
   celsius: number;
-  humidity?: number;
+  humidity?: number | undefined;
 }
 
 export interface TemperatureSnapshot {

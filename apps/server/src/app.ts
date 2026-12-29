@@ -30,6 +30,7 @@ export function createApp(store: DashboardStore, config: DashboardConfig, webRoo
   app.get("/api/shopping", (c) => c.json(store.snapshot().shopping));
   app.post("/api/shopping/:id/toggle", (c) => c.json(store.toggleShopping(c.req.param("id"))));
   app.get("/api/climate", (c) => c.json(store.snapshot().climate));
+  app.get("/api/temperatures", (c) => c.json(store.snapshot().temperatures));
   app.post("/api/climate/:entity/target", async (c) => {
     const body = (await c.req.json()) as { target?: number };
     if (typeof body.target !== "number") return c.json({ error: "target requerido" }, 400);

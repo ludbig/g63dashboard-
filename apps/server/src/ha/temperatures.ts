@@ -9,7 +9,7 @@ export interface HaEntityState {
 export interface TemperatureSensorConfig {
   entityId: string;
   label: string;
-  humidityEntity?: string;
+  humidityEntity?: string | undefined;
 }
 
 // Lista config-driven (config.json → homeAssistant.temperatureSensors): solo se muestran los

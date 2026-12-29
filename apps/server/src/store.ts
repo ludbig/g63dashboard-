@@ -6,6 +6,7 @@ import type {
   SettingsSnapshot,
   ShoppingSnapshot,
   SpotifySnapshot,
+  TemperatureSnapshot,
   TodoItem,
   TodoSnapshot,
 } from "@home/shared";
@@ -17,6 +18,7 @@ import {
   mockPhotos,
   mockShopping,
   mockSpotify,
+  mockTemperatures,
   mockWeather,
   weddingSnapshot,
 } from "./mock.js";
@@ -35,6 +37,7 @@ export class DashboardStore {
       const board = mockDepartures(config);
       return { departures: board, stationBoard: board, workBoard: board };
     },
+    private readonly temperatures: () => TemperatureSnapshot = () => mockTemperatures(config),
   ) {
     this.shopping = mockShopping();
     this.climate = mockClimate(config);
@@ -52,6 +55,7 @@ export class DashboardStore {
       countdowns: mockCountdowns(this.config),
       shopping: this.shopping,
       climate: this.climate,
+      temperatures: this.temperatures(),
       todos: this.todos(),
       spotify: this.currentSpotify(),
       ...this.boards(),

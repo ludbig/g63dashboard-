@@ -8,6 +8,7 @@ import type {
   PhotosSnapshot,
   ShoppingSnapshot,
   SpotifySnapshot,
+  TemperatureSnapshot,
   WeatherCondition,
   WeatherSnapshot,
 } from "@home/shared";
@@ -130,6 +131,23 @@ export function mockClimate(config: DashboardConfig): ClimateSnapshot {
       humidity: humidity[index] ?? 50,
       state: (target[index] ?? 20) > (current[index] ?? 20) ? "heat" : "idle",
     })),
+  };
+}
+
+// Mismo shape que las lecturas reales de HA (config homeAssistant.temperatureSensors) para que
+// la UI funcione igual en mock y en modo real.
+export function mockTemperatures(config: DashboardConfig, now = new Date()): TemperatureSnapshot {
+  const byId: Record<string, { celsius: number; humidity?: number }> = {
+    "sensor.echo_dot_living_h25_temperatura": { celsius: 21.0 },
+    "sensor.hab_principal_temperature": { celsius: 19.5, humidity: 52 },
+    "sensor.hab_huespedes_temperature": { celsius: 18.5, humidity: 49 },
+  };
+  return {
+    updatedAt: now.toISOString(),
+    sensors: config.homeAssistant.temperatureSensors.flatMap((sensor) => {
+      const reading = byId[sensor.entityId];
+      return reading ? [{ entityId: sensor.entityId, label: sensor.label, ...reading }] : [];
+    }),
   };
 }
 
