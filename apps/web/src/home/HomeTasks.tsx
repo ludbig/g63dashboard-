@@ -16,7 +16,7 @@ export function HomeTasks({
   return (
     <section className="card home-tasks">
       <div className="home-tasks-head">
-        <div className="display home-tasks-title">Tareas</div>
+        <div className="home-tasks-title">Tareas</div>
         <div className="home-tasks-filters">
           <button className={filter === "open" ? "task-pill active" : "task-pill"} onClick={() => setFilter("open")}>
             Pendientes

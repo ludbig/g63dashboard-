@@ -63,7 +63,7 @@ input {
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-rows: 1fr 72px;
+  grid-template-rows: 1fr 86px;
   background: var(--bg);
   color: var(--text);
 }
@@ -86,7 +86,9 @@ input {
 .nav {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  border-top: var(--line) solid var(--border);
+  margin: 0 18px 12px;
+  border: var(--line) solid var(--border);
+  border-radius: 18px;
   background: var(--card);
 }
 
@@ -109,6 +111,16 @@ input {
 
 .nav button.active span {
   color: var(--accent);
+}
+
+.nav button.active span::after {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 5px;
+  margin: 5px auto 0;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
 .card {
@@ -154,14 +166,12 @@ input {
 }
 
 .home-left {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 14px;
+  min-height: 0;
 }
 
 .home-center {
   display: grid;
-  grid-template-rows: 148px minmax(0, 1fr) 188px;
+  grid-template-rows: 156px minmax(0, 1fr) 196px;
   gap: 14px;
 }
 
@@ -180,7 +190,7 @@ input {
 }
 
 .clock-time {
-  font-size: 72px;
+  font-size: 76px;
   line-height: 0.86;
   margin: 0;
 }
@@ -189,13 +199,15 @@ input {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
+  height: 100%;
   overflow: hidden;
-  padding: 18px 16px 12px;
+  padding: 18px 16px 14px;
 }
 
 .today-card:before,
-.wedding-card:before {
+.wedding-card:before,
+.wedding-card:after {
   content: "";
   position: absolute;
   right: 16px;
@@ -204,6 +216,11 @@ input {
   height: 8px;
   border-radius: 50%;
   background: var(--accent);
+}
+
+.wedding-card:after {
+  right: auto;
+  left: 16px;
 }
 
 .today-date {
@@ -217,13 +234,11 @@ input {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 92px;
-  padding: 12px 14px;
+  min-height: 118px;
+  padding: 16px 16px;
   border: 0;
   border-radius: 16px;
-  background-color: #101010;
-  background-image: radial-gradient(#2a2a2a 1px, transparent 1px);
-  background-size: 7px 7px;
+  background: color-mix(in srgb, var(--accent) 42%, var(--card));
   color: inherit;
   text-align: left;
   cursor: pointer;
@@ -232,6 +247,7 @@ input {
 .duss-code {
   font-size: 13px;
   letter-spacing: 0.14em;
+  color: var(--text);
 }
 
 .duss-readout {
@@ -242,15 +258,16 @@ input {
 }
 
 .duss-temp {
-  font-size: 42px;
+  font-size: 48px;
   line-height: 1;
+  color: var(--accent);
 }
 
 .duss-meta {
   display: grid;
   gap: 1px;
   padding-bottom: 3px;
-  color: var(--muted);
+  color: var(--text);
   font-size: 12px;
   line-height: 1.2;
   white-space: nowrap;
@@ -275,9 +292,14 @@ input {
 .hour-cell {
   display: grid;
   justify-items: center;
-  gap: 4px;
+  gap: 6px;
+  padding: 8px 0 6px;
   font-size: 12px;
   scroll-snap-align: start;
+}
+
+.hour-cell .display {
+  font-size: 15px;
 }
 
 .day-strip {
@@ -289,9 +311,9 @@ input {
 .day-cell {
   display: grid;
   justify-items: center;
-  gap: 4px;
-  padding: 10px 0 2px;
-  font-size: 16px;
+  gap: 7px;
+  padding: 14px 0 10px;
+  font-size: 20px;
 }
 
 .day-cell + .day-cell {
@@ -329,6 +351,14 @@ input {
   overflow: auto;
 }
 
+.agenda-card.embedded {
+  margin-top: auto;
+  padding: 14px 0 2px;
+  border-top: var(--line) solid var(--border);
+  gap: 20px;
+  overflow: hidden;
+}
+
 .agenda-label {
   display: flex;
   align-items: center;
@@ -349,7 +379,7 @@ input {
   grid-template-columns: 52px 1fr;
   gap: 10px;
   font-size: 15px;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .spotify-widget {
@@ -379,16 +409,25 @@ input {
 }
 
 .home-spotify {
+  position: relative;
   height: 100%;
   align-content: center;
   gap: 10px;
   padding: 14px 16px 12px;
+  overflow: hidden;
+  background:
+    radial-gradient(160px 100px at 0% 100%, color-mix(in srgb, var(--accent) 40%, transparent), transparent 74%),
+    var(--card);
 }
 
 .home-spotify .spotify-now .art {
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 70% 36% at 22% 72%, color-mix(in srgb, #fff 22%, transparent), transparent 58%),
+    radial-gradient(ellipse 80% 42% at 78% 28%, color-mix(in srgb, #000 30%, transparent), transparent 52%),
+    linear-gradient(158deg, color-mix(in srgb, var(--accent) 70%, #fff), var(--accent) 48%, color-mix(in srgb, var(--accent) 52%, #000));
 }
 
 .spotify-bar {
@@ -464,6 +503,14 @@ input {
 
 .icon-btn.accent-btn {
   color: var(--accent);
+}
+
+.home-spotify .icon-btn.accent-btn {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  border: 1.5px solid var(--accent);
 }
 
 .home-transit-head {
@@ -556,7 +603,7 @@ input {
 }
 
 .wedding-title {
-  margin: 0;
+  margin: 2px 0 0;
   font-family: "Barrio", cursive;
   font-size: 40px;
   font-weight: 400;
@@ -572,6 +619,9 @@ input {
   gap: 16px;
   overflow: hidden;
   padding: 16px 20px 14px;
+  background:
+    radial-gradient(180px 110px at 100% 100%, color-mix(in srgb, var(--accent) 42%, transparent), transparent 72%),
+    var(--card);
 }
 
 .wedding-count {
@@ -580,9 +630,10 @@ input {
 
 
 .wedding-days {
-  font-size: 72px;
+  font-size: 78px;
   line-height: 0.82;
   margin: 0;
+  color: var(--accent);
 }
 
 .thermo-strip {
@@ -702,10 +753,11 @@ input {
 }
 
 .thermo-kicker {
-  padding: 0 4px 0;
-  font-size: 32px;
+  padding: 2px 4px 4px;
+  font-size: 22px;
+  font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
 }
 
 .thermo-list {
@@ -720,7 +772,7 @@ input {
   gap: 10px;
   align-items: center;
   padding: 0 4px;
-  border-bottom: var(--line) solid var(--border);
+  border-bottom: 0;
 }
 
 .thermo-row:last-child {
@@ -752,6 +804,15 @@ input {
   font-size: 18px;
   letter-spacing: 0.02em;
   text-align: right;
+  color: var(--accent);
+}
+
+.thermo-legend .thermo-temp {
+  color: var(--accent);
+}
+
+.thermo-legend .thermo-hum {
+  color: var(--text);
 }
 
 .thermo-hum {
@@ -1020,6 +1081,8 @@ input {
   width: 54px;
   height: 54px;
   border-radius: 12px;
-  background: var(--accent);
+  background:
+    radial-gradient(circle at 28% 22%, color-mix(in srgb, #fff 28%, var(--accent)), transparent 36%),
+    linear-gradient(155deg, color-mix(in srgb, var(--accent) 82%, #fff), var(--accent) 48%, color-mix(in srgb, var(--accent) 55%, #000));
   flex: none;
 }

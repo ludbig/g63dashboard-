@@ -1,35 +1,25 @@
-import type { CityWeather } from "@home/shared";
+import type { CalendarEvent, CityWeather } from "@home/shared";
 import { useMinuteClock } from "../useMinuteClock";
+import { AgendaCard } from "./AgendaCard";
 import { WeatherIcon } from "./WeatherIcon";
-
-const INITIALS: Record<string, string> = {
-  miggiano: "MIG",
-  barcelona: "BCN",
-  chascomus: "CHA",
-};
-
-const CITY_ORDER = ["miggiano", "barcelona", "chascomus"];
 
 export function TodayCard({
   timeZone,
   locale,
   city,
-  cities,
+  events,
   onOpenForecast,
 }: {
   timeZone: string;
   locale: string;
   city: CityWeather | undefined;
-  cities: CityWeather[];
+  events: CalendarEvent[];
   onOpenForecast: () => void;
 }) {
   const now = useMinuteClock();
   const hours = city?.hourly ?? [];
   const today = todayKey(now, timeZone);
   const days = (city?.daily ?? []).filter((day) => day.date !== today).slice(0, 3);
-  const others = [...cities]
-    .filter((item) => !item.primary)
-    .sort((a, b) => cityOrder(a.id) - cityOrder(b.id));
 
   return (
     <section className="card today-card">
@@ -74,22 +64,9 @@ export function TodayCard({
           </div>
         ))}
       </div>
-      <div className="other-cities" aria-label="Otras ciudades">
-        {others.map((item) => (
-          <div key={item.id} className="other-city">
-            <div className="city-code">{INITIALS[item.id] ?? item.name.slice(0, 3).toUpperCase()}</div>
-            <WeatherIcon condition={item.current.condition} size={18} />
-            <div className="display">{item.current.temperature}°</div>
-          </div>
-        ))}
-      </div>
+      <AgendaCard events={events} timeZone={timeZone} embedded />
     </section>
   );
-}
-
-function cityOrder(id: string): number {
-  const index = CITY_ORDER.indexOf(id);
-  return index === -1 ? CITY_ORDER.length : index;
 }
 
 function formatTime(now: Date, timeZone: string): string {

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { countdownParts, type CityWeather, type DashboardSnapshot } from "@home/shared";
 import { getSkin, skinStyle, skins } from "@home/skins";
 import { api, type PublicConfig } from "./api";
-import { AgendaCard } from "./home/AgendaCard";
 import { HomePhotos } from "./home/HomePhotos";
 import { HomeTasks } from "./home/HomeTasks";
 import { HomeTransit } from "./home/HomeTransit";
@@ -211,14 +210,14 @@ function Home({
           timeZone={config.timezone}
           locale={config.locale}
           city={primary}
-          cities={snap.weather.cities}
+          events={snap.calendar.events}
           onOpenForecast={onOpenForecast}
         />
-        <AgendaCard events={snap.calendar.events} timeZone={config.timezone} />
       </div>
       <div className="home-center">
         <section className="card wedding-card">
           <div>
+            <div className="muted">Cuenta atrás</div>
             <h1 className="wedding-title">{snap.wedding.title}</h1>
           </div>
           <div className="wedding-count">

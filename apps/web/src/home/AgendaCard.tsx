@@ -1,14 +1,22 @@
 import type { CalendarEvent } from "@home/shared";
 import { useMinuteClock } from "../useMinuteClock";
 
-export function AgendaCard({ events, timeZone }: { events: CalendarEvent[]; timeZone: string }) {
+export function AgendaCard({
+  events,
+  timeZone,
+  embedded = false,
+}: {
+  events: CalendarEvent[];
+  timeZone: string;
+  embedded?: boolean;
+}) {
   const now = useMinuteClock();
   const today = dayKey(now, timeZone);
   const tomorrow = dayKey(new Date(now.getTime() + 86_400_000), timeZone);
   const todayEvents = events.filter((event) => dayKey(new Date(event.start), timeZone) === today).slice(0, 3);
   const tomorrowEvents = events.filter((event) => dayKey(new Date(event.start), timeZone) === tomorrow).slice(0, 2);
   return (
-    <section className="card agenda-card">
+    <section className={embedded ? "agenda-card embedded" : "card agenda-card"}>
       <AgendaGroup label="Hoy" events={todayEvents} timeZone={timeZone} empty="Nada más hoy" />
       <AgendaGroup label="Mañana" events={tomorrowEvents} timeZone={timeZone} empty="Nada mañana" />
     </section>

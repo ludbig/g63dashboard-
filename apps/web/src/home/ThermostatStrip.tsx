@@ -21,7 +21,7 @@ function HumidityIcon() {
 export function ThermostatStrip({ devices }: { devices: ClimateDevice[] }) {
   return (
     <section className="card thermo-strip">
-      <div className="display thermo-kicker">G.63A</div>
+      <div className="thermo-kicker">G.63A</div>
       <div className="thermo-list">
         <div className="thermo-row thermo-legend">
           <div />
