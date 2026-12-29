@@ -78,3 +78,7 @@ Las cuentas atrás siguen en mock. `calendars.countdowns` está vacío.
 ## Transporte
 
 Ya es real. Parada `20018019`. El preset `trabajo` pide combinaciones hasta Völklinger Straße. El tablero pide hasta 10 servicios. Refresco cada 30 segundos.
+
+> **Ojo con el modo de compartir:** si el calendario está solo "público en la web", la API devuelve
+> huecos *free/busy* **sin títulos** (aparecen como "(sin título)"). Hay que compartirlo como persona
+> con `raspberry@h25rpi.iam.gserviceaccount.com` (ojo: `h25rpi`, no `h25pi`) con rol de lectura.
