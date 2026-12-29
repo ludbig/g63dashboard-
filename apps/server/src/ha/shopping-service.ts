@@ -55,7 +55,7 @@ export class ShoppingService {
     if (this.inflight) return this.inflight;
     this.inflight = (async () => {
       try {
-        const next = mapShopping(this.config.homeAssistant.shoppingList, await this.client.states());
+        const next = mapShopping(await this.client.getTodoItems(this.config.homeAssistant.shoppingList));
         this.current = next;
       } catch {
         // fuente caída: conservar el último snapshot bueno

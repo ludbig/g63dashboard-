@@ -14,7 +14,7 @@ La UI ya tiene sitio para cada dato. Lo que falta es cambiar el origen, no redib
 | Temperaturas de Casa | Home Assistant si hay `HA_URL` y `HA_TOKEN`; si no, mock | Ya conectado por sensores |
 | Tira G.63A de Inicio | El mismo canal `temperatures` | Ya conectado por sensores |
 | Termostatos | Mock | Home Assistant, `climate.*` de `config.json` |
-| Lista de la compra | Mock | Home Assistant, `todo.alexa_shopping_list` |
+| Lista de la compra | Home Assistant si hay `HA_URL` y `HA_TOKEN`; si no, mock | Ya conectado |
 | Agenda | Google Calendar si hay cuenta de servicio y `calendars.agenda`; si no, mock | Ya conectado |
 | Cuentas atrás | Mock | Google Calendar, `calendars.countdowns` |
 | Spotify | Spotify Web API real si hay `SPOTIFY_CLIENT_ID`/`SPOTIFY_CLIENT_SECRET` **y** login OAuth hecho; si no, mock | Ya conectado (falta el login una vez) |
@@ -30,9 +30,11 @@ HA ya vive en `h25`. Las temperaturas de la vista Casa leen sensores reales:
 
 Están en `config.json` → `homeAssistant.temperatureSensors`. El refresco es `temperatureRefreshSeconds` (60).
 
-La tira G.63A de Inicio y el panel de Casa usan el mismo canal `temperatures`. Las salas configuradas se muestran siempre. Si falta la temperatura o la humedad, la celda muestra un guion.
+La tira G.63A de Inicio usa el canal `temperatures`. Las salas configuradas se muestran siempre. Si falta la temperatura o la humedad, la celda muestra un guion.
 
-Siguen en mock los `climate.*` y `todo.alexa_shopping_list`. Esos ids del mock hay que contrastarlos con HA antes de conectarlos.
+La lista de la compra lee `homeAssistant.shoppingList` (`todo.apedroromo_gmail_com_lista_de_la_compra`). Los ítems no vienen en `/api/states`: el backend pide `todo.get_items` con pendientes y completados, y marca con `todo.update_item`. El refresco es `shoppingRefreshSeconds` (60). Si HA falla, se conserva la última lista. Sin URL y token, la lista queda en mock.
+
+Siguen en mock los `climate.*`. Esos ids del mock hay que contrastarlos con HA antes de conectarlos.
 
 ```bash
 HA_URL=
@@ -43,7 +45,7 @@ El compose pasa esas variables desde el `.env` del stack. `HA_URL` tiene que ser
 
 El token es de larga duración, se queda en el entorno o en el almacén de secretos de la Pi, y no entra en git.
 
-`GET /api/temperatures` y el snapshot publican el canal. Si la petición a HA falla, se conserva el último snapshot bueno. Si HA responde y una sala no tiene lectura, esa sala sigue visible con un guion. La lista de la compra se marca con `POST /api/shopping/:id/toggle` y hoy muta el mock.
+`GET /api/temperatures` y el snapshot publican el canal. Si la petición a HA falla, se conserva el último snapshot bueno. Si HA responde y una sala no tiene lectura, esa sala sigue visible con un guion. La lista de la compra se marca con `POST /api/shopping/:id/toggle`.
 
 ## Clima
 

@@ -10,7 +10,7 @@ El marco solo habla con el backend de la Raspberry Pi. El frontend no llama APIs
 - Los tipos viven en `packages/shared`.
 - Los skins viven en `packages/skins`. El transporte VRR vive en `packages/transit`.
 
-`MOCK_DATA=true` es obligatorio. Con `MOCK_DATA=false` el servidor se detiene. Aunque el flag esté en mock, el transporte consulta el VRR. Con `HA_URL` y `HA_TOKEN`, las temperaturas salen de Home Assistant. Con `OWM_API_KEY`, el clima sale de OpenWeatherMap. Con el fichero de la cuenta de servicio y `calendars.agenda`, la agenda sale de Google Calendar. Si `photosDir/google-album` tiene fotos servibles, esas fotos sustituyen al mock. Con `SPOTIFY_CLIENT_ID` y `SPOTIFY_CLIENT_SECRET`, y después del login OAuth, Spotify lee y maneja la reproducción real.
+`MOCK_DATA=true` es obligatorio. Con `MOCK_DATA=false` el servidor se detiene. Aunque el flag esté en mock, el transporte consulta el VRR. Con `HA_URL` y `HA_TOKEN`, las temperaturas y la lista de la compra salen de Home Assistant. Con `OWM_API_KEY`, el clima sale de OpenWeatherMap. Con el fichero de la cuenta de servicio y `calendars.agenda`, la agenda sale de Google Calendar. Si `photosDir/google-album` tiene fotos servibles, esas fotos sustituyen al mock. Con `SPOTIFY_CLIENT_ID` y `SPOTIFY_CLIENT_SECRET`, y después del login OAuth, Spotify lee y maneja la reproducción real.
 
 ## Flujo
 
@@ -24,10 +24,10 @@ flowchart LR
   Server -.-> GC["Google Calendar"]
   Server -.-> SP["Spotify Web API"]
   Server -.-> FS["Carpeta de fotos"]
-  HA -.-> Alexa["todo.alexa_shopping_list"]
+  HA -.-> Alexa["todo lista de la compra"]
 ```
 
-El transporte ya consulta el VRR. La tira G.63A y las temperaturas de Casa consultan Home Assistant cuando hay URL y token. El clima consulta OpenWeatherMap cuando hay `OWM_API_KEY`. La agenda consulta Google Calendar cuando hay cuenta de servicio y `calendars.agenda`. Las fotos salen del álbum publicado en `photosDir/google-album` cuando hay ficheros servibles. Spotify consulta la Web API cuando hay cliente, secreto y login OAuth. Las flechas discontinuas que quedan son el destino previsto; esas fuentes salen de `apps/server/src/mock.ts`.
+El transporte ya consulta el VRR. La tira G.63A y la lista de la compra consultan Home Assistant cuando hay URL y token. El clima consulta OpenWeatherMap cuando hay `OWM_API_KEY`. La agenda consulta Google Calendar cuando hay cuenta de servicio y `calendars.agenda`. Las fotos salen del álbum publicado en `photosDir/google-album` cuando hay ficheros servibles. Spotify consulta la Web API cuando hay cliente, secreto y login OAuth. Las flechas discontinuas que quedan son el destino previsto; esas fuentes salen de `apps/server/src/mock.ts`.
 
 ## Paquetes
 
@@ -51,8 +51,8 @@ El transporte ya consulta el VRR. La tira G.63A y las temperaturas de Casa consu
 | `GET` | `/api/wedding` | Desde `config.json` |
 | `GET` | `/api/calendar` | Google Calendar si hay cuenta de servicio y `calendars.agenda`; si no, mock |
 | `GET` | `/api/countdowns` | Mock |
-| `GET` | `/api/shopping` | Mock |
-| `POST` | `/api/shopping/:id/toggle` | Mock |
+| `GET` | `/api/shopping` | Home Assistant si hay `HA_URL` y `HA_TOKEN`; si no, mock |
+| `POST` | `/api/shopping/:id/toggle` | Home Assistant (`todo.update_item`) si hay URL y token; si no, mock |
 | `GET` | `/api/climate` | Mock de las 5 entidades de `config.json` |
 | `POST` | `/api/climate/:entity/target` | Mock |
 | `GET` | `/api/temperatures` | Home Assistant si hay `HA_URL` y `HA_TOKEN`; si no, mock |
@@ -86,10 +86,10 @@ El transporte ya consulta el VRR. La tira G.63A y las temperaturas de Casa consu
 - Ciudades: Düsseldorf (principal, detalle extendido), Chascomús, Barcelona, Miggiano (solo actual).
 - Parada: Düsseldorf Wehrhahn, `20018019`.
 - Presets: `todas` y `trabajo` (destino Völklinger Straße, `20018115`).
-- Home Assistant: `todo.alexa_shopping_list`, cinco `climate.*` de mock, y `temperatureSensors` reales (Living, Habitación principal, Habitación huéspedes).
+- Home Assistant: `todo.apedroromo_gmail_com_lista_de_la_compra`, cinco `climate.*` de mock, y `temperatureSensors` reales (Living, Habitación principal, Habitación huéspedes). `mobileUiUrl` apunta a `/m/todos` en la Pi.
 - Calendario: `calendars.agenda` es el id de la agenda real. `calendars.countdowns` sigue vacío.
 - Refresco de transporte: 30 s. Refresco de temperaturas: 60 s. Refresco de clima: 600 s. Refresco de agenda: 900 s.
 
 ## Siguiente fase
 
-Las temperaturas de Casa ya pueden leer HA. El clima ya puede leer OpenWeatherMap. La agenda ya puede leer Google Calendar. Las fotos ya pueden salir del álbum publicado. Spotify ya puede leer y manejar la reproducción tras un único login OAuth (ver [integraciones.md](integraciones.md) § Spotify). Sigue pendiente: termostatos reales, lista de Alexa y cuentas atrás. El detalle está en [integraciones.md](integraciones.md).
+Las temperaturas y la lista de la compra ya pueden leer HA. El clima ya puede leer OpenWeatherMap. La agenda ya puede leer Google Calendar. Las fotos ya pueden salir del álbum publicado. Spotify ya puede leer y manejar la reproducción tras un único login OAuth (ver [integraciones.md](integraciones.md) § Spotify). Sigue pendiente: termostatos reales y cuentas atrás. El detalle está en [integraciones.md](integraciones.md).
