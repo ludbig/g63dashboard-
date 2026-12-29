@@ -4,47 +4,86 @@ El marco solo habla con el backend de la Raspberry Pi. El frontend no llama APIs
 
 ## Principios
 
-- Cada fuente es un proveedor con `getSnapshot()`, `subscribe()` y, si aplica, acciones.
-- Hay implementación `mock` y, en la Fase 2, `real`, intercambiables por config.
-- El backend cachea cada fuente y empuja cambios por SSE en `/api/stream`, con polling de respaldo vía `/api/snapshot`.
+- Cada fuente es un proveedor con snapshot y, si aplica, acciones.
+- El backend cachea el estado y lo empuja por SSE en `/api/stream`. El respaldo es `GET /api/snapshot`.
 - Las acciones táctiles van por `POST` al backend.
 - Los tipos viven en `packages/shared`.
+- Los skins viven en `packages/skins`. El transporte VRR vive en `packages/transit`.
 
-Ahora `MOCK_DATA=true` para clima, casa, calendario y Spotify. El transporte ya consulta el VRR aunque el resto siga en mock. Si se arranca con `MOCK_DATA=false`, el servidor se detiene.
+`MOCK_DATA=true` es obligatorio. Con `MOCK_DATA=false` el servidor se detiene. El transporte es la excepción: aunque el flag esté en mock, `TransitService` consulta el VRR.
 
 ## Flujo
 
 ```mermaid
 flowchart LR
   Marco["Marco 10,1 (WebView kiosko)"] <-->|"HTTP + SSE"| Server["Backend en la Raspberry Pi"]
-  Server --> HA["Home Assistant"]
-  Server --> OM["Open-Meteo"]
-  Server --> GC["Google Calendar"]
-  Server --> SP["Spotify Web API"]
-  Server --> TR["VRR / EFA transporte"]
-  Server --> FS["Carpeta de fotos local"]
+  Server --> VRR["VRR / EFA"]
   Server --> DB[("SQLite")]
-  HA --> Alexa["Lista de la compra de Alexa"]
-  HA --> Termos["3 termostatos"]
+  Server -.-> HA["Home Assistant"]
+  Server -.-> OM["Open-Meteo"]
+  Server -.-> GC["Google Calendar"]
+  Server -.-> SP["Spotify Web API"]
+  Server -.-> FS["Carpeta de fotos"]
+  HA -.-> Alexa["todo.alexa_shopping_list"]
 ```
 
-## Qué se conecta con qué
+Las flechas discontinuas son el destino previsto. Hoy esas fuentes salen de `apps/server/src/mock.ts`.
 
-| Dato | Origen previsto | Endpoint | Notas |
-|---|---|---|---|
-| Hora y fecha | Reloj del marco | — | Sin backend |
-| Cuenta atrás Amore & Quilombo | `config.json` (`2027-06-25`) | `GET /api/wedding` | Sin integración externa |
-| Clima | Open-Meteo, sin API key | `GET /api/weather` | Düsseldorf: actual extendido, 12 h y 7 días. Chascomús, Barcelona y Miggiano: solo actual. Refresco 15 min |
-| Fotos | Carpeta local | `GET /api/photos`, `GET /api/photos/:id` | Fase 2: escaneo recursivo y `sharp` a 1280×800 |
-| Calendario | Google Calendar | `GET /api/calendar` | Refresco 10 min |
-| Eventos importantes | Un calendario de Google | `GET /api/countdowns` | |
-| Lista de la compra | HA `todo.alexa_shopping_list` | `GET /api/shopping`, `POST /api/shopping/:id/toggle` | WebSocket + token de larga duración |
-| Termostatos | HA `climate.*` | `GET /api/climate`, `POST /api/climate/:entity/target` | |
-| To-dos | SQLite | `GET /api/todos`, `POST /api/todos`, `POST /api/todos/:id/toggle` | Página móvil `/m/todos` |
-| Spotify | Spotify Web API | `GET /api/spotify/now-playing`, `GET /api/spotify/devices`, `POST /api/spotify/transfer`, `POST /api/spotify/control` | OAuth en el backend |
-| Transporte | VRR / EFA | `GET /api/departures`, presets en `/api/transit/*` | Wehrhahn. Tablero de 10 salidas, o combinaciones si el preset tiene destino. Refresco 30 s. El planificador EFA devuelve unas 3 conexiones por consulta; el backend pagina hasta 10 |
-| Skin y preferencias | SQLite | `GET /api/settings`, `POST /api/settings` | |
+## Paquetes
 
-## Fase 2
+| Paquete | Rol |
+|---|---|
+| `apps/web` | React + Vite. Build legacy para el WebView del marco (Chrome ≥ 106). |
+| `apps/server` | Hono. Sirve `apps/web/dist` y la API en el puerto `PORT` (8787 dentro del contenedor). |
+| `packages/shared` | Tipos y cuenta atrás. |
+| `packages/skins` | Nothing OS y Papel. |
+| `packages/transit` | Cliente VRR / EFA. |
 
-Orden previsto, sin tocar la UI: Open-Meteo, fotos, Home Assistant, Google Calendar, transporte, Spotify.
+## API
+
+| Método | Ruta | Estado actual |
+|---|---|---|
+| `GET` | `/api/health` | Siempre `{ ok: true, mock: true }` |
+| `GET` | `/api/config` | Locale, zona, noche, boda, ciudades |
+| `GET` | `/api/snapshot` | Estado completo |
+| `GET` | `/api/stream` | SSE del snapshot |
+| `GET` | `/api/weather` | Mock. Düsseldorf extendido; el resto, solo actual |
+| `GET` | `/api/wedding` | Desde `config.json` |
+| `GET` | `/api/calendar` | Mock |
+| `GET` | `/api/countdowns` | Mock |
+| `GET` | `/api/shopping` | Mock |
+| `POST` | `/api/shopping/:id/toggle` | Mock |
+| `GET` | `/api/climate` | Mock de las 5 entidades de `config.json` |
+| `POST` | `/api/climate/:entity/target` | Mock |
+| `GET` | `/api/todos` | SQLite |
+| `POST` | `/api/todos` | SQLite |
+| `POST` | `/api/todos/:id/toggle` | SQLite |
+| `GET` | `/api/spotify/now-playing` | Mock |
+| `GET` | `/api/spotify/devices` | Mock |
+| `POST` | `/api/spotify/transfer` | Mock |
+| `POST` | `/api/spotify/control` | Mock |
+| `GET` | `/api/departures` | VRR |
+| `GET` | `/api/transit/stops?q=` | VRR |
+| `POST` | `/api/transit/presets/:id/activate` | VRR |
+| `POST` | `/api/transit/presets` | SQLite + VRR |
+| `DELETE` | `/api/transit/presets/:id` | SQLite |
+| `GET` | `/api/photos` | Mock |
+| `GET` | `/api/photos/:id` | SVG mock |
+| `GET` | `/api/settings` | SQLite |
+| `POST` | `/api/settings` | SQLite |
+
+## Configuración
+
+`config.json`:
+
+- Zona `Europe/Berlin`, locale `es-ES`.
+- Boda: Amore & Quilombo, `2027-06-25`.
+- Ciudades: Düsseldorf (principal, detalle extendido), Chascomús, Barcelona, Miggiano (solo actual).
+- Parada: Düsseldorf Wehrhahn, `20018019`.
+- Presets: `todas` y `trabajo` (destino Völklinger Straße, `20018115`).
+- Home Assistant: `todo.alexa_shopping_list` y cinco `climate.*`.
+- Refresco de transporte: 30 s.
+
+## Siguiente fase
+
+Orden previsto, sin rehacer la UI: Home Assistant (termostatos y lista de Alexa), Open-Meteo, fotos, Google Calendar, Spotify. El detalle está en [integraciones.md](integraciones.md).

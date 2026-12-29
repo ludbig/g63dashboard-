@@ -1,0 +1,42 @@
+# Pantalla del marco
+
+Resolución de trabajo: **1280×800**. El skin por defecto es Nothing OS. El otro skin es Papel.
+
+La barra inferior tiene siete entradas: Inicio, Wehrhan, Casa, Clima, Agenda, Fotos y Skin. Tras `idleReturnSeconds` sin toques (180 en `config.json`) vuelve a Inicio. Entre las 23:00 y las 07:00 la pantalla se atenúa según `night.dim`.
+
+`?kiosk=1` quita el marco de simulación y usa toda la ventana.
+
+## Inicio
+
+Tres columnas.
+
+**Izquierda.** Reloj y fecha. Panel DUSS con temperatura, sensación térmica, viento e icono. Tira horizontal de las próximas horas, con scroll. Tres días siguientes (máxima). Agenda de hoy y mañana.
+
+Tocar el panel DUSS abre el forecast de Düsseldorf: 12 horas y 7 días.
+
+**Centro.** Cuenta atrás de Amore & Quilombo (`2027-06-25`). Tareas con filtro Pendientes / Hechas, ordenadas por la deadline más cercana. Un toque marca o desmarca. Widget de Spotify: tema, progreso, controles y dispositivos.
+
+**Derecha.** G.63A: Living, Habitación principal, Habitación huéspedes, Cocina y Baño arriba. Temperatura y humedad. Debajo, una foto.
+
+Las otras ciudades (Chascomús, Barcelona, Miggiano) no están en Inicio. Se ven en Clima, solo con el tiempo actual.
+
+## Otras vistas
+
+| Vista | Qué muestra |
+|---|---|
+| Wehrhan | Salidas reales de Düsseldorf Wehrhahn. Filtro Trabajo: combinaciones hacia Völklinger Straße. El directo es el tren con destino Bergisch Gladbach. |
+| Casa | Termostatos (objetivo +/−), lista de la compra y Spotify completo. |
+| Clima | Düsseldorf extendido y el tiempo actual de las otras tres ciudades. |
+| Agenda | Calendario y cuentas atrás. |
+| Fotos | Foto a pantalla. |
+| Skin | Nothing OS o Papel. La elección se guarda en SQLite. |
+
+## Tipografía
+
+- Reloj, días de la cuenta atrás, temperaturas de G.63A y el título G.63A: Doto.
+- Slogan «Amore & Quilombo»: Barrio.
+- El resto: Inter.
+
+## Tareas desde el móvil
+
+`/m/todos` lista, crea y marca tareas. En producción es el mismo puerto que el marco.
