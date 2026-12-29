@@ -3,6 +3,12 @@ import { mapTemperatures, type HaEntityState, type TemperatureSensorConfig } fro
 
 const state = (entityId: string, value: string): HaEntityState => ({ entity_id: entityId, state: value, attributes: {} });
 
+const humidity = (entityId: string, value: string): HaEntityState => ({
+  entity_id: entityId,
+  state: value,
+  attributes: { device_class: "humidity", unit_of_measurement: "%" },
+});
+
 const sensors: TemperatureSensorConfig[] = [
   { entityId: "sensor.echo_dot_living_h25_temperatura", label: "Living" },
   { entityId: "sensor.hab_principal_temperature", label: "Habitación principal", humidityEntity: "sensor.hab_principal_humidity" },
