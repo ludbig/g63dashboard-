@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { countdownParts, type CityWeather, type DashboardSnapshot } from "@home/shared";
 import { getSkin, skinStyle, skins } from "@home/skins";
 import { api, type PublicConfig } from "./api";

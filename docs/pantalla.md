@@ -27,7 +27,7 @@ Las otras ciudades (Chascomús, Barcelona, Miggiano) no están en Inicio. Se ven
 | Wehrhan | Salidas reales de Düsseldorf Wehrhahn. Filtro Trabajo: combinaciones hacia Völklinger Straße. El directo es el tren con destino Bergisch Gladbach. |
 | Casa | Temperaturas de Home Assistant (Living, Habitación principal, Habitación huéspedes). Una sala sin lectura muestra un guion. También lista de la compra, tareas y Spotify. |
 | Clima | Düsseldorf extendido y el tiempo actual de las otras tres ciudades. Con `OWM_API_KEY` esos datos salen de OpenWeatherMap. |
-| Agenda | Eventos de Google Calendar y cuentas atrás. Las cuentas atrás siguen en mock. |
+| Agenda | Los mismos 5 próximos eventos que Inicio, con badge de fecha, hora y título. A la derecha, las cuentas atrás, que siguen en mock. |
 | Fotos | Foto a pantalla. |
 | Skin | Nothing OS o Papel. La elección se guarda en SQLite. |
 
