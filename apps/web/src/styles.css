@@ -581,11 +581,25 @@ a.chip {
   text-decoration: none;
 }
 
-/* Chips de dispositivos Spotify: icono de altavoz pequeño + sala */
+/* Chips de dispositivos Spotify: icono de altavoz pequeño + sala.
+   nowrap + scroll horizontal: en la tarjeta de Inicio (≈480 px) caben 2-3 salas y
+   el resto se desliza con el dedo; nada de partir nombres en dos líneas. */
+.spotify-devices {
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-wrap: nowrap;
+}
+
+.spotify-devices::-webkit-scrollbar {
+  display: none;
+}
+
 .spotify-devices .chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
+  flex: none;
 }
 
 .spotify-devices .chip svg {
