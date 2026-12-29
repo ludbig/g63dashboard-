@@ -34,7 +34,7 @@ Las flechas discontinuas son el destino previsto. Hoy esas fuentes salen de `app
 | Paquete | Rol |
 |---|---|
 | `apps/web` | React + Vite. Build legacy para el WebView del marco (Chrome ≥ 106). |
-| `apps/server` | Hono. Sirve `apps/web/dist` y la API en el puerto `PORT` (8787 dentro del contenedor). |
+| `apps/server` | Hono. Sirve `apps/web/dist` y la API en el puerto `PORT` (8787 dentro del contenedor). En `h25` el compose lo publica en 8797 del host. |
 | `packages/shared` | Tipos y cuenta atrás. |
 | `packages/skins` | Nothing OS y Papel. |
 | `packages/transit` | Cliente VRR / EFA. |

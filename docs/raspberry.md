@@ -4,16 +4,14 @@ El dashboard está pensado para correr en `h25` y que el marco abra la UI en la 
 
 ## Puerto
 
-En `h25`, **8787** es el frontend de Zigbee2MQTT. No publiques el dashboard en ese puerto del host.
-
-El proceso dentro del contenedor sigue en 8787. Cambia solo el lado izquierdo del mapeo, por ejemplo:
+En `h25`, **8787** es el frontend de Zigbee2MQTT. El compose ya publica el dashboard así:
 
 ```yaml
 ports:
   - "8797:8787"
 ```
 
-`8797` queda libre si Hermes WebUI usa 8790. Comprueba antes:
+El proceso dentro del contenedor sigue en 8787. Hermes WebUI usa 8790. Comprueba antes de levantar:
 
 ```bash
 ss -ltnp | grep -E '8787|8797'

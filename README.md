@@ -26,7 +26,7 @@ pnpm build
 
 ## Raspberry Pi
 
-En `h25` el puerto **8787** lo usa el frontend de Zigbee2MQTT. El compose del dashboard tiene que publicar otro puerto del host. Detalle en [docs/raspberry.md](docs/raspberry.md).
+En `h25` el puerto **8787** lo usa el frontend de Zigbee2MQTT. El compose publica el dashboard en **8797** del host. Detalle en [docs/raspberry.md](docs/raspberry.md).
 
 ```bash
 git fetch origin cursor/transit-wehrhahn-presets-69e0
@@ -34,7 +34,7 @@ git checkout cursor/transit-wehrhahn-presets-69e0
 docker compose up -d --build
 ```
 
-El marco, en modo kiosko, abre `http://<ip-de-la-pi>:<puerto>`.
+El marco, en modo kiosko, abre `http://<ip-de-la-pi>:8797`.
 
 ## Documentación
 
