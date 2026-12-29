@@ -3,7 +3,8 @@ services:
     build: .
     restart: unless-stopped
     ports:
-      - "8787:8787"
+      # En h25 el 8787 del host lo usa Zigbee2MQTT (ver docs/raspberry.md)
+      - "8797:8787"
     environment:
       MOCK_DATA: "true"
       CONFIG_PATH: /app/config.json
