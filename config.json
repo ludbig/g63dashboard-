@@ -75,7 +75,7 @@
     ]
   },
   "homeAssistant": {
-    "shoppingList": "todo.alexa_shopping_list",
+    "shoppingList": "todo.apedroromo_gmail_com_lista_de_la_compra",
     "climates": [
       "climate.living",
       "climate.principal",
