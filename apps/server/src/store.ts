@@ -6,6 +6,7 @@ import type {
   SettingsSnapshot,
   ShoppingSnapshot,
   SpotifySnapshot,
+  CalendarSnapshot,
   TemperatureSnapshot,
   TodoItem,
   TodoSnapshot,
@@ -40,6 +41,7 @@ export class DashboardStore {
     },
     private readonly temperatures: () => TemperatureSnapshot = () => mockTemperatures(config),
     private readonly weather: () => WeatherSnapshot = () => mockWeather(config),
+    private readonly calendar: () => CalendarSnapshot = () => mockCalendar(new Date(), config.timezone),
   ) {
     this.shopping = mockShopping();
     this.climate = mockClimate(config);
@@ -53,7 +55,7 @@ export class DashboardStore {
     return {
       weather: this.weather(),
       wedding: weddingSnapshot(this.config),
-      calendar: mockCalendar(new Date(), this.config.timezone),
+      calendar: this.calendar(),
       countdowns: mockCountdowns(this.config),
       shopping: this.shopping,
       climate: this.climate,

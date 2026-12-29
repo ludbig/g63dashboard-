@@ -13,6 +13,7 @@
   },
   "idleReturnSeconds": 180,
   "weatherRefreshSeconds": 600,
+  "calendarRefreshSeconds": 900,
   "cities": [
     {
       "id": "dusseldorf",
@@ -101,7 +102,7 @@
     ]
   },
   "calendars": {
-    "agenda": "",
+    "agenda": "i81uepe1khsqqkapaqbrpg8dq4@group.calendar.google.com",
     "countdowns": ""
   },
   "photosDir": "./data/photos"

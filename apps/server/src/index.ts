@@ -1,9 +1,12 @@
 import { serve } from "@hono/node-server";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createApp } from "./app.js";
 import { openDb } from "./db.js";
+import { GcalClient } from "./gcal/client.js";
+import type { ServiceAccountJson } from "./gcal/client.js";
+import { CalendarService } from "./gcal/service.js";
 import { HaClient } from "./ha/client.js";
 import { TemperatureService } from "./ha/service.js";
 import { loadConfig, loadEnv } from "./load.js";
@@ -31,15 +34,23 @@ const temperatures = ha ? new TemperatureService(config, ha, () => holder.store?
 // Clima real solo si hay OWM_API_KEY (secreto `open-weather-map-api` de Infisical); si no, mock.
 const owm = env.OWM_API_KEY ? new OwmClient(env.OWM_API_KEY) : undefined;
 const weather = owm ? new WeatherService(config, owm, () => holder.store?.notify()) : undefined;
+// Calendario real solo si hay SA (GOOGLE_SA_FILE) y config.calendars.agenda; si no, mock.
+const gcalSa =
+  env.GOOGLE_SA_FILE && existsSync(env.GOOGLE_SA_FILE)
+    ? (JSON.parse(readFileSync(env.GOOGLE_SA_FILE, "utf8")) as ServiceAccountJson)
+    : undefined;
+const gcal = gcalSa && config.calendars.agenda ? new GcalClient(gcalSa) : undefined;
+const agenda = gcal && config.calendars.agenda ? new CalendarService(config, gcal, config.calendars.agenda, () => holder.store?.notify()) : undefined;
 const store = new DashboardStore(db, config, () => ({
   departures: transit.snapshot(),
   stationBoard: transit.board("todas"),
   workBoard: transit.board("trabajo"),
-}), temperatures ? () => temperatures.snapshot() : undefined, weather ? () => weather.snapshot() : undefined);
+}), temperatures ? () => temperatures.snapshot() : undefined, weather ? () => weather.snapshot() : undefined, agenda ? () => agenda.snapshot() : undefined);
 holder.store = store;
 transit.start();
 temperatures?.start();
 weather?.start();
+agenda?.start();
 // Resuelto desde el módulo, no desde process.cwd(): en el contenedor el WORKDIR es /app
 // y ../web/dist apuntaría a /web/dist (inexistente), dejando el frontal sin montar → 404.
 // Desde apps/server/dist el relative ../../web/dist funciona igual en dev y en Docker.
@@ -48,6 +59,6 @@ const app = createApp(store, config, existsSync(webRoot) ? webRoot : undefined, 
 
 serve({ fetch: app.fetch, port: env.PORT, hostname: env.HOST }, (info) => {
   console.log(
-    `home-dashboard en http://${info.address}:${info.port} (temperaturas: ${ha ? "HA real" : "mock"}, clima: ${owm ? "OWM real" : "mock"})`,
+    `home-dashboard en http://${info.address}:${info.port} (temperaturas: ${ha ? "HA real" : "mock"}, clima: ${owm ? "OWM real" : "mock"}, agenda: ${gcal ? "Google real" : "mock"})`,
   );
 });
