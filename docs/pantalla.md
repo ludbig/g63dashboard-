@@ -10,7 +10,7 @@ La barra inferior tiene siete entradas: Inicio, Wehrhan, Casa, Clima, Agenda, Fo
 
 Tres columnas.
 
-**Izquierda.** Reloj y fecha. Panel DUSS con temperatura, sensación térmica, viento e icono. Tira horizontal de las próximas horas, con scroll. Tres días siguientes (máxima). Agenda de hoy y mañana.
+**Izquierda.** Reloj y fecha. Panel DUSS con temperatura, sensación térmica, viento e icono. Tira horizontal de las próximas horas, con scroll. Tres días siguientes (máxima). Agenda con los 5 próximos eventos: "Hoy"/"Mañana" o fecha corta, hora y título.
 
 Tocar el panel DUSS abre el forecast de Düsseldorf: 12 horas y 7 días.
 
