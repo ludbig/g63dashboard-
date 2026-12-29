@@ -52,7 +52,7 @@ Con `OWM_API_KEY`, el backend consulta OpenWeatherMap 2.5: tiempo actual de las 
 OWM_API_KEY=
 ```
 
-El compose pasa la clave desde el `.env` del stack. No entra en git. Sin la clave, el clima queda en mock. Si OpenWeatherMap cae, se conserva el último snapshot bueno. Hasta la primera lectura, el panel de Düsseldorf muestra un guion.
+El compose pasa la clave desde el `.env` del stack (secreto **`open-weather-map-api`** en Infisical). No entra en git. Nota: `data/3.0/onecall` NO funciona con esta clave (401, requiere plan aparte). Sin la clave, el clima queda en mock. Si OpenWeatherMap cae, se conserva el último snapshot bueno. Hasta la primera lectura, el panel de Düsseldorf muestra un guion.
 
 `GET /api/weather` y el snapshot publican el canal.
 
