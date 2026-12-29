@@ -101,6 +101,18 @@ export interface ClimateSnapshot {
   devices: ClimateDevice[];
 }
 
+export interface TemperatureReading {
+  entityId: string;
+  label: string;
+  celsius: number;
+  humidity?: number;
+}
+
+export interface TemperatureSnapshot {
+  updatedAt: string;
+  sensors: TemperatureReading[];
+}
+
 export interface TodoItem {
   id: string;
   title: string;
@@ -219,6 +231,7 @@ export interface DashboardSnapshot {
   countdowns: CountdownSnapshot;
   shopping: ShoppingSnapshot;
   climate: ClimateSnapshot;
+  temperatures: TemperatureSnapshot;
   todos: TodoSnapshot;
   spotify: SpotifySnapshot;
   departures: DeparturesSnapshot;

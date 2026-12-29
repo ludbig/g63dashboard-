@@ -80,6 +80,23 @@
       "climate.huespedes",
       "climate.cocina",
       "climate.bano_arriba"
+    ],
+    "temperatureRefreshSeconds": 60,
+    "temperatureSensors": [
+      {
+        "entityId": "sensor.echo_dot_living_h25_temperatura",
+        "label": "Living"
+      },
+      {
+        "entityId": "sensor.hab_principal_temperature",
+        "label": "Habitación principal",
+        "humidityEntity": "sensor.hab_principal_humidity"
+      },
+      {
+        "entityId": "sensor.hab_huespedes_temperature",
+        "label": "Habitación huéspedes",
+        "humidityEntity": "sensor.hab_huespedes_humidity"
+      }
     ]
   },
   "calendars": {

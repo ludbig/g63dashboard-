@@ -50,6 +50,16 @@ export const configSchema = z
     homeAssistant: z.object({
       shoppingList: z.string().min(1),
       climates: z.array(z.string().min(1)).length(5),
+      temperatureRefreshSeconds: z.number().int().min(15).max(3600).default(60),
+      temperatureSensors: z
+        .array(
+          z.object({
+            entityId: z.string().min(1),
+            label: z.string().min(1),
+            humidityEntity: z.string().min(1).optional(),
+          }),
+        )
+        .default([]),
     }),
     calendars: z.object({
       agenda: z.string(),
