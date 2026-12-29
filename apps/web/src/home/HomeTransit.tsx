@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { DeparturesSnapshot, Departure, JourneyOption } from "@home/shared";
 import { clock, liveMinutes } from "../transit/time";
 import { ScrollList } from "../transit/ScrollList";
+import { useMinuteClock } from "../useMinuteClock";
 
 export function HomeTransit({
   station,
@@ -13,11 +14,7 @@ export function HomeTransit({
   timeZone: string;
 }) {
   const [workOnly, setWorkOnly] = useState(false);
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 10_000);
-    return () => window.clearInterval(timer);
-  }, []);
+  const now = useMinuteClock();
   return (
     <section className="card home-transit">
       <div className="home-transit-head">

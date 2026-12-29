@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
 import type { CalendarEvent, CityWeather } from "@home/shared";
+import { useMinuteClock } from "../useMinuteClock";
 import { WeatherIcon } from "./WeatherIcon";
 
 export function TodayCard({
@@ -13,11 +13,7 @@ export function TodayCard({
   city: CityWeather | undefined;
   events: CalendarEvent[];
 }) {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
+  const now = useMinuteClock();
   const today = dayKey(now, timeZone);
   const tomorrow = dayKey(new Date(now.getTime() + 86_400_000), timeZone);
   const todayEvents = events.filter((event) => dayKey(new Date(event.start), timeZone) === today).slice(0, 3);

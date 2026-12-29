@@ -26,6 +26,7 @@ export class DashboardStore {
   private climate: ClimateSnapshot;
   private spotify: SpotifySnapshot;
   private listeners = new Set<(snapshot: DashboardSnapshot) => void>();
+  private spotifyAt = Date.now();
 
   constructor(
     private readonly db: Database.Database,
@@ -38,6 +39,7 @@ export class DashboardStore {
     this.shopping = mockShopping();
     this.climate = mockClimate(config);
     this.spotify = mockSpotify();
+    this.spotifyAt = Date.now();
     this.seedTodos();
     if (!this.getSetting("skin")) this.setSetting("skin", config.skin);
   }
@@ -51,7 +53,7 @@ export class DashboardStore {
       shopping: this.shopping,
       climate: this.climate,
       todos: this.todos(),
-      spotify: this.tickSpotify(),
+      spotify: this.currentSpotify(),
       ...this.boards(),
       photos: mockPhotos(),
       settings: this.settings(),
@@ -112,8 +114,14 @@ export class DashboardStore {
   }
 
   controlSpotify(action: "play" | "pause" | "next" | "previous" | "volume", volume?: number): SpotifySnapshot {
-    if (action === "play") this.spotify = { ...this.spotify, playing: true };
-    if (action === "pause") this.spotify = { ...this.spotify, playing: false };
+    if (action === "play") {
+      this.spotify = { ...this.currentSpotify(), playing: true };
+      this.spotifyAt = Date.now();
+    }
+    if (action === "pause") {
+      this.spotify = { ...this.currentSpotify(), playing: false };
+      this.spotifyAt = Date.now();
+    }
     if (action === "next") {
       this.spotify = {
         ...this.spotify,
@@ -122,6 +130,7 @@ export class DashboardStore {
         progressMs: 0,
         playing: true,
       };
+      this.spotifyAt = Date.now();
     }
     if (action === "previous") {
       this.spotify = {
@@ -131,6 +140,7 @@ export class DashboardStore {
         progressMs: 0,
         playing: true,
       };
+      this.spotifyAt = Date.now();
     }
     if (action === "volume" && volume != null) {
       this.spotify = { ...this.spotify, volume: Math.min(100, Math.max(0, Math.round(volume))) };
@@ -172,11 +182,13 @@ export class DashboardStore {
     return { skin: this.getSetting("skin") ?? this.config.skin };
   }
 
-  private tickSpotify(): SpotifySnapshot {
+  private currentSpotify(): SpotifySnapshot {
     if (!this.spotify.playing) return this.spotify;
-    const progressMs = (this.spotify.progressMs + 1000) % this.spotify.durationMs;
-    this.spotify = { ...this.spotify, progressMs };
-    return this.spotify;
+    const elapsed = Date.now() - this.spotifyAt;
+    return {
+      ...this.spotify,
+      progressMs: (this.spotify.progressMs + elapsed) % Math.max(1, this.spotify.durationMs),
+    };
   }
 
   private seedTodos(): void {

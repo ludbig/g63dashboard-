@@ -114,11 +114,7 @@ export function createApp(store: DashboardStore, config: DashboardConfig, webRoo
       const unsubscribe = store.subscribe(() => {
         void send();
       });
-      const timer = setInterval(() => {
-        void send();
-      }, 5000);
       stream.onAbort(() => {
-        clearInterval(timer);
         unsubscribe();
       });
       while (!stream.aborted) {

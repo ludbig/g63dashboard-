@@ -7,6 +7,7 @@ import { HomeTransit } from "./home/HomeTransit";
 import { SpotifyWidget } from "./home/SpotifyWidget";
 import { ThermostatStrip } from "./home/ThermostatStrip";
 import { TodayCard } from "./home/TodayCard";
+import { useMinuteClock } from "./useMinuteClock";
 import { TransitPanel } from "./transit/TransitPanel";
 
 type Screen = "home" | "house" | "weather" | "agenda" | "photos";
@@ -32,7 +33,7 @@ function Kiosk() {
   const [forecastOpen, setForecastOpen] = useState(false);
   const [photoFull, setPhotoFull] = useState(false);
   const [transitOpen, setTransitOpen] = useState(false);
-  const [now, setNow] = useState(() => new Date());
+  const now = useMinuteClock();
   const [mounted, setMounted] = useState<Record<Screen, boolean>>({
     home: true,
     house: false,
@@ -43,19 +44,20 @@ function Kiosk() {
   const kiosk = new URLSearchParams(window.location.search).get("kiosk") === "1";
 
   useEffect(() => {
+    const apply = (next: DashboardSnapshot) => {
+      setSnap((current) => (current && JSON.stringify(current) === JSON.stringify(next) ? current : next));
+    };
     void api.config().then(setConfig);
-    void api.snapshot().then(setSnap);
+    void api.snapshot().then(apply);
     const source = new EventSource("/api/stream");
     source.addEventListener("snapshot", (event) => {
-      setSnap(JSON.parse((event as MessageEvent).data) as DashboardSnapshot);
+      apply(JSON.parse((event as MessageEvent).data) as DashboardSnapshot);
     });
-    const clock = window.setInterval(() => setNow(new Date()), 30_000);
     const poll = window.setInterval(() => {
-      void api.snapshot().then(setSnap);
+      void api.snapshot().then(apply);
     }, 30_000);
     return () => {
       source.close();
-      window.clearInterval(clock);
       window.clearInterval(poll);
     };
   }, []);
