@@ -15,6 +15,7 @@ export function SpotifyWidget({
 }) {
   const [devicesOpen, setDevicesOpen] = useState(false);
   const progress = Math.round((snap.spotify.progressMs / Math.max(1, snap.spotify.durationMs)) * 100);
+  const cover = /^https?:\/\//i.test(snap.spotify.artwork) ? snap.spotify.artwork : "";
   const run = (action: "play" | "pause" | "next" | "previous" | "volume", volume?: number) => {
     void api.spotifyControl(action, volume).then(() => api.snapshot().then(onChange));
   };
@@ -34,7 +35,15 @@ export function SpotifyWidget({
       <div className="spotify-now">
         {!compact && (
           <div className="art">
-            {snap.spotify.artwork && <img src={snap.spotify.artwork} alt="" />}
+            {cover && (
+              <img
+                src={cover}
+                alt=""
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
+                }}
+              />
+            )}
           </div>
         )}
         <div className="spotify-copy">

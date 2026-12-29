@@ -14,7 +14,7 @@ Tres columnas.
 
 Tocar el panel DUSS abre el forecast de Düsseldorf: 12 horas y 7 días.
 
-**Centro.** Cuenta atrás de Amore & Quilombo (`2027-06-25`). Tareas con filtro Pendientes / Hechas, ordenadas por la deadline más cercana. Un toque marca o desmarca. Widget de Spotify: tema, progreso y controles. El botón de altavoz abre los dispositivos; los Echo Dot se muestran con el nombre de la sala. Sin login, ese menú incluye «Conectar Spotify».
+**Centro.** Cuenta atrás de Amore & Quilombo (`2027-06-25`). Tareas con filtro Pendientes / Hechas, ordenadas por la deadline más cercana. Un toque marca o desmarca. Widget de Spotify: tema, progreso y controles. La tarjeta muestra la carátula del álbum cuando Spotify publica una URL; si no hay imagen, queda el degradado. El botón de altavoz abre los dispositivos; los Echo Dot se muestran con el nombre de la sala y «Pixel de Pedro» se lee como Pixel. Sin login, ese menú incluye «Conectar Spotify».
 
 **Derecha.** G.63A: Living, Habitación principal y Habitación huéspedes. Las tres salas se muestran siempre. Si falta la temperatura o la humedad, esa celda muestra un guion. Debajo, una foto que rota al azar cada 8 segundos. El cambio espera a que la siguiente imagen esté cargada.
 

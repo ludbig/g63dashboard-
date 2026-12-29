@@ -161,7 +161,7 @@ export function mockSpotify(): SpotifySnapshot {
     progressMs: 74_000,
     durationMs: 198_000,
     volume: 42,
-    artwork: "mock-artwork",
+    artwork: "",
     devices: [
       { id: "marco", name: "Marco", active: true },
       { id: "salon", name: "Salón", active: false },
