@@ -10,7 +10,7 @@ La barra inferior tiene siete entradas: Inicio, Wehrhan, Casa, Clima, Agenda, Fo
 
 Tres columnas.
 
-**Izquierda.** Reloj y fecha. Panel DUSS con temperatura, sensación térmica, viento e icono. Tira horizontal de las próximas horas, con scroll. Tres días siguientes (máxima). Agenda con los 5 próximos eventos: "Hoy"/"Mañana" o fecha corta, hora y título.
+**Izquierda.** Reloj y fecha. Panel DUSS con temperatura, sensación térmica, viento e icono. Tira horizontal de las próximas horas, con scroll. Tres días siguientes (máxima). Agenda con los 5 próximos eventos: chip con el día y HOY, MAÑANA o el mes; el primero va en rojo. Título y, debajo, la hora.
 
 Tocar el panel DUSS abre el forecast de Düsseldorf: 12 horas y 7 días.
 
@@ -27,7 +27,7 @@ Las otras ciudades (Chascomús, Barcelona, Miggiano) no están en Inicio. Se ven
 | Wehrhan | Salidas reales de Düsseldorf Wehrhahn. Filtro Trabajo: combinaciones hacia Völklinger Straße. El directo es el tren con destino Bergisch Gladbach. |
 | Casa | Temperaturas de Home Assistant (Living, Habitación principal, Habitación huéspedes). Una sala sin lectura muestra un guion. También lista de la compra, tareas y Spotify. |
 | Clima | Düsseldorf extendido y el tiempo actual de las otras tres ciudades. Con `OWM_API_KEY` esos datos salen de OpenWeatherMap. |
-| Agenda | Los mismos 5 próximos eventos que Inicio, con badge de fecha, hora y título. A la derecha, las cuentas atrás, que siguen en mock. |
+| Agenda | Los mismos 5 próximos eventos que Inicio, con chip de fecha, título y hora. A la derecha, las cuentas atrás, que siguen en mock. |
 | Fotos | Foto a pantalla. |
 | Skin | Nothing OS o Papel. La elección se guarda en SQLite. |
 

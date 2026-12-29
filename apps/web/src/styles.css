@@ -439,6 +439,30 @@ input {
   font-variant-numeric: tabular-nums;
 }
 
+.agenda-card.embedded .agenda-line {
+  gap: 10px;
+  padding: 2px 0;
+}
+
+.agenda-card.embedded .agenda-title {
+  line-height: 1.15;
+}
+
+.agenda-card.embedded .agenda-time {
+  font-size: 12px;
+  line-height: 1.15;
+}
+
+.agenda-card.embedded .agenda-chip {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+
+.agenda-card.embedded .agenda-chip-day {
+  font-size: 14px;
+}
+
 .agenda-title {
   min-width: 0;
   overflow: hidden;

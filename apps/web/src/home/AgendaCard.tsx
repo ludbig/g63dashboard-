@@ -33,7 +33,7 @@ export function AgendaRows({
         return (
           <div key={event.id} className="agenda-line">
             <div className={index === 0 ? "agenda-chip next" : "agenda-chip"}>
-              <span className="agenda-chip-day">{String(start.getDate()).padStart(2, "0")}</span>
+              <span className="agenda-chip-day">{key.slice(8)}</span>
               <span className="agenda-chip-month">{month}</span>
             </div>
             <div className="agenda-info">
