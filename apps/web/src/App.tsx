@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { countdownParts, type CityWeather, type DashboardSnapshot } from "@home/shared";
 import { getSkin, skinStyle, skins } from "@home/skins";
 import { api, type PublicConfig } from "./api";
+import { AgendaRows } from "./home/AgendaCard";
 import { HomePhotos } from "./home/HomePhotos";
 import { HomeTasks } from "./home/HomeTasks";
 import { HomeTransit } from "./home/HomeTransit";
@@ -388,23 +389,13 @@ function Forecast({ city, timeZone, onBack }: { city: CityWeather; timeZone: str
 }
 
 function Agenda({ snap, config }: { snap: DashboardSnapshot; config: PublicConfig }) {
-  const groups = useMemo(() => groupEvents(snap, config.timezone), [snap, config.timezone]);
   return (
     <div className="grid-2">
       <section className="card">
         <h2 className="display" style={{ marginTop: 0 }}>
           Calendario
         </h2>
-        {groups.map((group) => (
-          <div key={group.label} style={{ marginBottom: 14 }}>
-            <div className="muted">{group.label}</div>
-            {group.events.map((event) => (
-              <div key={event.id} style={{ marginTop: 6 }}>
-                {formatEvent(event.start, config.timezone)} · {event.title}
-              </div>
-            ))}
-          </div>
-        ))}
+        <AgendaRows events={snap.calendar.events} timeZone={config.timezone} limit={5} />
       </section>
       <section className="card">
         <h2 className="display" style={{ marginTop: 0 }}>
@@ -498,21 +489,4 @@ function nightOpacity(now: Date, config: PublicConfig): number {
   const end = config.night.end;
   const inNight = start > end ? hour >= start || hour < end : hour >= start && hour < end;
   return inNight ? config.night.dim : 0;
-}
-
-function groupEvents(snap: DashboardSnapshot, timeZone: string) {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  const tomorrowDate = new Date();
-  tomorrowDate.setDate(tomorrowDate.getDate() + 1);
-  const tomorrow = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(tomorrowDate);
-  const buckets = { Hoy: [] as DashboardSnapshot["calendar"]["events"], Mañana: [] as DashboardSnapshot["calendar"]["events"], Después: [] as DashboardSnapshot["calendar"]["events"] };
-  for (const event of snap.calendar.events) {
-    const day = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(event.start));
-    if (day === today) buckets.Hoy.push(event);
-    else if (day === tomorrow) buckets.Mañana.push(event);
-    else buckets.Después.push(event);
-  }
-  return Object.entries(buckets)
-    .filter(([, events]) => events.length > 0)
-    .map(([label, events]) => ({ label, events }));
 }
