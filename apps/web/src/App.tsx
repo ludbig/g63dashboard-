@@ -6,6 +6,7 @@ import { HomePhotos } from "./home/HomePhotos";
 import { HomeTasks } from "./home/HomeTasks";
 import { HomeTransit } from "./home/HomeTransit";
 import { SpotifyWidget } from "./home/SpotifyWidget";
+import { TemperaturePanel } from "./home/TemperaturePanel";
 import { ThermostatStrip } from "./home/ThermostatStrip";
 import { TodayCard } from "./home/TodayCard";
 import { useMinuteClock } from "./useMinuteClock";
@@ -242,40 +243,7 @@ function House({ snap, onChange }: { snap: DashboardSnapshot; onChange: (snap: D
   return (
     <div className="grid-2">
       <section className="card">
-        <h2 className="display" style={{ marginTop: 0 }}>
-          Termostatos
-        </h2>
-        {snap.climate.devices.map((device) => (
-          <div className="thermo" key={device.entityId}>
-            <div>
-              <div>{device.name}</div>
-              <div className="muted">
-                {device.current.toFixed(1)}° · {device.humidity}% · objetivo {device.target.toFixed(1)}° ·{" "}
-                <span className={device.state === "heat" ? "accent" : ""}>
-                  {device.state === "heat" ? "calentando" : "en reposo"}
-                </span>
-              </div>
-            </div>
-            <div className="steps">
-              <button
-                className="step"
-                onClick={() =>
-                  void api.setClimate(device.entityId, device.target - 0.5).then(() => api.snapshot().then(onChange))
-                }
-              >
-                −
-              </button>
-              <button
-                className="step"
-                onClick={() =>
-                  void api.setClimate(device.entityId, device.target + 0.5).then(() => api.snapshot().then(onChange))
-                }
-              >
-                +
-              </button>
-            </div>
-          </div>
-        ))}
+        <TemperaturePanel temps={snap.temperatures} />
         <h2 className="display">Compra</h2>
         <div className="list">
           {snap.shopping.items.map((item) => (

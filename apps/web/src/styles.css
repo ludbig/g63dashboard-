@@ -1091,3 +1091,22 @@ input {
     linear-gradient(155deg, color-mix(in srgb, var(--accent) 82%, #fff), var(--accent) 48%, color-mix(in srgb, var(--accent) 55%, #000));
   flex: none;
 }
+
+.temp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+}
+.temp {
+  padding: 10px 12px;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  opacity: 0.92;
+}
+.temp-value {
+  font-size: 1.5rem;
+  letter-spacing: 0.02em;
+}
+.temp-hum {
+  font-size: 1rem;
+}
