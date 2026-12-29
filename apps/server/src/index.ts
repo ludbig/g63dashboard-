@@ -1,6 +1,7 @@
 import { serve } from "@hono/node-server";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createApp } from "./app.js";
 import { openDb } from "./db.js";
 import { loadConfig, loadEnv } from "./load.js";
@@ -27,7 +28,8 @@ const store = new DashboardStore(db, config, () => ({
 }));
 holder.store = store;
 transit.start();
-const webRoot = resolve(process.cwd(), "../web/dist");
+// Relativo al módulo, no al cwd: en Docker el proceso arranca con cwd=/app.
+const webRoot = process.env.WEB_DIST ?? resolve(fileURLToPath(new URL("../../web/dist", import.meta.url)));
 const app = createApp(store, config, existsSync(webRoot) ? webRoot : undefined, transit);
 
 serve({ fetch: app.fetch, port: env.PORT, hostname: env.HOST }, (info) => {
