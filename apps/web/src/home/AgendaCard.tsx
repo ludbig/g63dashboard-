@@ -16,8 +16,8 @@ export function AgendaCard({
   const today = dayKey(now, timeZone);
   const tomorrow = dayKey(new Date(now.getTime() + 86_400_000), timeZone);
   const upcoming = events
-    .filter((event) => stillUpcoming(event, now, timeZone))
-    .sort((a, b) => startMs(a) - startMs(b))
+    .filter((event) => new Date(endOf(event, timeZone)) > now)
+    .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime())
     .slice(0, 5);
   return (
     <section className={embedded ? "agenda-card embedded" : "card agenda-card"}>
@@ -25,13 +25,13 @@ export function AgendaCard({
         <div className="agenda-label">Próximos</div>
         {upcoming.length === 0 && <div className="muted">Nada en la agenda</div>}
         {upcoming.map((event) => {
-          const key = event.allDay ? event.start.slice(0, 10) : dayKey(new Date(event.start), timeZone);
-          const when = event.allDay ? "todo el día" : formatTime(new Date(event.start), timeZone);
-          const label = key === today ? "Hoy" : key === tomorrow ? "Mañana" : shortDate(event, timeZone);
+          const key = dayKey(new Date(event.start), timeZone);
+          const label = key === today ? "Hoy" : key === tomorrow ? "Mañana" : shortDate(new Date(event.start), timeZone);
           return (
             <div key={event.id} className="agenda-line">
-              <span>{`${label} · ${when}`}</span>
-              <span>{event.title}</span>
+              <span className="agenda-badge">{label}</span>
+              <span className="agenda-time">{event.allDay ? "todo el día" : formatTime(new Date(event.start), timeZone)}</span>
+              <span className="agenda-title">{event.title}</span>
             </div>
           );
         })}
@@ -40,31 +40,20 @@ export function AgendaCard({
   );
 }
 
-function stillUpcoming(event: CalendarEvent, now: Date, timeZone: string): boolean {
+function endOf(event: CalendarEvent, timeZone: string): string {
   if (event.allDay) {
-    // Google entrega el fin como fecha exclusiva: el evento dura hasta el día anterior.
-    const endDate = event.end?.slice(0, 10) || nextDate(event.start.slice(0, 10));
-    return dayKey(now, timeZone) < endDate;
+    // las todo-el-día cuentan hasta el final de su día de cierre en la zona del marco
+    const day = new Date(`${event.end ?? event.start}T12:00:00Z`);
+    return new Date(day.getTime() + 12 * 3_600_000).toISOString();
   }
-  return new Date(event.end).getTime() > now.getTime();
-}
-
-function startMs(event: CalendarEvent): number {
-  if (event.allDay) return new Date(`${event.start.slice(0, 10)}T00:00:00Z`).getTime();
-  return new Date(event.start).getTime();
-}
-
-function nextDate(isoDate: string): string {
-  const [year, month, day] = isoDate.split("-").map(Number);
-  return new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, (day ?? 1) + 1)).toISOString().slice(0, 10);
+  return event.end;
 }
 
 function dayKey(date: Date, timeZone: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 }
 
-function shortDate(event: CalendarEvent, timeZone: string): string {
-  const date = event.allDay ? new Date(`${event.start.slice(0, 10)}T12:00:00Z`) : new Date(event.start);
+function shortDate(date: Date, timeZone: string): string {
   return new Intl.DateTimeFormat("es-ES", { timeZone, weekday: "short", day: "numeric", month: "short" }).format(date);
 }
 

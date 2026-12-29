@@ -358,9 +358,9 @@ input {
 
 .agenda-card.embedded {
   margin-top: auto;
-  padding: 10px 0 0;
+  padding: 14px 0 2px;
   border-top: var(--line) solid var(--border);
-  gap: 8px;
+  gap: 20px;
   overflow: hidden;
 }
 
@@ -380,19 +380,35 @@ input {
 }
 
 .agenda-line {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
+  display: flex;
+  align-items: center;
   gap: 10px;
-  align-items: baseline;
-  font-size: 14px;
-  margin-top: 6px;
+  font-size: 15px;
+  margin-top: 10px;
+  min-width: 0;
 }
 
-.agenda-line span:first-child {
+.agenda-badge {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #0d0d0d;
+  font-size: 13px;
+  line-height: 1.5;
   white-space: nowrap;
 }
 
-.agenda-line span:last-child {
+.agenda-time {
+  flex: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.agenda-title {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
