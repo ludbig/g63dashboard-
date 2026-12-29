@@ -17,7 +17,7 @@ export function AgendaRows({
   const today = dayKey(now, timeZone);
   const tomorrow = dayKey(new Date(now.getTime() + 86_400_000), timeZone);
   const upcoming = events
-    .filter((event) => new Date(endOf(event, timeZone)) > now)
+    .filter((event) => new Date(endOf(event)) > now)
     .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime())
     .slice(0, limit);
   if (upcoming.length === 0) return <div className="muted">Nada en la agenda</div>;
@@ -67,7 +67,7 @@ export function AgendaCard({
   );
 }
 
-function endOf(event: CalendarEvent, timeZone: string): string {
+function endOf(event: CalendarEvent): string {
   if (event.allDay) {
     // las todo-el-día cuentan hasta el final de su día de cierre en la zona del marco
     const day = new Date(`${event.end ?? event.start}T12:00:00Z`);
