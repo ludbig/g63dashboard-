@@ -10,7 +10,7 @@ La UI ya tiene sitio para cada dato. Lo que falta es cambiar el origen, no redib
 | Tareas | SQLite local | Se queda local |
 | Skin | SQLite local | Se queda local |
 | Cuenta atrás | `config.json` | Se queda en config |
-| Clima | Mock | Open-Meteo, sin API key |
+| Clima | OpenWeatherMap si hay `OWM_API_KEY`; si no, mock | Ya conectado |
 | Temperaturas de Casa | Home Assistant si hay `HA_URL` y `HA_TOKEN`; si no, mock | Ya conectado por sensores |
 | Tira G.63A de Inicio | El mismo canal `temperatures` | Ya conectado por sensores |
 | Termostatos | Mock | Home Assistant, `climate.*` de `config.json` |
@@ -43,6 +43,18 @@ El compose pasa esas variables desde el `.env` del stack. `HA_URL` tiene que ser
 El token es de larga duración, se queda en el entorno o en el almacén de secretos de la Pi, y no entra en git.
 
 `GET /api/temperatures` y el snapshot publican el canal. Si HA cae o no hay lecturas numéricas, se conserva el último snapshot bueno. La lista de la compra se marca con `POST /api/shopping/:id/toggle` y hoy muta el mock.
+
+## Clima
+
+Con `OWM_API_KEY`, el backend consulta OpenWeatherMap 2.5: tiempo actual de las cuatro ciudades y forecast de 3 horas solo para Düsseldorf. El forecast se agrupa en 12 horas y hasta 7 días. El refresco es `weatherRefreshSeconds` (600).
+
+```bash
+OWM_API_KEY=
+```
+
+El compose pasa la clave desde el `.env` del stack. No entra en git. Sin la clave, el clima queda en mock. Si OpenWeatherMap cae, se conserva el último snapshot bueno. Hasta la primera lectura, el panel de Düsseldorf muestra un guion.
+
+`GET /api/weather` y el snapshot publican el canal.
 
 ## Cómo conectar una fuente
 

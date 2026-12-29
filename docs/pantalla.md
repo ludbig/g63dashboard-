@@ -26,7 +26,7 @@ Las otras ciudades (Chascomús, Barcelona, Miggiano) no están en Inicio. Se ven
 |---|---|
 | Wehrhan | Salidas reales de Düsseldorf Wehrhahn. Filtro Trabajo: combinaciones hacia Völklinger Straße. El directo es el tren con destino Bergisch Gladbach. |
 | Casa | Temperaturas de Home Assistant (Living, Habitación principal, Habitación huéspedes), lista de la compra, tareas y Spotify. |
-| Clima | Düsseldorf extendido y el tiempo actual de las otras tres ciudades. |
+| Clima | Düsseldorf extendido y el tiempo actual de las otras tres ciudades. Con `OWM_API_KEY` esos datos salen de OpenWeatherMap. |
 | Agenda | Calendario y cuentas atrás. |
 | Fotos | Foto a pantalla. |
 | Skin | Nothing OS o Papel. La elección se guarda en SQLite. |

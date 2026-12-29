@@ -10,7 +10,7 @@ El marco solo habla con el backend de la Raspberry Pi. El frontend no llama APIs
 - Los tipos viven en `packages/shared`.
 - Los skins viven en `packages/skins`. El transporte VRR vive en `packages/transit`.
 
-`MOCK_DATA=true` es obligatorio. Con `MOCK_DATA=false` el servidor se detiene. El transporte es la excepción: aunque el flag esté en mock, `TransitService` consulta el VRR.
+`MOCK_DATA=true` es obligatorio. Con `MOCK_DATA=false` el servidor se detiene. Aunque el flag esté en mock, el transporte consulta el VRR. Con `HA_URL` y `HA_TOKEN`, las temperaturas salen de Home Assistant. Con `OWM_API_KEY`, el clima sale de OpenWeatherMap.
 
 ## Flujo
 
@@ -20,14 +20,14 @@ flowchart LR
   Server --> VRR["VRR / EFA"]
   Server --> DB[("SQLite")]
   Server -.-> HA["Home Assistant"]
-  Server -.-> OM["Open-Meteo"]
+  Server -.-> OWM["OpenWeatherMap"]
   Server -.-> GC["Google Calendar"]
   Server -.-> SP["Spotify Web API"]
   Server -.-> FS["Carpeta de fotos"]
   HA -.-> Alexa["todo.alexa_shopping_list"]
 ```
 
-Las flechas discontinuas son el destino previsto. El transporte ya consulta el VRR. La tira G.63A y las temperaturas de Casa consultan Home Assistant cuando hay URL y token. El resto de esas fuentes sale de `apps/server/src/mock.ts`.
+El transporte ya consulta el VRR. La tira G.63A y las temperaturas de Casa consultan Home Assistant cuando hay URL y token. El clima consulta OpenWeatherMap cuando hay `OWM_API_KEY`. Las flechas discontinuas que quedan son el destino previsto; esas fuentes salen de `apps/server/src/mock.ts`.
 
 ## Paquetes
 
@@ -47,7 +47,7 @@ Las flechas discontinuas son el destino previsto. El transporte ya consulta el V
 | `GET` | `/api/config` | Locale, zona, noche, boda, ciudades |
 | `GET` | `/api/snapshot` | Estado completo |
 | `GET` | `/api/stream` | SSE del snapshot |
-| `GET` | `/api/weather` | Mock. Düsseldorf extendido; el resto, solo actual |
+| `GET` | `/api/weather` | OpenWeatherMap si hay `OWM_API_KEY`; si no, mock. Düsseldorf extendido; el resto, solo actual |
 | `GET` | `/api/wedding` | Desde `config.json` |
 | `GET` | `/api/calendar` | Mock |
 | `GET` | `/api/countdowns` | Mock |
@@ -83,8 +83,8 @@ Las flechas discontinuas son el destino previsto. El transporte ya consulta el V
 - Parada: Düsseldorf Wehrhahn, `20018019`.
 - Presets: `todas` y `trabajo` (destino Völklinger Straße, `20018115`).
 - Home Assistant: `todo.alexa_shopping_list`, cinco `climate.*` de mock, y `temperatureSensors` reales (Living, Habitación principal, Habitación huéspedes).
-- Refresco de transporte: 30 s. Refresco de temperaturas: 60 s.
+- Refresco de transporte: 30 s. Refresco de temperaturas: 60 s. Refresco de clima: 600 s.
 
 ## Siguiente fase
 
-Las temperaturas de Casa ya pueden leer HA. Sigue pendiente: termostatos reales, lista de Alexa, Open-Meteo, fotos, Google Calendar y Spotify. El detalle está en [integraciones.md](integraciones.md).
+Las temperaturas de Casa ya pueden leer HA. El clima ya puede leer OpenWeatherMap. Sigue pendiente: termostatos reales, lista de Alexa, fotos, Google Calendar y Spotify. El detalle está en [integraciones.md](integraciones.md).
