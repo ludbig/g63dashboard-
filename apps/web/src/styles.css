@@ -413,7 +413,7 @@ input {
 
 .agenda-chip.next {
   background: var(--accent);
-  color: #0d0d0d;
+  color: #ffffff;
 }
 
 .agenda-chip-day {
