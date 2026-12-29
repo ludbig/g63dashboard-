@@ -10,9 +10,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@fontsource/barrio": "^6.0.1",
     "@fontsource/dotgothic16": "^5.2.5",
     "@fontsource/doto": "^6.0.0",
-    "@fontsource/great-vibes": "^6.0.2",
     "@fontsource/inter": "^5.2.5",
     "@fontsource/silkscreen": "^5.2.5",
     "@fontsource/space-grotesk": "^5.2.5",
