@@ -106,6 +106,7 @@ export interface TodoItem {
   title: string;
   done: boolean;
   createdAt: string;
+  dueAt: string | null;
 }
 
 export interface TodoSnapshot {

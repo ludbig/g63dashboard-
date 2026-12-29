@@ -14,7 +14,8 @@ export function openDb(path: string): Database.Database {
       id TEXT PRIMARY KEY,
       title TEXT NOT NULL,
       done INTEGER NOT NULL,
-      created_at TEXT NOT NULL
+      created_at TEXT NOT NULL,
+      due_at TEXT
     );
     CREATE TABLE IF NOT EXISTS transit_presets (
       id TEXT PRIMARY KEY,
@@ -26,5 +27,9 @@ export function openDb(path: string): Database.Database {
       builtin INTEGER NOT NULL
     );
   `);
+  const columns = db.prepare("PRAGMA table_info(todos)").all() as { name: string }[];
+  if (!columns.some((column) => column.name === "due_at")) {
+    db.exec("ALTER TABLE todos ADD COLUMN due_at TEXT");
+  }
   return db;
 }

@@ -99,10 +99,11 @@ export class DashboardStore {
       title: title.trim(),
       done: false,
       createdAt: new Date().toISOString(),
+      dueAt: null,
     };
     this.db
-      .prepare("INSERT INTO todos (id, title, done, created_at) VALUES (?, ?, 0, ?)")
-      .run(item.id, item.title, item.createdAt);
+      .prepare("INSERT INTO todos (id, title, done, created_at, due_at) VALUES (?, ?, 0, ?, ?)")
+      .run(item.id, item.title, item.createdAt, item.dueAt);
     this.emit();
     return this.todos();
   }
@@ -166,16 +167,18 @@ export class DashboardStore {
 
   private todos(): TodoSnapshot {
     const rows = this.db
-      .prepare("SELECT id, title, done, created_at as createdAt FROM todos ORDER BY done ASC, created_at DESC")
-      .all() as { id: string; title: string; done: number; createdAt: string }[];
-    return {
-      items: rows.map((row) => ({
+      .prepare("SELECT id, title, done, created_at as createdAt, due_at as dueAt FROM todos")
+      .all() as { id: string; title: string; done: number; createdAt: string; dueAt: string | null }[];
+    const items = rows
+      .map((row) => ({
         id: row.id,
         title: row.title,
         done: row.done === 1,
         createdAt: row.createdAt,
-      })),
-    };
+        dueAt: row.dueAt,
+      }))
+      .sort(compareTodos);
+    return { items };
   }
 
   private settings(): SettingsSnapshot {
@@ -193,12 +196,33 @@ export class DashboardStore {
 
   private seedTodos(): void {
     const count = this.db.prepare("SELECT COUNT(*) as n FROM todos").get() as { n: number };
-    if (count.n > 0) return;
-    const insert = this.db.prepare("INSERT INTO todos (id, title, done, created_at) VALUES (?, ?, ?, ?)");
-    const now = new Date().toISOString();
-    insert.run("todo-1", "Regar las plantas", 0, now);
-    insert.run("todo-2", "Sacar la basura", 0, now);
-    insert.run("todo-3", "Comprar pilas", 1, now);
+    const insert = this.db.prepare(
+      "INSERT OR IGNORE INTO todos (id, title, done, created_at, due_at) VALUES (?, ?, ?, ?, ?)",
+    );
+    const now = new Date();
+    const due = (days: number, hour: number) => berlinDue(now, this.config.timezone, days, hour);
+    if (count.n === 0) {
+      const created = now.toISOString();
+      insert.run("todo-1", "Regar las plantas", 0, created, due(1, 9));
+      insert.run("todo-2", "Sacar la basura", 0, created, due(0, 20));
+      insert.run("todo-3", "Comprar pilas", 1, created, due(2, 18));
+      insert.run("todo-4", "Comprar pan", 0, created, due(2, 12));
+      insert.run("todo-5", "Llamar al taller", 0, created, due(4, 11));
+      return;
+    }
+    const missing = this.db.prepare("SELECT id FROM todos WHERE due_at IS NULL").all() as { id: string }[];
+    const fallback: Record<string, string> = {
+      "todo-1": due(1, 9),
+      "todo-2": due(0, 20),
+      "todo-3": due(2, 18),
+    };
+    const update = this.db.prepare("UPDATE todos SET due_at = ? WHERE id = ? AND due_at IS NULL");
+    for (const row of missing) {
+      const dueAt = fallback[row.id];
+      if (dueAt) update.run(dueAt, row.id);
+    }
+    insert.run("todo-4", "Comprar pan", 0, now.toISOString(), due(2, 12));
+    insert.run("todo-5", "Llamar al taller", 0, now.toISOString(), due(4, 11));
   }
 
   private getSetting(key: string): string | null {
@@ -214,4 +238,41 @@ export class DashboardStore {
     const snapshot = this.snapshot();
     for (const listener of this.listeners) listener(snapshot);
   }
+}
+
+function compareTodos(a: TodoItem, b: TodoItem): number {
+  if (a.done !== b.done) return a.done ? 1 : -1;
+  if (a.dueAt && b.dueAt && a.dueAt !== b.dueAt) return a.dueAt.localeCompare(b.dueAt);
+  if (a.dueAt && !b.dueAt) return -1;
+  if (!a.dueAt && b.dueAt) return 1;
+  return a.createdAt.localeCompare(b.createdAt);
+}
+
+function berlinDue(now: Date, timeZone: string, dayOffset: number, hour: number): string {
+  const key = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+  const [year, month, day] = key.split("-").map(Number);
+  const utcGuess = Date.UTC(year ?? 1970, (month ?? 1) - 1, (day ?? 1) + dayOffset, hour, 0, 0);
+  const offset = berlinOffsetMs(new Date(utcGuess), timeZone);
+  return new Date(utcGuess - offset).toISOString();
+}
+
+function berlinOffsetMs(date: Date, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).formatToParts(date);
+  const value = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((part) => part.type === type)?.value ?? "0");
+  const asUtc = Date.UTC(value("year"), value("month") - 1, value("day"), value("hour") % 24, value("minute"), value("second"));
+  return asUtc - date.getTime();
 }

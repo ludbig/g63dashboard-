@@ -2,17 +2,19 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { countdownParts, type CityWeather, type DashboardSnapshot } from "@home/shared";
 import { getSkin, skinStyle, skins } from "@home/skins";
 import { api, type PublicConfig } from "./api";
+import { HomePhotos } from "./home/HomePhotos";
+import { HomeTasks } from "./home/HomeTasks";
 import { HomeTransit } from "./home/HomeTransit";
 import { SpotifyWidget } from "./home/SpotifyWidget";
 import { ThermostatStrip } from "./home/ThermostatStrip";
 import { TodayCard } from "./home/TodayCard";
 import { useMinuteClock } from "./useMinuteClock";
-import { TransitPanel } from "./transit/TransitPanel";
 
-type Screen = "home" | "house" | "weather" | "agenda" | "photos";
+type Screen = "home" | "wehrhan" | "house" | "weather" | "agenda" | "photos";
 
 const SCREENS: { id: Screen; label: string }[] = [
   { id: "home", label: "Inicio" },
+  { id: "wehrhan", label: "Wehrhan" },
   { id: "house", label: "Casa" },
   { id: "weather", label: "Clima" },
   { id: "agenda", label: "Agenda" },
@@ -31,10 +33,10 @@ function Kiosk() {
   const [skinsOpen, setSkinsOpen] = useState(false);
   const [forecastOpen, setForecastOpen] = useState(false);
   const [photoFull, setPhotoFull] = useState(false);
-  const [transitOpen, setTransitOpen] = useState(false);
   const now = useMinuteClock();
   const [mounted, setMounted] = useState<Record<Screen, boolean>>({
     home: true,
+    wehrhan: false,
     house: false,
     weather: false,
     agenda: false,
@@ -99,52 +101,49 @@ function Kiosk() {
         <div className="dash">
           <div className="screen">
             {mounted.home && (
-              <div className="pane" hidden={screen !== "home" || transitOpen}>
+              <div className="pane" hidden={screen !== "home"}>
                 <Home
                   snap={snap}
                   config={config}
+                  photosActive={screen === "home"}
                   onOpenForecast={() => {
                     setScreen("weather");
                     setForecastOpen(true);
                   }}
                   onSpotify={setSnap}
+                  onTodos={(todos) => setSnap((current) => (current ? { ...current, todos } : current))}
                 />
               </div>
             )}
+            {mounted.wehrhan && (
+              <div className="pane wehrhan-pane" hidden={screen !== "wehrhan"}>
+                <HomeTransit station={snap.stationBoard} work={snap.workBoard} timeZone={config.timezone} />
+              </div>
+            )}
             {mounted.house && (
-              <div className="pane" hidden={screen !== "house" || transitOpen}>
+              <div className="pane" hidden={screen !== "house"}>
                 <House snap={snap} onChange={setSnap} />
               </div>
             )}
             {mounted.weather && (
-              <div className="pane" hidden={screen !== "weather" || transitOpen}>
+              <div className="pane" hidden={screen !== "weather"}>
                 <Weather
                   snap={snap}
                   timeZone={config.timezone}
                   forecastOpen={forecastOpen}
                   onForecast={setForecastOpen}
-                  onOpenTransit={() => setTransitOpen(true)}
-                />
-              </div>
-            )}
-            {transitOpen && (
-              <div className="pane">
-                <TransitPanel
-                  board={snap.departures}
-                  timeZone={config.timezone}
-                  onClose={() => setTransitOpen(false)}
-                  onBoard={(board) => setSnap((current) => (current ? { ...current, departures: board } : current))}
+                  onOpenTransit={() => setScreen("wehrhan")}
                 />
               </div>
             )}
             {mounted.agenda && (
-              <div className="pane" hidden={screen !== "agenda" || transitOpen}>
+              <div className="pane" hidden={screen !== "agenda"}>
                 <Agenda snap={snap} config={config} />
               </div>
             )}
             {mounted.photos && (
-              <div className="pane" hidden={screen !== "photos" || transitOpen}>
-                <Photos snap={snap} full={photoFull} active={screen === "photos" && !transitOpen} onFull={setPhotoFull} />
+              <div className="pane" hidden={screen !== "photos"}>
+                <Photos snap={snap} full={photoFull} active={screen === "photos"} onFull={setPhotoFull} />
               </div>
             )}
           </div>
@@ -157,7 +156,6 @@ function Kiosk() {
                   setScreen(item.id);
                   setForecastOpen(false);
                   setPhotoFull(false);
-                  setTransitOpen(false);
                 }}
               >
                 <span>{item.label}</span>
@@ -191,13 +189,17 @@ function Kiosk() {
 function Home({
   snap,
   config,
+  photosActive,
   onOpenForecast,
   onSpotify,
+  onTodos,
 }: {
   snap: DashboardSnapshot;
   config: PublicConfig;
+  photosActive: boolean;
   onOpenForecast: () => void;
   onSpotify: (snap: DashboardSnapshot) => void;
+  onTodos: (todos: DashboardSnapshot["todos"]) => void;
 }) {
   const primary = snap.weather.cities.find((city) => city.primary) ?? snap.weather.cities[0];
   const parts = countdownParts(config.wedding.date, new Date(), config.timezone);
@@ -222,10 +224,11 @@ function Home({
             <div className="muted">días · 25.06.2027</div>
           </div>
         </section>
-        <HomeTransit station={snap.stationBoard} work={snap.workBoard} timeZone={config.timezone} />
+        <HomeTasks todos={snap.todos} timeZone={config.timezone} onChange={onTodos} />
       </div>
       <div className="home-side">
         <ThermostatStrip devices={snap.climate.devices} />
+        <HomePhotos photos={snap.photos} active={photosActive} />
         <SpotifyWidget snap={snap} onChange={onSpotify} />
       </div>
     </div>

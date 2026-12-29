@@ -1,4 +1,4 @@
-import type { DashboardSnapshot, DeparturesSnapshot, TransitPreset, TransitStop } from "@home/shared";
+import type { DashboardSnapshot, DeparturesSnapshot, TodoSnapshot, TransitPreset, TransitStop } from "@home/shared";
 
 export interface PublicConfig {
   locale: string;
@@ -27,7 +27,7 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ target }),
     }),
-  toggleTodo: (id: string) => request(`/api/todos/${id}/toggle`, { method: "POST" }),
+  toggleTodo: (id: string) => request<TodoSnapshot>(`/api/todos/${id}/toggle`, { method: "POST" }),
   addTodo: (title: string) => request("/api/todos", { method: "POST", body: JSON.stringify({ title }) }),
   spotifyControl: (action: string, volume?: number) =>
     request("/api/spotify/control", { method: "POST", body: JSON.stringify({ action, volume }) }),
