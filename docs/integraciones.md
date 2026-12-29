@@ -69,9 +69,9 @@ Las cuentas atrás siguen en mock. `calendars.countdowns` está vacío.
 
 ## Fotos
 
-`scripts/gphotos_sync.py` reconcilia un álbum compartido con `data/photos/google-album/`. El enlace vive en `secrets/gphotos-album.url` y no se imprime. Si el inventario remoto falla o llega vacío, no borra las fotos locales.
+`scripts/gphotos_sync.py` reconcilia un álbum compartido con `data/photos/google-album/`. El enlace vive en `secrets/gphotos-album.url` y no se imprime. Si el inventario remoto falla o llega vacío, no borra las fotos locales. Cada alta descarga un render de 1600 px, no el original. Una foto que ya está en disco no se vuelve a bajar.
 
-El backend lee `manifest.json` y sirve JPEG, PNG y WebP. Un HEIC se descarga y no se muestra. Sin fotos servibles, la UI usa el mock. Inicio y la vista Fotos rotan al azar cada 8 segundos.
+El backend lee `manifest.json` y sirve JPEG, PNG y WebP. Un HEIC se descarga y no se muestra. Sin fotos servibles, la UI usa el mock. Inicio y la vista Fotos rotan al azar cada 8 segundos. La imagen visible no cambia hasta que la siguiente está cargada.
 
 `GET /api/photos` y `GET /api/photos/:id` publican el canal.
 

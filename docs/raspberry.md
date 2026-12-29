@@ -71,7 +71,7 @@ El enlace del álbum va en `secrets/gphotos-album.url` y no se imprime ni se com
 python3 scripts/gphotos_sync.py
 ```
 
-Publica en `data/photos/google-album/`. El backend solo lee esa carpeta.
+Publica en `data/photos/google-album/` un render de 1600 px. El backend solo lee esa carpeta. Las fotos que ya están en disco no se vuelven a bajar.
 
 ## Qué ya es real
 
