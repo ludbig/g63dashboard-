@@ -11,7 +11,8 @@ La UI ya tiene sitio para cada dato. Lo que falta es cambiar el origen, no redib
 | Skin | SQLite local | Se queda local |
 | Cuenta atrás | `config.json` | Se queda en config |
 | Clima | Mock | Open-Meteo, sin API key |
-| Termostatos | Mock | Home Assistant, `climate.*` de `config.json` |
+| Temperaturas de Casa | Home Assistant si hay `HA_URL` y `HA_TOKEN`; si no, mock | Ya conectado por sensores |
+| Termostatos / tira G.63A | Mock | Home Assistant, `climate.*` de `config.json` |
 | Lista de la compra | Mock | Home Assistant, `todo.alexa_shopping_list` |
 | Calendario y cuentas atrás | Mock | Google Calendar |
 | Spotify | Mock | Spotify Web API, OAuth en el backend |
@@ -19,31 +20,26 @@ La UI ya tiene sitio para cada dato. Lo que falta es cambiar el origen, no redib
 
 ## Home Assistant y Alexa
 
-Es el siguiente bloque, a hacer desde la Raspberry, porque HA ya vive en `h25`.
+HA ya vive en `h25`. Las temperaturas de la vista Casa leen sensores reales:
 
-Entidades previstas en `config.json`:
+- `sensor.echo_dot_living_h25_temperatura` → Living (sin humedad)
+- `sensor.hab_principal_temperature` + `sensor.hab_principal_humidity`
+- `sensor.hab_huespedes_temperature` + `sensor.hab_huespedes_humidity`
 
-- `todo.alexa_shopping_list`
-- `climate.living`
-- `climate.principal`
-- `climate.huespedes`
-- `climate.cocina`
-- `climate.bano_arriba`
+Están en `config.json` → `homeAssistant.temperatureSensors`. El refresco es `temperatureRefreshSeconds` (60).
 
-Esos ids son los del mock. Antes de conectar hay que contrastarlos con los entity id reales de HA.
-
-Variables, vacías hasta entonces:
+Siguen en mock los `climate.*` y `todo.alexa_shopping_list`. Esos ids del mock hay que contrastarlos con HA antes de conectarlos. La tira G.63A de Inicio todavía usa el canal `climate` mock.
 
 ```bash
 HA_URL=
 HA_TOKEN=
 ```
 
-`HA_URL` en la Pi tiene que ser alcanzable desde el contenedor. La UI pública de HA es `ha.ludbig.com`; el backend debe usar la URL local de HA, no el hostname con Access.
+El compose pasa esas variables desde el `.env` del stack. `HA_URL` tiene que ser alcanzable desde el contenedor. La UI pública de HA es `ha.ludbig.com`; el backend usa la URL local, puerto 8484, no el hostname con Access.
 
 El token es de larga duración, se queda en el entorno o en el almacén de secretos de la Pi, y no entra en git.
 
-La home solo lee temperatura y humedad. La vista Casa ya puede cambiar el objetivo con `POST /api/climate/:entity/target`. La lista de la compra se marca con `POST /api/shopping/:id/toggle`. Esas rutas existen y hoy mutan el mock.
+`GET /api/temperatures` y el snapshot publican el canal. Si HA cae o no hay lecturas numéricas, se conserva el último snapshot bueno. La lista de la compra se marca con `POST /api/shopping/:id/toggle` y hoy muta el mock.
 
 ## Cómo conectar una fuente
 

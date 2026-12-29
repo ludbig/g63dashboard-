@@ -58,10 +58,10 @@ Tiene que responder `{"ok":true,"mock":true}` mientras `MOCK_DATA=true`.
 
 ## Variables
 
-El compose actual fija `MOCK_DATA=true`. Arrancar con `MOCK_DATA=false` detiene el servidor: las integraciones reales, salvo el transporte, todavía no están conectadas.
+El compose actual fija `MOCK_DATA=true`. Arrancar con `MOCK_DATA=false` detiene el servidor.
 
-`HA_URL` y `HA_TOKEN` están en `.env.example` y vacíos. No hace falta rellenarlos hasta conectar Home Assistant. El token no se commitea.
+`HA_URL` y `HA_TOKEN` se leen del `.env` junto al compose y entran al contenedor. Sin esas dos variables, las temperaturas de Casa quedan en mock. `HA_URL` tiene que ser alcanzable desde el contenedor: la URL local de HA en el puerto 8484, no `ha.ludbig.com`. El token no se commitea.
 
 ## Qué ya es real
 
-El transporte consulta el VRR aunque el resto esté en mock. Hace falta salida a internet desde la Pi. Si el VRR no responde, el tablero de Wehrhahn queda vacío o con el último dato; el resto de la home sigue en mock.
+El transporte consulta el VRR. Las temperaturas de Casa consultan Home Assistant cuando hay URL y token. Si HA cae, se conserva la última lectura. El resto de la home, incluida la tira G.63A, sigue en mock.

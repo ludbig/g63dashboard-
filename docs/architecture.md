@@ -27,7 +27,7 @@ flowchart LR
   HA -.-> Alexa["todo.alexa_shopping_list"]
 ```
 
-Las flechas discontinuas son el destino previsto. Hoy esas fuentes salen de `apps/server/src/mock.ts`.
+Las flechas discontinuas son el destino previsto. El transporte ya consulta el VRR. Las temperaturas de Casa consultan Home Assistant cuando hay URL y token. El resto de esas fuentes sale de `apps/server/src/mock.ts`.
 
 ## Paquetes
 
@@ -55,6 +55,7 @@ Las flechas discontinuas son el destino previsto. Hoy esas fuentes salen de `app
 | `POST` | `/api/shopping/:id/toggle` | Mock |
 | `GET` | `/api/climate` | Mock de las 5 entidades de `config.json` |
 | `POST` | `/api/climate/:entity/target` | Mock |
+| `GET` | `/api/temperatures` | Home Assistant si hay `HA_URL` y `HA_TOKEN`; si no, mock |
 | `GET` | `/api/todos` | SQLite |
 | `POST` | `/api/todos` | SQLite |
 | `POST` | `/api/todos/:id/toggle` | SQLite |
@@ -81,9 +82,9 @@ Las flechas discontinuas son el destino previsto. Hoy esas fuentes salen de `app
 - Ciudades: Düsseldorf (principal, detalle extendido), Chascomús, Barcelona, Miggiano (solo actual).
 - Parada: Düsseldorf Wehrhahn, `20018019`.
 - Presets: `todas` y `trabajo` (destino Völklinger Straße, `20018115`).
-- Home Assistant: `todo.alexa_shopping_list` y cinco `climate.*`.
-- Refresco de transporte: 30 s.
+- Home Assistant: `todo.alexa_shopping_list`, cinco `climate.*` de mock, y `temperatureSensors` reales (Living, Habitación principal, Habitación huéspedes).
+- Refresco de transporte: 30 s. Refresco de temperaturas: 60 s.
 
 ## Siguiente fase
 
-Orden previsto, sin rehacer la UI: Home Assistant (termostatos y lista de Alexa), Open-Meteo, fotos, Google Calendar, Spotify. El detalle está en [integraciones.md](integraciones.md).
+Las temperaturas de Casa ya pueden leer HA. Sigue pendiente: termostatos reales, lista de Alexa, Open-Meteo, fotos, Google Calendar y Spotify. El detalle está en [integraciones.md](integraciones.md).

@@ -16,7 +16,7 @@ Tocar el panel DUSS abre el forecast de Düsseldorf: 12 horas y 7 días.
 
 **Centro.** Cuenta atrás de Amore & Quilombo (`2027-06-25`). Tareas con filtro Pendientes / Hechas, ordenadas por la deadline más cercana. Un toque marca o desmarca. Widget de Spotify: tema, progreso, controles y dispositivos.
 
-**Derecha.** G.63A: Living, Habitación principal, Habitación huéspedes, Cocina y Baño arriba. Temperatura y humedad. Debajo, una foto.
+**Derecha.** G.63A: Living, Habitación principal, Habitación huéspedes, Cocina y Baño arriba. Temperatura y humedad. Hoy esa tira sigue en mock. Debajo, una foto.
 
 Las otras ciudades (Chascomús, Barcelona, Miggiano) no están en Inicio. Se ven en Clima, solo con el tiempo actual.
 
@@ -25,7 +25,7 @@ Las otras ciudades (Chascomús, Barcelona, Miggiano) no están en Inicio. Se ven
 | Vista | Qué muestra |
 |---|---|
 | Wehrhan | Salidas reales de Düsseldorf Wehrhahn. Filtro Trabajo: combinaciones hacia Völklinger Straße. El directo es el tren con destino Bergisch Gladbach. |
-| Casa | Termostatos (objetivo +/−), lista de la compra y Spotify completo. |
+| Casa | Temperaturas de Home Assistant (Living, Habitación principal, Habitación huéspedes), lista de la compra, tareas y Spotify. |
 | Clima | Düsseldorf extendido y el tiempo actual de las otras tres ciudades. |
 | Agenda | Calendario y cuentas atrás. |
 | Fotos | Foto a pantalla. |
