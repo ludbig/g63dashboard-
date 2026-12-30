@@ -18,7 +18,7 @@ type Screen = "home" | "wehrhan" | "house" | "weather" | "agenda" | "photos";
 
 const SCREENS: { id: Screen; label: string }[] = [
   { id: "home", label: "Inicio" },
-  { id: "wehrhan", label: "Wehrhan" },
+  { id: "wehrhan", label: "Wehrhahn" },
   { id: "house", label: "Casa" },
   { id: "weather", label: "Clima" },
   { id: "agenda", label: "Agenda" },

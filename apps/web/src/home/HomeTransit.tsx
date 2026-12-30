@@ -1,8 +1,20 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { DeparturesSnapshot, Departure, JourneyOption } from "@home/shared";
 import { clock, liveMinutes } from "../transit/time";
 import { ScrollList } from "../transit/ScrollList";
 import { useMinuteClock } from "../useMinuteClock";
+
+type DestFilter = "todos" | "wpp" | "aeropuerto" | "koeln";
+type ModeFilter = "todos" | "trenes" | "ubahn";
+
+const AIRPORT_RE = /flughafen/i;
+const KOELN_RE = /köln|koeln/i;
+const HBF_RE = /\bhbf\b/i;
+
+/** La línea define el tipo: U7x/U8x es Stadtbahn (anden de arriba), lo demás es tren (anden de abajo). */
+function isUbahn(line: string): boolean {
+  return /^u/i.test(line.trim());
+}
 
 export function HomeTransit({
   station,
@@ -13,39 +25,112 @@ export function HomeTransit({
   work: DeparturesSnapshot;
   timeZone: string;
 }) {
-  const [workOnly, setWorkOnly] = useState(false);
+  const [dest, setDest] = useState<DestFilter>("todos");
+  const [mode, setMode] = useState<ModeFilter>("todos");
   const now = useMinuteClock();
+
+  const modeOk = (line: string) => mode === "todos" || (mode === "ubahn" ? isUbahn(line) : !isUbahn(line));
+  const departures = station.departures.filter(
+    (departure) =>
+      modeOk(departure.line) &&
+      (dest === "todos" ||
+        (dest === "aeropuerto" && AIRPORT_RE.test(departure.destination)) ||
+        (dest === "koeln" && KOELN_RE.test(departure.destination))),
+  );
+  // WPP mantiene el destino de siempre: combinaciones Wehrhahn → Völklinger Straße.
+  const journeys = work.journeys.filter((journey) => {
+    if (mode === "todos") return true;
+    const first = journey.legs.find((leg) => !leg.walk);
+    return first ? (mode === "ubahn" ? isUbahn(first.line) : !isUbahn(first.line)) : mode === "trenes";
+  });
+
   return (
     <section className="card home-transit">
       <div className="home-transit-head">
-        <div className="display home-transit-title">{workOnly ? "Trabajo" : "Wehrhahn"}</div>
-        <button className={workOnly ? "quiet-btn active" : "quiet-btn"} onClick={() => setWorkOnly((value) => !value)}>
-          Trabajo
-        </button>
+        <div className="wehrhahn-id">
+          <span className="wehrhahn-icon">
+            <TrainIcon />
+          </span>
+          <span>
+            <span className="display wehrhahn-title">Wehrhahn</span>
+            <span className="muted wehrhahn-sub">Salidas</span>
+          </span>
+        </div>
+        <div className="transit-filters" role="group" aria-label="Filtros de salidas">
+          <FilterChip active={dest === "todos"} onClick={() => setDest("todos")}>
+            Todos
+          </FilterChip>
+          <FilterChip active={dest === "wpp"} onClick={() => setDest("wpp")}>
+            <BriefcaseIcon /> WPP
+          </FilterChip>
+          <FilterChip active={dest === "aeropuerto"} onClick={() => setDest("aeropuerto")}>
+            <PlaneIcon /> Aeropuerto
+          </FilterChip>
+          <FilterChip active={dest === "koeln"} onClick={() => setDest("koeln")}>
+            Köln
+          </FilterChip>
+          <span className="filter-sep" aria-hidden="true" />
+          <FilterChip
+            active={mode === "trenes"}
+            onClick={() => setMode(mode === "trenes" ? "todos" : "trenes")}
+          >
+            <TrainIcon /> Trenes
+          </FilterChip>
+          <FilterChip
+            active={mode === "ubahn"}
+            onClick={() => setMode(mode === "ubahn" ? "todos" : "ubahn")}
+          >
+            <UbahnIcon /> U-Bahn
+          </FilterChip>
+        </div>
       </div>
-      <ScrollList label={workOnly ? "Ruta al trabajo" : "Salidas de Wehrhahn"} resetKey={workOnly ? "work" : "station"}>
-        {workOnly
-          ? work.journeys.map((journey) => <HomeJourney key={journey.id} journey={journey} now={now} timeZone={timeZone} />)
-          : station.departures.map((departure) => (
+      <ScrollList
+        label={dest === "wpp" ? "Combinaciones a Völklinger" : "Salidas de Wehrhahn"}
+        resetKey={`${dest}:${mode}:${station.updatedAt}`}
+      >
+        {dest === "wpp"
+          ? journeys.map((journey) => <HomeJourney key={journey.id} journey={journey} now={now} timeZone={timeZone} />)
+          : departures.map((departure) => (
               <HomeDeparture key={departure.id} departure={departure} now={now} timeZone={timeZone} />
             ))}
-        {workOnly && work.journeys.length === 0 && <div className="muted">Sin combinaciones</div>}
-        {!workOnly && station.departures.length === 0 && <div className="muted">Sin salidas</div>}
+        {dest === "wpp" && journeys.length === 0 && <div className="muted">Sin combinaciones</div>}
+        {dest !== "wpp" && departures.length === 0 && <div className="muted">Sin salidas con ese filtro</div>}
       </ScrollList>
     </section>
+  );
+}
+
+function FilterChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button className={active ? "chip active" : "chip"} aria-pressed={active} onClick={onClick}>
+      {children}
+    </button>
   );
 }
 
 function HomeDeparture({ departure, now, timeZone }: { departure: Departure; now: Date; timeZone: string }) {
   return (
     <div className={departure.cancelled ? "home-row cancelled" : "home-row"}>
-      <div className="display home-line">{departure.line}</div>
-      <div className="home-row-body">
-        <div>{departure.destination}</div>
-        <div className="muted">
-          {clock(departure.estimatedAt, timeZone)}
-          {departure.platform ? ` · vía ${departure.platform}` : ""}
-        </div>
+      <div className={isUbahn(departure.line) ? "display home-line ubahn" : "display home-line"}>{departure.line}</div>
+      <div className="home-row-dest">
+        <span>{departure.destination}</span>
+        {departure.cancelled ? (
+          <span className="row-flag" title="Cancelado">
+            <CancelledIcon />
+          </span>
+        ) : AIRPORT_RE.test(departure.destination) ? (
+          <span className="row-flag">
+            <PlaneIcon />
+          </span>
+        ) : HBF_RE.test(departure.destination) ? (
+          <span className="row-flag">
+            <StationIcon />
+          </span>
+        ) : null}
+      </div>
+      <div className="muted home-row-time">
+        {clock(departure.estimatedAt, timeZone)}
+        {departure.platform ? ` · vía ${departure.platform}` : ""}
       </div>
       <Minutes minutes={liveMinutes(departure.estimatedAt, now)} delay={departure.delayMinutes} />
     </div>
@@ -54,6 +139,7 @@ function HomeDeparture({ departure, now, timeZone }: { departure: Departure; now
 
 function HomeJourney({ journey, now, timeZone }: { journey: JourneyOption; now: Date; timeZone: string }) {
   const rides = journey.legs.filter((leg) => !leg.walk);
+  const firstLine = rides[0]?.line ?? "";
   const lines = rides.map((leg) => leg.line).join(" · ");
   const route = journey.legs
     .filter((leg) => !leg.walk)
@@ -63,14 +149,12 @@ function HomeJourney({ journey, now, timeZone }: { journey: JourneyOption; now: 
   const kind = journey.direct ? "Directo" : journey.transfers === 0 ? "Sin cambio" : `${journey.transfers} cambio`;
   return (
     <div className="home-row">
-      <div className="display home-line">{rides[0]?.line ?? "—"}</div>
-      <div className="home-row-body">
-        <div>{route}</div>
-        <div className="muted">
-          {lines}
-          {` · ${kind}`}
-          {` · ${clock(journey.arrivalEstimated, timeZone)}`}
-        </div>
+      <div className={isUbahn(firstLine) ? "display home-line ubahn" : "display home-line"}>{firstLine || "—"}</div>
+      <div className="home-row-dest">
+        <span>{route}</span>
+      </div>
+      <div className="muted home-row-time">
+        {lines} · {kind} · {clock(journey.arrivalEstimated, timeZone)}
       </div>
       <Minutes minutes={liveMinutes(journey.departureEstimated, now)} delay={journey.delayMinutes} />
     </div>
@@ -91,5 +175,63 @@ function Minutes({ minutes, delay }: { minutes: number; delay: number }) {
       {minutes}
       {delay > 0 ? <span className="accent">+{delay}</span> : null}
     </div>
+  );
+}
+
+const ICON = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2 } as const;
+
+function TrainIcon() {
+  return (
+    <svg {...ICON} aria-hidden="true">
+      <rect x="5" y="3" width="14" height="13" rx="3" />
+      <path d="M5 10h14" />
+      <circle cx="9" cy="13.2" r="0.4" fill="currentColor" />
+      <circle cx="15" cy="13.2" r="0.4" fill="currentColor" />
+      <path d="M8 16l-2 4M16 16l2 4" />
+    </svg>
+  );
+}
+
+function UbahnIcon() {
+  return (
+    <svg {...ICON} aria-hidden="true">
+      <rect x="4" y="4" width="16" height="16" rx="4" />
+      <path d="M9 8.5v4a3 3 0 0 0 6 0v-4" />
+    </svg>
+  );
+}
+
+function PlaneIcon() {
+  return (
+    <svg {...ICON} aria-hidden="true">
+      <path d="M10.5 3.5 12 2l1.5 1.5V9l8 4.5v1.8l-8-2.2v4.3l2 1.6v1.5L12 19.5l-3.5 1v-1.5l2-1.6v-4.3l-8 2.2v-1.8L10.5 9z" />
+    </svg>
+  );
+}
+
+function BriefcaseIcon() {
+  return (
+    <svg {...ICON} aria-hidden="true">
+      <rect x="3" y="7" width="18" height="13" rx="2" />
+      <path d="M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M3 12h18" />
+    </svg>
+  );
+}
+
+function StationIcon() {
+  return (
+    <svg {...ICON} aria-hidden="true">
+      <rect x="5" y="8" width="14" height="13" rx="1" />
+      <path d="M9 21v-4h6v4M8 4h8l1 4H7z" />
+    </svg>
+  );
+}
+
+function CancelledIcon() {
+  return (
+    <svg {...ICON} aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M5.6 5.6 18.4 18.4" />
+    </svg>
   );
 }
