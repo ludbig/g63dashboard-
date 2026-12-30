@@ -54,3 +54,9 @@ export function mapPlayback(player: SpotifyPlayerState | null, devicesRaw: Spoti
     devices,
   };
 }
+
+// Estado inicial cuando ya hay grant pero aún no se ha podido leer el reproductor
+// (p. ej. Spotify devuelve 429 al arrancar): autorizado y vacío, nunca la canción ficticia del mock.
+export function emptyReal(): SpotifySnapshot {
+  return mapPlayback(null, []);
+}

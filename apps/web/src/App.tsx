@@ -255,17 +255,15 @@ function House({ snap, onChange, timeZone, mobileUiUrl }: { snap: DashboardSnaps
   return (
     <div className="house-wrap">
       <div className="card house-head">
-        <div className="house-head-title">
-          <span className="icon-tile">
+        <div className="wehrhahn-id">
+          <span className="wehrhahn-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M3 10.5 12 3l9 7.5V21H3V10.5Z" />
             </svg>
           </span>
-          <div>
-            <h2 className="display" style={{ margin: 0 }}>
-              Casa
-            </h2>
-          </div>
+          <span>
+            <span className="display wehrhahn-title">Casa</span>
+          </span>
         </div>
         <CallButtons />
       </div>
@@ -316,15 +314,31 @@ function Agenda({ snap, config, onChange }: { snap: DashboardSnapshot; config: P
   return (
     <div className="grid-2">
       <section className="card">
-        <h2 className="display" style={{ marginTop: 0 }}>
-          Calendario
-        </h2>
+        <div className="wehrhahn-id agenda-id">
+          <span className="wehrhahn-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M5 5h14v16H5V5ZM5 10h14M9 3v4M15 3v4" />
+            </svg>
+          </span>
+          <span>
+            <span className="display wehrhahn-title">Calendario</span>
+            <span className="muted wehrhahn-sub">Próximos eventos</span>
+          </span>
+        </div>
         <AgendaRows events={snap.calendar.events} timeZone={config.timezone} limit={5} />
       </section>
       <section className="card">
-        <h2 className="display" style={{ marginTop: 0 }}>
-          Cuentas atrás
-        </h2>
+        <div className="wehrhahn-id agenda-id">
+          <span className="wehrhahn-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M7 3h10M7 21h10M8 3c0 4 8 5 8 9s-8 5-8 9M16 3c0 4-8 5-8 9s8 5 8 9" />
+            </svg>
+          </span>
+          <span>
+            <span className="display wehrhahn-title">Cuentas atrás</span>
+            <span className="muted wehrhahn-sub">Días restantes</span>
+          </span>
+        </div>
         <CountdownEditor countdowns={snap.countdowns} onSync={onChange} />
       </section>
     </div>

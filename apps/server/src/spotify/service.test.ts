@@ -124,3 +124,30 @@ describe("SpotifyService", () => {
     expect(service.authorized()).toBe(true);
   });
 });
+
+describe("SpotifyService 429 y arranque con grant", () => {
+  it("429 con Retry-After silencia el sondeo durante el backoff", async () => {
+    const db = openDb(":memory:");
+    db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)").run(REFRESH_KEY, "RT-existing");
+    const client = fakeClient({
+      player: vi.fn(async () => {
+        throw new SpotifyApiError(429, "spotify_api_429", 120_000);
+      }),
+    });
+    const service = new SpotifyService(client, db, () => {}, 60_000);
+    await service.refresh();
+    expect(client.player).toHaveBeenCalledTimes(1);
+    await service.refresh(); // dentro del backoff: no debe volver a llamar
+    expect(client.player).toHaveBeenCalledTimes(1);
+  });
+
+  it("al arrancar con grant guardado muestra vacío real, no la canción del mock", () => {
+    const db = openDb(":memory:");
+    db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)").run(REFRESH_KEY, "RT-existing");
+    const service = new SpotifyService(fakeClient(), db, () => {}, 60_000);
+    const snap = service.snapshot();
+    expect(snap.authorized).toBe(true);
+    expect(snap.playing).toBe(false);
+    expect(snap.title).toBe("Nada sonando");
+  });
+});

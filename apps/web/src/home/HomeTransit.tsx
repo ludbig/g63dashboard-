@@ -86,7 +86,7 @@ export function HomeTransit({
             <BriefcaseIcon /> WPP
           </FilterChip>
           <FilterChip active={dest === "aeropuerto"} onClick={() => setDest("aeropuerto")}>
-            <PlaneIcon /> Aeropuerto
+            <PlaneIcon /> DUS
           </FilterChip>
           <FilterChip active={dest === "cgn"} onClick={() => setDest("cgn")}>
             <PlaneIcon /> Köln/Bonn
@@ -123,7 +123,7 @@ export function HomeTransit({
           journeyBoard
             ? `Combinaciones a ${journeyBoard.preset.destinationName ?? "destino"}`
             : dest === "aeropuerto"
-              ? "Aeropuerto DUS: salidas directas"
+              ? "DUS: salidas directas"
               : "Salidas de Wehrhahn"
         }
         resetKey={`${dest}:${mode}:${station.updatedAt}:${journeyBoard?.updatedAt ?? ""}`}

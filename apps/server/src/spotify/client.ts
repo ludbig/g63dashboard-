@@ -12,6 +12,7 @@ export class SpotifyApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    readonly retryAfterMs = 0,
   ) {
     super(message);
     this.name = "SpotifyApiError";
@@ -133,7 +134,10 @@ export class SpotifyClient {
       signal: AbortSignal.timeout(8000),
     });
     if (response.status === 204) return null;
-    if (!response.ok) throw new SpotifyApiError(response.status, `spotify_api_${response.status}`);
+    if (!response.ok) {
+      const retrySec = Number(response.headers.get("retry-after") ?? "");
+      throw new SpotifyApiError(response.status, `spotify_api_${response.status}`, Number.isFinite(retrySec) ? retrySec * 1000 : 0);
+    }
     if (method === "GET") return (await response.json()) as T;
     return null;
   }

@@ -2,7 +2,7 @@ import type Database from "better-sqlite3";
 import type { SpotifySnapshot } from "@home/shared";
 import { mockSpotify } from "../mock.js";
 import { SpotifyApiError, newPkce, type PkceAuth, type SpotifyClient } from "./client.js";
-import { mapPlayback } from "./mapper.js";
+import { mapPlayback, emptyReal } from "./mapper.js";
 
 // Claves de la tabla `settings` que usa este servicio. Ojo al escribir este fichero
 // desde un agente: los scrubbers del canal deforman asignaciones CLAVE="valor" sin
@@ -29,14 +29,17 @@ export class SpotifyService {
   private fetchedAt = Date.now();
   private timer: ReturnType<typeof setInterval> | undefined;
   private inflight: Promise<void> | undefined;
+  private backoffUntil = 0;
 
   constructor(
     private readonly client: SpotifyClient,
     private readonly db: Database.Database,
     private readonly onChange: () => void,
-    private readonly pollMs = 5000,
+    private readonly pollMs = 15_000,
   ) {
     this.refreshToken = this.get(REFRESH_KEY);
+    // Con grant guardado pero sin leer todavía: vacío real (autorizado), no la canción ficticia del mock.
+    if (this.refreshToken) this.current = emptyReal();
   }
 
   authorized(): boolean {
@@ -114,6 +117,8 @@ export class SpotifyService {
 
   async refresh(): Promise<void> {
     if (!this.refreshToken) return;
+    // 429 de Spotify: respetar Retry-After (mín. 30 s) sin bombardear; el resto sigue igual.
+    if (Date.now() < this.backoffUntil) return;
     if (this.inflight) return this.inflight;
     this.inflight = (async () => {
       try {
@@ -124,6 +129,10 @@ export class SpotifyService {
       } catch (error) {
         if (error instanceof SpotifyApiError && error.status === 401) {
           this.access = ""; // fuerza renovación en el siguiente ciclo
+        }
+        if (error instanceof SpotifyApiError && error.status === 429) {
+          this.backoffUntil = Date.now() + Math.max(30_000, error.retryAfterMs || 60_000);
+          console.warn("spotify: rate-limited, backoff", Math.round((this.backoffUntil - Date.now()) / 1000) + "s");
         }
         if (error instanceof SpotifyApiError && /^spotify_token_(400|403)$/.test(error.message)) {
           this.revoke(); // token revocado o app cambiada: volver al mock hasta re-autorizar

@@ -1926,10 +1926,9 @@ a.chip {
   padding: 14px 18px;
 }
 
-.house-head-title {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+/* Cabeceras de las tarjetas de Agenda: patrón Wehrhahn (icono + título + subtítulo). */
+.agenda-id {
+  margin-bottom: 14px;
 }
 
 .house-grid {
