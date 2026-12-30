@@ -35,7 +35,8 @@ Las otras ciudades (Chascomús, Barcelona, Miggiano) no están en Inicio. Se ven
 
 - Reloj, días de la cuenta atrás, temperaturas de G.63A y el título G.63A: Doto.
 - Slogan «Amore & Quilombo»: Barrio.
-- El resto: Inter.
+- Texto de lectura: JetBrains Mono.
+- Etiquetas, títulos de tarjeta y navegación: Inter.
 
 ## Tareas desde el móvil
 
