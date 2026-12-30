@@ -99,28 +99,33 @@ function PrimaryCity({
   const nextRun = (city.rainRuns ?? [])[0];
   const cells = buildHourCells(city, now, timeZone);
   const days = city.daily ?? [];
+  // Foto de cielo según la condición actual (assets en apps/web/public, licencias Pexels).
+  const heroClass = current.condition === "clear" || current.condition === "partly" ? "hero-clear" : "hero-storm";
   return (
     <section className="card wx-main">
-      <div className="wx-head">
-        <div className="wx-head-text">
-          <div className="wx-city-name">
-            <PinIcon size={18} />
-            <span>{city.name}</span>
+      <div className={`wx-hero ${heroClass}`}>
+        <div className="wx-head">
+          <div className="wx-head-text">
+            <div className="wx-city-name">
+              <PinIcon size={18} />
+              <span>{city.name}</span>
+            </div>
+            <div className="muted wx-dates">
+              {formatLongDate(now, timeZone, locale)} · {formatClock(now, timeZone)}
+            </div>
+            {updatedAt && <div className="muted wx-updated">Actualizado {formatClock(new Date(updatedAt), timeZone)}</div>}
           </div>
-          <div className="muted wx-dates">
-            {formatLongDate(now, timeZone, locale)} · {formatClock(now, timeZone)}
+          <RainAlert run={nextRun} now={now} timeZone={timeZone} />
+        </div>
+        <div className="wx-now">
+          <div className="display wx-temp">{formatTemp(current.temperature, locale)}°</div>
+          <div className="wx-now-icon">
+            <WeatherIcon condition={current.condition} size={56} />
+            <div className="wx-now-label">{current.label}</div>
           </div>
-          {updatedAt && <div className="muted wx-updated">Actualizado {formatClock(new Date(updatedAt), timeZone)}</div>}
-        </div>
-        <RainAlert run={nextRun} now={now} timeZone={timeZone} />
-      </div>
-      <div className="wx-now">
-        <div className="display wx-temp">{formatTemp(current.temperature, locale)}°</div>
-        <div className="wx-now-icon">
-          <WeatherIcon condition={current.condition} size={56} />
-          <div className="wx-now-label">{current.label}</div>
         </div>
       </div>
+      <div className="wx-body">
       <div className="wx-metrics">
         {current.feelsLike !== undefined && (
           <Metric icon={<ThermoIcon />} label="Sensación" value={`${formatTemp(current.feelsLike, locale)}°`} />
@@ -169,6 +174,7 @@ function PrimaryCity({
           </div>
         </>
       )}
+      </div>
     </section>
   );
 }

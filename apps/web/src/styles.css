@@ -1200,11 +1200,51 @@ a.chip {
 }
 
 .wx-main {
-  display: grid;
-  grid-template-rows: auto auto auto auto minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 4px;
+  display: flex;
+  flex-direction: column;
   min-height: 0;
-  padding: 18px 20px;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Cabecera con foto de cielo (Pexels, apps/web/public): velo oscuro + fundido al charcoal. */
+.wx-hero {
+  position: relative;
+  padding: 18px 20px 16px;
+  background-size: cover;
+  background-position: center 30%;
+}
+
+.wx-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 10, 14, 0.62) 0%, rgba(8, 10, 14, 0.3) 45%, var(--card) 97%);
+}
+
+.wx-hero > * {
+  position: relative;
+}
+
+.hero-storm {
+  background-image: url("/cielo-nubes.jpg");
+}
+
+.hero-clear {
+  background-image: url("/cielo-claro.jpg");
+}
+
+.hero-clear::before {
+  background: linear-gradient(180deg, rgba(8, 10, 14, 0.72) 0%, rgba(8, 10, 14, 0.45) 45%, var(--card) 97%);
+}
+
+.wx-body {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 4px;
+  flex: 1;
+  min-height: 0;
+  padding: 0 20px 18px;
 }
 
 .wx-head {
