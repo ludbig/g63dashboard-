@@ -28,11 +28,13 @@ export function HomeTransit({
   station,
   work,
   koeln,
+  cgn,
   timeZone,
 }: {
   station: DeparturesSnapshot;
   work: DeparturesSnapshot;
   koeln: DeparturesSnapshot;
+  cgn: DeparturesSnapshot;
   timeZone: string;
 }) {
   const [dest, setDest] = useState<DestFilter>("todos");
@@ -42,20 +44,27 @@ export function HomeTransit({
 
   const modeOk = (line: string, product?: string) =>
     mode === "todos" || (mode === "ubahn" ? isUbahn(line, product) : isTrain(line, product));
-  const departures = station.departures.filter(
-    (departure) =>
-      modeOk(departure.line, departure.product) &&
-      (dest === "todos" || (dest === "aeropuerto" && AIRPORT_RE.test(departure.destination))),
-  );
+  // DUS (Flughafen Terminal) tiene directo (S11); Colonia/Bonn exige combinación, así que
+  // el chip Aeropuerto mezcla salidas directas de DUS con combinaciones de CGN.
+  const visibleDepartures =
+    dest === "todos" || dest === "aeropuerto"
+      ? station.departures.filter(
+          (departure) =>
+            modeOk(departure.line, departure.product) &&
+            (dest === "todos" || AIRPORT_RE.test(departure.destination)),
+        )
+      : [];
   // WPP y Köln no suelen tener directo desde Wehrhahn: se buscan combinaciones (igual que el trabajo).
   const journeyBoard = dest === "wpp" ? work : dest === "koeln" ? koeln : null;
-  const journeys = journeyBoard
-    ? journeyBoard.journeys.filter((journey) => {
-        if (mode === "todos") return true;
-        const first = journey.legs.find((leg) => !leg.walk);
-        return first ? modeOk(first.line) : false;
-      })
-    : [];
+  const journeySources = journeyBoard ? [journeyBoard] : dest === "aeropuerto" ? [cgn] : [];
+  const journeys = journeySources
+    .flatMap((board) => board.journeys)
+    .filter((journey) => {
+      if (mode === "todos") return true;
+      const first = journey.legs.find((leg) => !leg.walk);
+      return first ? modeOk(first.line) : false;
+    })
+    .sort((a, b) => Date.parse(a.departureEstimated) - Date.parse(b.departureEstimated));
 
   return (
     <section className="card home-transit">
@@ -107,13 +116,20 @@ export function HomeTransit({
         <span />
       </div>
       <ScrollList
-        label={journeyBoard ? `Combinaciones a ${journeyBoard.preset.destinationName ?? "destino"}` : "Salidas de Wehrhahn"}
-        resetKey={`${dest}:${mode}:${(journeyBoard ?? station).updatedAt}`}
+        label={
+          dest === "aeropuerto"
+            ? "Aeropuerto: DUS directo y Colonia/Bonn con combinación"
+            : journeyBoard
+              ? `Combinaciones a ${journeyBoard.preset.destinationName ?? "destino"}`
+              : "Salidas de Wehrhahn"
+        }
+        resetKey={`${dest}:${mode}:${station.updatedAt}:${journeySources.map((board) => board.updatedAt).join(",")}`}
       >
-        {journeyBoard
-          ? journeys.map((journey) => <HomeJourney key={journey.id} journey={journey} timeZone={timeZone} />)
-          : departures.map((departure) => (
-              <Fragment key={departure.id}>
+        {[
+          ...visibleDepartures.map((departure) => ({
+            at: Date.parse(departure.estimatedAt),
+            node: (
+              <Fragment key={`d-${departure.id}`}>
                 <HomeDeparture
                   departure={departure}
                   timeZone={timeZone}
@@ -122,9 +138,18 @@ export function HomeTransit({
                 />
                 {openId === departure.id && <DepartureDetail departure={departure} now={now} timeZone={timeZone} />}
               </Fragment>
-            ))}
-        {journeyBoard && journeys.length === 0 && <div className="muted">Sin combinaciones</div>}
-        {!journeyBoard && departures.length === 0 && <div className="muted">Sin salidas con ese filtro</div>}
+            ),
+          })),
+          ...journeys.map((journey) => ({
+            at: Date.parse(journey.departureEstimated),
+            node: <HomeJourney key={`j-${journey.id}`} journey={journey} timeZone={timeZone} />,
+          })),
+        ]
+          .sort((a, b) => a.at - b.at)
+          .map((entry) => entry.node)}
+        {visibleDepartures.length + journeys.length === 0 && (
+          <div className="muted">{journeyBoard || dest === "aeropuerto" ? "Sin combinaciones" : "Sin salidas con ese filtro"}</div>
+        )}
       </ScrollList>
     </section>
   );
@@ -246,6 +271,11 @@ function HomeJourney({ journey, timeZone }: { journey: JourneyOption; timeZone: 
       <div className={isUbahn(firstLine) ? "display home-line ubahn" : "display home-line"}>{firstLine || "—"}</div>
       <div className="home-row-dest">
         <span>{route}</span>
+        {AIRPORT_RE.test(route) && (
+          <span className="row-flag">
+            <PlaneIcon />
+          </span>
+        )}
         <span className="muted home-journey-kind">
           {lines} · {kind} · llega {clock(journey.arrivalEstimated, timeZone)}
         </span>

@@ -77,7 +77,7 @@ export class TransitService {
   }
 
   private async load(): Promise<void> {
-    const ids = new Set(["todas", "trabajo", "koeln", this.presets.active().id]);
+    const ids = new Set(["todas", "trabajo", "koeln", "cgn", this.presets.active().id]);
     await Promise.all([...ids].map((id) => this.loadOne(id)));
     this.current = this.board(this.presets.active().id);
     this.onChange();

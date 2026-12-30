@@ -79,6 +79,14 @@
         "originName": "Wehrhahn",
         "destinationStopId": "22000008",
         "destinationName": "Köln Hbf"
+      },
+      {
+        "id": "cgn",
+        "name": "Aeropuerto Köln/Bonn",
+        "originStopId": "20018019",
+        "originName": "Wehrhahn",
+        "destinationStopId": "22000892",
+        "destinationName": "Flughafen Köln/Bonn"
       }
     ]
   },

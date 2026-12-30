@@ -243,6 +243,7 @@ export interface DashboardSnapshot {
   stationBoard: DeparturesSnapshot;
   workBoard: DeparturesSnapshot;
   koelnBoard: DeparturesSnapshot;
+  cgnBoard: DeparturesSnapshot;
   photos: PhotosSnapshot;
   settings: SettingsSnapshot;
 }
