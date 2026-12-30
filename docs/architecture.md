@@ -85,7 +85,7 @@ El transporte ya consulta el VRR. La tira G.63A y la lista de la compra consulta
 - Boda: Amore & Quilombo, `2027-06-25`.
 - Ciudades: Düsseldorf (principal, detalle extendido), Chascomús, Barcelona, Miggiano (solo actual).
 - Parada: Düsseldorf Wehrhahn, `20018019`.
-- Presets: `todas` y `trabajo` (destino Völklinger Straße, `20018115`).
+- Presets: `todas` y `trabajo`, este último con el nombre WPP (destino Völklinger Straße, `20018115`).
 - Home Assistant: `todo.apedroromo_gmail_com_lista_de_la_compra`, cinco `climate.*` de mock, y `temperatureSensors` reales (Living, Habitación principal, Habitación huéspedes). `mobileUiUrl` apunta a `/m/todos` en la Pi.
 - Calendario: `calendars.agenda` es el id de la agenda real. `calendars.countdowns` sigue vacío.
 - Refresco de transporte: 30 s. Refresco de temperaturas: 60 s. Refresco de clima: 600 s. Refresco de agenda: 900 s.

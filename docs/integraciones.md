@@ -101,7 +101,7 @@ Comportamiento: sin client/secreto o sin login, el store mantiene el **mock** de
 
 ## Transporte
 
-Ya es real. Parada `20018019`. El preset `trabajo` pide combinaciones hasta Völklinger Straße. El tablero pide hasta 10 servicios. Refresco cada 30 segundos.
+Ya es real. Parada `20018019`. El preset `trabajo` se muestra como WPP y pide combinaciones hasta Völklinger Straße. El tablero pide hasta 10 servicios. Refresco cada 30 segundos.
 
 > **Ojo con el modo de compartir:** si el calendario está solo "público en la web", la API devuelve
 > huecos *free/busy* **sin títulos** (aparecen como "(sin título)"). Hay que compartirlo como persona

@@ -11,9 +11,17 @@ const AIRPORT_RE = /flughafen/i;
 const KOELN_RE = /köln|koeln/i;
 const HBF_RE = /\bhbf\b/i;
 
-/** La línea define el tipo: U7x/U8x es Stadtbahn (anden de arriba), lo demás es tren (anden de abajo). */
-function isUbahn(line: string): boolean {
-  return /^u/i.test(line.trim());
+/** U7x/U8x es Stadtbahn (andén de arriba). S, RE y RB son tren (andén de abajo). Bus y tranvía no entran en esos dos filtros. */
+function isUbahn(line: string, product?: string): boolean {
+  if (product && /u-bahn|stadtbahn/i.test(product)) return true;
+  return /^u\d/i.test(line.trim());
+}
+
+function isTrain(line: string, product?: string): boolean {
+  if (isUbahn(line, product)) return false;
+  if (product && /bus|tram|stra(ss|ß)enbahn/i.test(product)) return false;
+  if (product && /s-bahn|regional|zug|intercity|national express|eurobahn|regiobahn/i.test(product)) return true;
+  return /^(S\d|RE|RB|IRE|IC|ICE|EC|FLX|NX)/i.test(line.trim());
 }
 
 export function HomeTransit({
@@ -29,10 +37,11 @@ export function HomeTransit({
   const [mode, setMode] = useState<ModeFilter>("todos");
   const now = useMinuteClock();
 
-  const modeOk = (line: string) => mode === "todos" || (mode === "ubahn" ? isUbahn(line) : !isUbahn(line));
+  const modeOk = (line: string, product?: string) =>
+    mode === "todos" || (mode === "ubahn" ? isUbahn(line, product) : isTrain(line, product));
   const departures = station.departures.filter(
     (departure) =>
-      modeOk(departure.line) &&
+      modeOk(departure.line, departure.product) &&
       (dest === "todos" ||
         (dest === "aeropuerto" && AIRPORT_RE.test(departure.destination)) ||
         (dest === "koeln" && KOELN_RE.test(departure.destination))),
@@ -41,7 +50,7 @@ export function HomeTransit({
   const journeys = work.journeys.filter((journey) => {
     if (mode === "todos") return true;
     const first = journey.legs.find((leg) => !leg.walk);
-    return first ? (mode === "ubahn" ? isUbahn(first.line) : !isUbahn(first.line)) : mode === "trenes";
+    return first ? modeOk(first.line) : false;
   });
 
   return (

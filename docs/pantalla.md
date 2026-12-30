@@ -2,7 +2,7 @@
 
 Resolución de trabajo: **1280×800**. El skin por defecto es Nothing OS. El otro skin es Papel.
 
-La barra inferior tiene siete entradas: Inicio, Wehrhan, Casa, Clima, Agenda, Fotos y Skin. Tras `idleReturnSeconds` sin toques (180 en `config.json`) vuelve a Inicio. Entre las 23:00 y las 07:00 la pantalla se atenúa según `night.dim`.
+La barra inferior tiene siete entradas: Inicio, Wehrhahn, Casa, Clima, Agenda, Fotos y Skin. Tras `idleReturnSeconds` sin toques (180 en `config.json`) vuelve a Inicio. Entre las 23:00 y las 07:00 la pantalla se atenúa según `night.dim`.
 
 `?kiosk=1` quita el marco de simulación y usa toda la ventana.
 
@@ -24,7 +24,7 @@ Las otras ciudades (Chascomús, Barcelona, Miggiano) no están en Inicio. Se ven
 
 | Vista | Qué muestra |
 |---|---|
-| Wehrhan | Salidas reales de Düsseldorf Wehrhahn. Filtro Trabajo: combinaciones hacia Völklinger Straße. El directo es el tren con destino Bergisch Gladbach. |
+| Wehrhahn | Salidas reales de Düsseldorf Wehrhahn. Filtros de destino: Todos, WPP, Aeropuerto y Köln. WPP muestra combinaciones hacia Völklinger Straße. Trenes deja S-Bahn y regionales; U-Bahn deja las líneas U. Bus y tranvía siguen en Todos. |
 | Casa | Lista de la compra a la izquierda: un toque en la casilla marca o desmarca. A la derecha, tareas: se puede crear con vencimiento, renombrar, cambiar la fecha, marcar y borrar. Al pie, un QR hacia `/m/todos`. Las temperaturas siguen en la tira G.63A de Inicio. Spotify sigue en Inicio. |
 | Clima | Düsseldorf extendido y el tiempo actual de las otras tres ciudades. Con `OWM_API_KEY` esos datos salen de OpenWeatherMap. |
 | Agenda | Los mismos 5 próximos eventos que Inicio, con chip de fecha, título y hora. A la derecha, las cuentas atrás, que siguen en mock. |
