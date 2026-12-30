@@ -14,6 +14,8 @@ describe("weather mock", () => {
     expect(primary?.current.windKmh).toBeTypeOf("number");
     expect(primary?.hourly).toHaveLength(12);
     expect(primary?.daily).toHaveLength(7);
+    expect(primary?.rainRuns).toHaveLength(1);
+    expect(primary?.hourly?.[0]?.precipMm).toBeTypeOf("number");
     for (const city of weather.cities.filter((item) => item.id !== "dusseldorf")) {
       expect(city.hourly).toBeUndefined();
       expect(city.daily).toBeUndefined();

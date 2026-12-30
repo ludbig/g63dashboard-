@@ -21,6 +21,8 @@ export interface OwmSlot {
   main: { temp: number; feels_like: number; temp_min: number; temp_max: number; humidity: number };
   weather: OwmWeather[];
   pop: number;
+  rain?: Record<string, number>;
+  snow?: Record<string, number>;
 }
 
 export interface OwmForecast {

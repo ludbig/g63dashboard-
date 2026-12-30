@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { countdownParts, type CityWeather, type DashboardSnapshot } from "@home/shared";
+import { countdownParts, type DashboardSnapshot } from "@home/shared";
 import { getSkin, skinStyle, skins } from "@home/skins";
 import { api, type PublicConfig } from "./api";
 import { AgendaRows } from "./home/AgendaCard";
@@ -12,6 +12,7 @@ import { TaskEditor } from "./home/TaskEditor";
 import { QrLink } from "./home/QrLink";
 import { ThermostatStrip } from "./home/ThermostatStrip";
 import { TodayCard } from "./home/TodayCard";
+import { WeatherTab } from "./home/WeatherTab";
 import { useMinuteClock } from "./useMinuteClock";
 
 type Screen = "home" | "wehrhan" | "house" | "weather" | "agenda" | "photos";
@@ -35,7 +36,6 @@ function Kiosk() {
   const [snap, setSnap] = useState<DashboardSnapshot | null>(null);
   const [screen, setScreen] = useState<Screen>("home");
   const [skinsOpen, setSkinsOpen] = useState(false);
-  const [forecastOpen, setForecastOpen] = useState(false);
   const [photoFull, setPhotoFull] = useState(false);
   const now = useMinuteClock();
   const [mounted, setMounted] = useState<Record<Screen, boolean>>({
@@ -110,10 +110,7 @@ function Kiosk() {
                   snap={snap}
                   config={config}
                   photosActive={screen === "home"}
-                  onOpenForecast={() => {
-                    setScreen("weather");
-                    setForecastOpen(true);
-                  }}
+                  onOpenForecast={() => setScreen("weather")}
                   onSpotify={setSnap}
                   onTodos={(todos) => setSnap((current) => (current ? { ...current, todos } : current))}
                 />
@@ -131,13 +128,7 @@ function Kiosk() {
             )}
             {mounted.weather && (
               <div className="pane" hidden={screen !== "weather"}>
-                <Weather
-                  snap={snap}
-                  timeZone={config.timezone}
-                  forecastOpen={forecastOpen}
-                  onForecast={setForecastOpen}
-                  onOpenTransit={() => setScreen("wehrhan")}
-                />
+                <WeatherTab weather={snap.weather} timeZone={config.timezone} locale={config.locale} />
               </div>
             )}
             {mounted.agenda && (
@@ -158,7 +149,6 @@ function Kiosk() {
                 className={screen === item.id ? "active" : ""}
                 onClick={() => {
                   setScreen(item.id);
-                  setForecastOpen(false);
                   setPhotoFull(false);
                 }}
               >
@@ -286,104 +276,6 @@ function House({ snap, onChange, timeZone, mobileUiUrl }: { snap: DashboardSnaps
   );
 }
 
-function Weather({
-  snap,
-  timeZone,
-  forecastOpen,
-  onForecast,
-  onOpenTransit,
-}: {
-  snap: DashboardSnapshot;
-  timeZone: string;
-  forecastOpen: boolean;
-  onForecast: (open: boolean) => void;
-  onOpenTransit: () => void;
-}) {
-  const primary = snap.weather.cities.find((city) => city.primary);
-  if (forecastOpen && primary) {
-    return <Forecast city={primary} timeZone={timeZone} onBack={() => onForecast(false)} />;
-  }
-  return (
-    <div className="grid-cities">
-      {snap.weather.cities.map((city) => (
-        <button
-          key={city.id}
-          className={city.primary ? "card city-primary" : "card"}
-          style={{ textAlign: "left", color: "inherit" }}
-          onClick={() => {
-            if (city.detail === "extended") onForecast(true);
-          }}
-        >
-          <div className="muted">{city.name}</div>
-          <div className="display" style={{ fontSize: city.primary ? 84 : 48 }}>
-            {city.current.temperature}°
-          </div>
-          <div>{city.current.label}</div>
-          {city.detail === "extended" && (
-            <div className="muted" style={{ marginTop: 12 }}>
-              Sensación {city.current.feelsLike}°
-              <br />
-              Viento {city.current.windKmh} km/h
-              <br />
-              Humedad {city.current.humidity}%
-              <br />
-              Toca para 12 horas y 7 días
-            </div>
-          )}
-        </button>
-      ))}
-      <button className="card departures-card" style={{ textAlign: "left", color: "inherit" }} onClick={onOpenTransit}>
-        <div className="muted">{snap.departures.stopName}</div>
-        <div className="display" style={{ fontSize: 28, marginTop: 6 }}>
-          {snap.departures.mode === "journeys"
-            ? `${snap.departures.journeys.length} combinaciones`
-            : `${snap.departures.departures.length} salidas`}
-        </div>
-        <div className="muted">5 a la vista, el resto con scroll</div>
-      </button>
-    </div>
-  );
-}
-
-function Forecast({ city, timeZone, onBack }: { city: CityWeather; timeZone: string; onBack: () => void }) {
-  return (
-    <div style={{ height: "100%", display: "grid", gridTemplateRows: "auto 1fr", gap: 14 }}>
-      <button className="chip" style={{ justifySelf: "start" }} onClick={onBack}>
-        Volver
-      </button>
-      <section className="card">
-        <div className="muted">{city.name}</div>
-        <div className="display" style={{ fontSize: 72 }}>
-          {city.current.temperature}°
-        </div>
-        <div>
-          {city.current.label} · sensación {city.current.feelsLike}° · viento {city.current.windKmh} km/h
-        </div>
-        <div className="hours">
-          {city.hourly?.map((hour) => (
-            <div key={hour.time}>
-              <div className="muted">{formatEvent(hour.time, timeZone)}</div>
-              <div className="display">{hour.temperature}°</div>
-              <div className="muted">{hour.precipProb}%</div>
-            </div>
-          ))}
-        </div>
-        <div className="days">
-          {city.daily?.map((day) => (
-            <div key={day.date}>
-              <div className="muted">{day.date.slice(5)}</div>
-              <div>{day.label}</div>
-              <div className="display">
-                {day.min}° / {day.max}°
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-    </div>
-  );
-}
-
 function Agenda({ snap, config }: { snap: DashboardSnapshot; config: PublicConfig }) {
   return (
     <div className="grid-2">
@@ -445,10 +337,6 @@ function MobileTodos() {
       {snap && <TaskEditor todos={snap.todos} timeZone={timeZone} onSync={setSnap} />}
     </div>
   );
-}
-
-function formatEvent(iso: string, timeZone: string): string {
-  return new Intl.DateTimeFormat("es-ES", { timeZone, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso));
 }
 
 function nightOpacity(now: Date, config: PublicConfig): number {

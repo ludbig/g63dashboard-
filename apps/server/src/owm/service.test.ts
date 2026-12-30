@@ -32,7 +32,9 @@ describe("WeatherService", () => {
     const snap = service.snapshot();
     expect(snap.cities).toHaveLength(2);
     expect(snap.cities[0]?.hourly).toEqual([]);
+    expect(snap.cities[0]?.rainRuns).toEqual([]);
     expect(snap.cities[1]?.hourly).toBeUndefined();
+    expect(snap.cities[1]?.rainRuns).toBeUndefined();
     expect(okClient.forecast).toHaveBeenCalledTimes(1);
   });
 

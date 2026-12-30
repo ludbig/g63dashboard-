@@ -21,6 +21,15 @@ export interface WeatherHour {
   temperature: number;
   condition: WeatherCondition;
   precipProb: number;
+  /** Litros por m² previstos en la ranura (3 h). 0 = sin precipitación. */
+  precipMm: number;
+}
+
+/** Intervalo continuo con precipitación real prevista, calculado sobre la serie horaria. */
+export interface RainWindow {
+  start: string;
+  end: string;
+  kind: "rain" | "snow";
 }
 
 export interface WeatherDay {
@@ -40,6 +49,8 @@ export interface CityWeather {
   current: WeatherCurrent;
   hourly?: WeatherHour[];
   daily?: WeatherDay[];
+  /** Ventanas de lluvia/nieve detectadas en la previsión horaria (solo ciudad extendida). */
+  rainRuns?: RainWindow[];
 }
 
 export interface WeatherSnapshot {

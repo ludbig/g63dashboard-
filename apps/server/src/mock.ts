@@ -55,8 +55,10 @@ function cityWeather(
       temperature: base.temperature + Math.round(Math.sin(index / 2) * 2) - (hour < 8 ? 1 : 0),
       condition: (index < 3 ? "rain" : index < 7 ? "cloudy" : "partly") as WeatherCondition,
       precipProb: index < 4 ? 70 - index * 8 : 20,
+      precipMm: index < 3 ? [1.6, 0.9, 0.4][index]! : 0,
     };
   });
+  const rainRuns = [{ start: hourly[0]!.time, end: hourly[3]!.time, kind: "rain" as const }];
   const daily = Array.from({ length: 7 }, (_, index) => {
     const date = new Date(now.getTime() + index * 86_400_000);
     const labels = ["Lluvia", "Nubes", "Claros", "Despejado", "Chubascos", "Nubes", "Claros"];
@@ -70,7 +72,7 @@ function cityWeather(
       precipProb: index === 0 || index === 4 ? 65 : 25,
     };
   });
-  return { id, name, primary, detail, current, hourly, daily };
+  return { id, name, primary, detail, current, hourly, daily, rainRuns };
 }
 
 export function mockCalendar(now = new Date(), timeZone = "Europe/Berlin"): CalendarSnapshot {

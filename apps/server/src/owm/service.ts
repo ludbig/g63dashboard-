@@ -1,6 +1,6 @@
 import type { CityWeather, DashboardConfig, WeatherSnapshot } from "@home/shared";
 import type { OwmClient } from "./client.js";
-import { mapCurrent, mapDays, mapHours } from "./mapper.js";
+import { findRainRuns, mapCurrent, mapDays, mapHours } from "./mapper.js";
 
 // Espejo de TemperatureService: refresco periódico, último snapshot válido y notify al store.
 // Cierras de cuota: current para todas las ciudades + forecast solo para la extendida (primary).
@@ -46,7 +46,8 @@ export class WeatherService {
           if (city.detail === "extended") {
             const forecast = await this.client.forecast(city.lat, city.lon);
             entry.hourly = mapHours(forecast.list);
-            entry.daily = mapDays(forecast.list);
+            entry.daily = mapDays(forecast.list, this.config.timezone);
+            entry.rainRuns = findRainRuns(forecast.list);
           }
           cities.push(entry);
           updatedAt = new Date(data.dt * 1000).toISOString();
