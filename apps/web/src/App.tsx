@@ -265,7 +265,6 @@ function House({ snap, onChange, timeZone, mobileUiUrl }: { snap: DashboardSnaps
             <h2 className="display" style={{ margin: 0 }}>
               Casa
             </h2>
-            <div className="muted">Lista de la compra y tareas</div>
           </div>
         </div>
         <CallButtons />
