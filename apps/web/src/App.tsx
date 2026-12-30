@@ -121,7 +121,7 @@ function Kiosk() {
             )}
             {mounted.wehrhan && (
               <div className="pane wehrhan-pane" hidden={screen !== "wehrhan"}>
-                <HomeTransit station={snap.stationBoard} work={snap.workBoard} timeZone={config.timezone} />
+                <HomeTransit station={snap.stationBoard} work={snap.workBoard} koeln={snap.koelnBoard} timeZone={config.timezone} />
               </div>
             )}
             {mounted.house && (

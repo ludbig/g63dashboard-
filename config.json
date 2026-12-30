@@ -71,6 +71,14 @@
         "originName": "Wehrhahn",
         "destinationStopId": "20018115",
         "destinationName": "Völklinger Straße"
+      },
+      {
+        "id": "koeln",
+        "name": "Köln",
+        "originStopId": "20018019",
+        "originName": "Wehrhahn",
+        "destinationStopId": "22000008",
+        "destinationName": "Köln Hbf"
       }
     ]
   },

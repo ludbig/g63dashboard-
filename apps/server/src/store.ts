@@ -36,9 +36,9 @@ export class DashboardStore {
   constructor(
     private readonly db: Database.Database,
     private readonly config: DashboardConfig,
-    private readonly boards: () => Pick<DashboardSnapshot, "departures" | "stationBoard" | "workBoard"> = () => {
+    private readonly boards: () => Pick<DashboardSnapshot, "departures" | "stationBoard" | "workBoard" | "koelnBoard"> = () => {
       const board = mockDepartures(config);
-      return { departures: board, stationBoard: board, workBoard: board };
+      return { departures: board, stationBoard: board, workBoard: board, koelnBoard: board };
     },
     private readonly temperatures: () => TemperatureSnapshot = () => mockTemperatures(config),
     private readonly weather: () => WeatherSnapshot = () => mockWeather(config),

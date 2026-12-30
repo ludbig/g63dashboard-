@@ -74,6 +74,7 @@ const store = new DashboardStore(db, config, () => ({
   departures: transit.snapshot(),
   stationBoard: transit.board("todas"),
   workBoard: transit.board("trabajo"),
+  koelnBoard: transit.board("koeln"),
 }), temperatures ? () => temperatures.snapshot() : undefined, weather ? () => weather.snapshot() : undefined, agenda ? () => agenda.snapshot() : undefined, () => (photos.hasReal() ? photos.list() : mockPhotos()), spotify ? () => spotify.snapshot() : undefined, shopping ? () => shopping.snapshot() : undefined, shopping ? (id: string) => shopping.toggle(id) : undefined);
 holder.store = store;
 transit.start();
