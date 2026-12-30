@@ -26,6 +26,11 @@ export function openDb(path: string): Database.Database {
       destination_name TEXT,
       builtin INTEGER NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS countdowns (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      date TEXT NOT NULL
+    );
   `);
   const columns = db.prepare("PRAGMA table_info(todos)").all() as { name: string }[];
   if (!columns.some((column) => column.name === "due_at")) {

@@ -52,8 +52,7 @@ input {
   font-family: var(--font-text, var(--font-sans));
 }
 
-/* Etiquetas y navegación conservan la sans del skin: solo el texto de leer va en mono. */
-.nav button,
+/* La navegación usa la misma tipografía de texto del skin (mono), no la sans. */
 .home-tasks-title,
 .agenda-label,
 .duss-code,
@@ -94,11 +93,26 @@ input {
 
 .nav {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   margin: 0 18px 12px;
   border: var(--line) solid var(--border);
   border-radius: 18px;
   background: var(--card);
+}
+
+.nav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  font-size: 13px;
+}
+
+.nav-icon {
+  width: 20px;
+  height: 20px;
 }
 
 .nav button,
@@ -212,24 +226,6 @@ input {
   height: 100%;
   overflow: hidden;
   padding: 18px 16px 14px;
-}
-
-.today-card:before,
-.wedding-card:before,
-.wedding-card:after {
-  content: "";
-  position: absolute;
-  right: 16px;
-  top: 16px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.wedding-card:after {
-  right: auto;
-  left: 16px;
 }
 
 .today-date {
@@ -1396,18 +1392,26 @@ a.chip {
   border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
+.wx-hour-cell.wet .weather-icon {
+  color: color-mix(in srgb, #8fc7e8 85%, var(--text));
+}
+
+.wx-hour-cell.wet .wx-hour-temp {
+  color: #8fc7e8;
+}
+
+/* Tramo de lluvia: sin relleno gris — solo una línea azul fina bajo las celdas del tramo. */
 .wx-hour-cell.wet {
-  background: color-mix(in srgb, #7fb3d5 15%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, #7fb3d5 55%, transparent);
+  border-radius: 0;
 }
 
-.wx-hour-cell.wet-start {
-  border-top-left-radius: 14px;
-  border-bottom-left-radius: 14px;
+.wx-hour-cell.wet.wet-start {
+  border-radius: 0 0 0 8px;
 }
 
-.wx-hour-cell.wet-end {
-  border-top-right-radius: 14px;
-  border-bottom-right-radius: 14px;
+.wx-hour-cell.wet.wet-end {
+  border-radius: 0 0 8px 0;
 }
 
 .wx-hour-cell .wx-line-icon,
@@ -1615,35 +1619,73 @@ a.chip {
   font-size: 24px;
 }
 
-.photo-stage {
-  height: 100%;
-  border-radius: var(--radius);
-  overflow: hidden;
-  border: var(--line) solid var(--border);
-  background: #000;
-}
 
-.photo-stage img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.photo-stage.full {
+.skin-backdrop {
   position: absolute;
   inset: 0;
-  z-index: 5;
-  border-radius: 0;
+  z-index: 6;
 }
 
+/* Panel de skins: tarjeta compacta sobre el botón Skin, una fila por skin con muestra de color. */
 .skin-sheet {
   position: absolute;
   right: 18px;
-  bottom: 86px;
+  bottom: 96px;
+  width: 220px;
   display: flex;
-  gap: 8px;
-  z-index: 6;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: var(--line) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  z-index: 7;
+}
+
+.skin-sheet-title {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 4px 6px;
+}
+
+.skin-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: var(--line) solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.skin-row:hover {
+  border-color: var(--border);
+}
+
+.skin-row.active {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.skin-swatch {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid;
+}
+
+.skin-name {
+  flex: 1;
+  text-align: left;
+}
+
+.skin-check {
+  font-size: 14px;
 }
 
 .chip {
@@ -1870,17 +1912,21 @@ a.chip {
 
 .qr-box {
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 12px;
+  justify-content: center;
+  margin-top: auto;
+  padding-top: 12px;
   opacity: 0.6;
 }
 
-.qr-label {
-  font-size: 10px;
-  color: var(--muted);
-  letter-spacing: 0.02em;
+/* Tarjeta de Tareas: columna flexible para que el QR quede pegado al borde inferior. */
+.house-tasks {
+  display: flex;
+  flex-direction: column;
+}
+
+.house-tasks .list {
+  flex: 1;
+  min-height: 0;
 }
 
 .task-name {

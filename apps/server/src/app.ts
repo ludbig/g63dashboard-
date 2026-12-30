@@ -61,6 +61,22 @@ export function createApp(
     return c.json(store.updateTodo(c.req.param("id"), body));
   });
   app.delete("/api/todos/:id", (c) => c.json(store.deleteTodo(c.req.param("id"))));
+  app.post("/api/countdowns", async (c) => {
+    const body = (await c.req.json()) as { title?: string; date?: string };
+    if (!body.title?.trim()) return c.json({ error: "title requerido" }, 400);
+    if (!body.date || Number.isNaN(Date.parse(body.date))) return c.json({ error: "date YYYY-MM-DD requerida" }, 400);
+    return c.json(store.addCountdown(body.title, body.date.slice(0, 10)));
+  });
+  app.patch("/api/countdowns/:id", async (c) => {
+    const body = (await c.req.json()) as { title?: string; date?: string };
+    if (body.title !== undefined && !body.title.trim()) return c.json({ error: "title vacío" }, 400);
+    if (body.date !== undefined && Number.isNaN(Date.parse(body.date))) return c.json({ error: "date inválida" }, 400);
+    const patch: { title?: string; date?: string } = {};
+    if (body.title !== undefined) patch.title = body.title;
+    if (body.date !== undefined) patch.date = body.date.slice(0, 10);
+    return c.json(store.updateCountdown(c.req.param("id"), patch));
+  });
+  app.delete("/api/countdowns/:id", (c) => c.json(store.deleteCountdown(c.req.param("id"))));
   app.get("/api/spotify/now-playing", (c) => c.json(store.snapshot().spotify));
   app.get("/api/spotify/devices", (c) => c.json({ devices: store.snapshot().spotify.devices }));
   // OAuth authorization code + PKCE. /start guarda el PKCE pendiente y saca al navegador

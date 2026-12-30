@@ -1,4 +1,4 @@
-import type { DashboardSnapshot, DeparturesSnapshot, TodoSnapshot, TransitPreset, TransitStop } from "@home/shared";
+import type { CountdownSnapshot, DashboardSnapshot, DeparturesSnapshot, TodoSnapshot, TransitPreset, TransitStop } from "@home/shared";
 
 export interface PublicConfig {
   locale: string;
@@ -34,6 +34,11 @@ export const api = {
   updateTodo: (id: string, patch: { title?: string; dueAt?: string | null }) =>
     request<TodoSnapshot>(`/api/todos/${id}`, { method: "PATCH", body: JSON.stringify(patch) }),
   deleteTodo: (id: string) => request<TodoSnapshot>(`/api/todos/${id}`, { method: "DELETE" }),
+  addCountdown: (title: string, date: string) =>
+    request<CountdownSnapshot>("/api/countdowns", { method: "POST", body: JSON.stringify({ title, date }) }),
+  updateCountdown: (id: string, patch: { title?: string; date?: string }) =>
+    request<CountdownSnapshot>(`/api/countdowns/${id}`, { method: "PATCH", body: JSON.stringify(patch) }),
+  deleteCountdown: (id: string) => request<CountdownSnapshot>(`/api/countdowns/${id}`, { method: "DELETE" }),
   spotifyControl: (action: string, volume?: number) =>
     request("/api/spotify/control", { method: "POST", body: JSON.stringify({ action, volume }) }),
   spotifyTransfer: (deviceId: string) =>

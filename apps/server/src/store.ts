@@ -1,6 +1,8 @@
 import type Database from "better-sqlite3";
+import { daysUntil } from "@home/shared";
 import type {
   ClimateSnapshot,
+  CountdownSnapshot,
   DashboardConfig,
   DashboardSnapshot,
   PhotosSnapshot,
@@ -53,6 +55,7 @@ export class DashboardStore {
     this.spotify = mockSpotify();
     this.spotifyAt = Date.now();
     this.seedTodos();
+    this.seedCountdowns();
     if (!this.getSetting("skin")) this.setSetting("skin", config.skin);
   }
 
@@ -61,7 +64,7 @@ export class DashboardStore {
       weather: this.weather(),
       wedding: weddingSnapshot(this.config),
       calendar: this.calendar(),
-      countdowns: mockCountdowns(this.config),
+      countdowns: this.countdowns(),
       shopping: this.shoppingProvider ? this.shoppingProvider() : this.shopping,
       climate: this.climate,
       temperatures: this.temperatures(),
@@ -149,6 +152,30 @@ export class DashboardStore {
     return this.todos();
   }
 
+  addCountdown(title: string, date: string): CountdownSnapshot {
+    const id = `c-${Date.now()}`;
+    this.db.prepare("INSERT INTO countdowns (id, title, date) VALUES (?, ?, ?)").run(id, title.trim(), date);
+    this.emit();
+    return this.countdowns();
+  }
+
+  updateCountdown(id: string, patch: { title?: string; date?: string }): CountdownSnapshot {
+    if (patch.title !== undefined) {
+      this.db.prepare("UPDATE countdowns SET title = ? WHERE id = ?").run(patch.title.trim(), id);
+    }
+    if (patch.date !== undefined) {
+      this.db.prepare("UPDATE countdowns SET date = ? WHERE id = ?").run(patch.date, id);
+    }
+    this.emit();
+    return this.countdowns();
+  }
+
+  deleteCountdown(id: string): CountdownSnapshot {
+    this.db.prepare("DELETE FROM countdowns WHERE id = ?").run(id);
+    this.emit();
+    return this.countdowns();
+  }
+
   controlSpotify(action: "play" | "pause" | "next" | "previous" | "volume", volume?: number): SpotifySnapshot {
     if (action === "play") {
       this.spotify = { ...this.currentSpotify(), playing: true };
@@ -214,6 +241,33 @@ export class DashboardStore {
       }))
       .sort(compareTodos);
     return { items };
+  }
+
+  private countdowns(): CountdownSnapshot {
+    const rows = this.db.prepare("SELECT id, title, date FROM countdowns").all() as {
+      id: string;
+      title: string;
+      date: string;
+    }[];
+    const items = rows
+      .map((row) => ({
+        id: row.id,
+        title: row.title,
+        date: row.date,
+        daysRemaining: daysUntil(row.date, new Date(), this.config.timezone),
+      }))
+      .sort((a, b) => a.daysRemaining - b.daysRemaining);
+    return { items };
+  }
+
+  // Primera arranque: las cuentas atrás del mock de siempre pasan a SQLite y desde ahí las gestiona Pedro.
+  private seedCountdowns(): void {
+    const count = this.db.prepare("SELECT COUNT(*) as n FROM countdowns").get() as { n: number };
+    if (count.n > 0) return;
+    const insert = this.db.prepare("INSERT OR IGNORE INTO countdowns (id, title, date) VALUES (?, ?, ?)");
+    for (const item of mockCountdowns(this.config).items) {
+      insert.run(item.id, item.title, item.date);
+    }
   }
 
   private settings(): SettingsSnapshot {

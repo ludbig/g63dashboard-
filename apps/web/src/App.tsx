@@ -3,8 +3,8 @@ import { countdownParts, type DashboardSnapshot } from "@home/shared";
 import { getSkin, skinStyle, skins } from "@home/skins";
 import { api, type PublicConfig } from "./api";
 import { AgendaRows } from "./home/AgendaCard";
+import { CountdownEditor } from "./home/CountdownEditor";
 import { HomePhotos } from "./home/HomePhotos";
-import { usePreloadedSrc, useRandomRotation } from "./home/useRandomRotation";
 import { HomeTasks } from "./home/HomeTasks";
 import { HomeTransit } from "./home/HomeTransit";
 import { SpotifyWidget } from "./home/SpotifyWidget";
@@ -15,7 +15,7 @@ import { TodayCard } from "./home/TodayCard";
 import { WeatherTab } from "./home/WeatherTab";
 import { useMinuteClock } from "./useMinuteClock";
 
-type Screen = "home" | "wehrhan" | "house" | "weather" | "agenda" | "photos";
+type Screen = "home" | "wehrhan" | "house" | "weather" | "agenda";
 
 const SCREENS: { id: Screen; label: string }[] = [
   { id: "home", label: "Inicio" },
@@ -23,8 +23,25 @@ const SCREENS: { id: Screen; label: string }[] = [
   { id: "house", label: "Casa" },
   { id: "weather", label: "Clima" },
   { id: "agenda", label: "Agenda" },
-  { id: "photos", label: "Fotos" },
 ];
+
+// Iconos lineales de la barra inferior (mismo trazo que el resto de la UI).
+const NAV_ICONS: Record<Screen | "skin", string> = {
+  home: "M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5",
+  wehrhan: "M6 3h12v11a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V3ZM6 8h12M8.5 21l2-4M15.5 21l-2-4M9 11.5h.01M15 11.5h.01",
+  house: "M3 10.5 12 3l9 7.5V21H3V10.5Z",
+  weather: "M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",
+  agenda: "M5 5h14v16H5V5ZM5 10h14M9 3v4M15 3v4",
+  skin: "M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-.5-2 1-2h2a4 4 0 0 0 4-4c0-5.5-4-10-9-10ZM7.5 12h.01M9.5 8h.01M14.5 7h.01",
+};
+
+function NavIcon({ id }: { id: Screen | "skin" }) {
+  return (
+    <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={NAV_ICONS[id]} />
+    </svg>
+  );
+}
 
 export function App() {
   if (window.location.pathname.startsWith("/m/todos")) return <MobileTodos />;
@@ -36,7 +53,6 @@ function Kiosk() {
   const [snap, setSnap] = useState<DashboardSnapshot | null>(null);
   const [screen, setScreen] = useState<Screen>("home");
   const [skinsOpen, setSkinsOpen] = useState(false);
-  const [photoFull, setPhotoFull] = useState(false);
   const now = useMinuteClock();
   const [mounted, setMounted] = useState<Record<Screen, boolean>>({
     home: true,
@@ -44,7 +60,6 @@ function Kiosk() {
     house: false,
     weather: false,
     agenda: false,
-    photos: false,
   });
   const kiosk = new URLSearchParams(window.location.search).get("kiosk") === "1";
 
@@ -133,12 +148,7 @@ function Kiosk() {
             )}
             {mounted.agenda && (
               <div className="pane" hidden={screen !== "agenda"}>
-                <Agenda snap={snap} config={config} />
-              </div>
-            )}
-            {mounted.photos && (
-              <div className="pane" hidden={screen !== "photos"}>
-                <Photos snap={snap} full={photoFull} active={screen === "photos"} onFull={setPhotoFull} />
+                <Agenda snap={snap} config={config} onChange={setSnap} />
               </div>
             )}
           </div>
@@ -149,30 +159,39 @@ function Kiosk() {
                 className={screen === item.id ? "active" : ""}
                 onClick={() => {
                   setScreen(item.id);
-                  setPhotoFull(false);
                 }}
               >
+                <NavIcon id={item.id} />
                 <span>{item.label}</span>
               </button>
             ))}
-            <button onClick={() => setSkinsOpen((open) => !open)}>Skin</button>
+            <button className={skinsOpen ? "active" : ""} onClick={() => setSkinsOpen((open) => !open)}>
+              <NavIcon id="skin" />
+              <span>Skin</span>
+            </button>
           </nav>
         </div>
         {skinsOpen && (
-          <div className="skin-sheet">
-            {skins.map((item) => (
-              <button
-                key={item.id}
-                className={item.id === skin.id ? "chip active" : "chip"}
-                onClick={() => {
-                  void api.setSkin(item.id).then(() => api.snapshot().then(setSnap));
-                  setSkinsOpen(false);
-                }}
-              >
-                {item.name}
-              </button>
-            ))}
-          </div>
+          <>
+            <div className="skin-backdrop" onClick={() => setSkinsOpen(false)} />
+            <div className="skin-sheet">
+              <div className="skin-sheet-title muted">Skin</div>
+              {skins.map((item) => (
+                <button
+                  key={item.id}
+                  className={item.id === skin.id ? "skin-row active" : "skin-row"}
+                  onClick={() => {
+                    void api.setSkin(item.id).then(() => api.snapshot().then(setSnap));
+                    setSkinsOpen(false);
+                  }}
+                >
+                  <span className="skin-swatch" style={{ background: item.tokens.bg, borderColor: item.tokens.border }} />
+                  <span className="skin-name">{item.name}</span>
+                  {item.id === skin.id && <span className="skin-check accent">✓</span>}
+                </button>
+              ))}
+            </div>
+          </>
         )}
         {night > 0 && <div className="night" style={{ opacity: night }} />}
       </div>
@@ -211,7 +230,6 @@ function Home({
       <div className="home-center">
         <section className="card wedding-card">
           <div>
-            <div className="muted">Cuenta atrás</div>
             <h1 className="wedding-title">{snap.wedding.title}</h1>
           </div>
           <div className="wedding-count">
@@ -253,7 +271,7 @@ function House({ snap, onChange, timeZone, mobileUiUrl }: { snap: DashboardSnaps
           ))}
         </div>
       </section>
-      <section className="card">
+      <section className="card house-tasks">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <h2 className="display" style={{ marginTop: 0 }}>
             Tareas
@@ -270,13 +288,13 @@ function House({ snap, onChange, timeZone, mobileUiUrl }: { snap: DashboardSnaps
         <div className="list">
           <TaskEditor todos={{ items: todos }} timeZone={timeZone} onSync={onChange} />
         </div>
-        <QrLink url={mobileUiUrl} label="Gestionar desde el móvil" />
+        <QrLink url={mobileUiUrl} />
       </section>
     </div>
   );
 }
 
-function Agenda({ snap, config }: { snap: DashboardSnapshot; config: PublicConfig }) {
+function Agenda({ snap, config, onChange }: { snap: DashboardSnapshot; config: PublicConfig; onChange: (snap: DashboardSnapshot) => void }) {
   return (
     <div className="grid-2">
       <section className="card">
@@ -289,38 +307,9 @@ function Agenda({ snap, config }: { snap: DashboardSnapshot; config: PublicConfi
         <h2 className="display" style={{ marginTop: 0 }}>
           Cuentas atrás
         </h2>
-        {snap.countdowns.items.map((item) => (
-          <div key={item.id} style={{ display: "flex", justifyContent: "space-between", marginTop: 12 }}>
-            <span>{item.title}</span>
-            <span className="display" style={{ fontSize: 28 }}>
-              {item.daysRemaining} d
-            </span>
-          </div>
-        ))}
+        <CountdownEditor countdowns={snap.countdowns} onSync={onChange} />
       </section>
     </div>
-  );
-}
-
-function Photos({
-  snap,
-  full,
-  active,
-  onFull,
-}: {
-  snap: DashboardSnapshot;
-  full: boolean;
-  active: boolean;
-  onFull: (full: boolean) => void;
-}) {
-  const index = useRandomRotation(snap.photos.items.length, active);
-  const photo = snap.photos.items[index];
-  const src = usePreloadedSrc(photo ? `/api/photos/${photo.id}` : "");
-  if (!photo) return <div className="card">Sin fotos</div>;
-  return (
-    <button className={full ? "photo-stage full" : "photo-stage"} onClick={() => onFull(!full)} style={{ padding: 0, width: "100%" }}>
-      <img src={src} alt={photo.title} />
-    </button>
   );
 }
 
