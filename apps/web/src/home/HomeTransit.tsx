@@ -5,7 +5,7 @@ import { ScrollList } from "../transit/ScrollList";
 import { statusLabel, translateReason } from "../transit/i18n";
 import { useMinuteClock } from "../useMinuteClock";
 
-type DestFilter = "todos" | "wpp" | "aeropuerto" | "koeln";
+type DestFilter = "todos" | "wpp" | "aeropuerto" | "cgn" | "koeln";
 type ModeFilter = "todos" | "trenes" | "ubahn";
 
 const AIRPORT_RE = /flughafen/i;
@@ -44,8 +44,8 @@ export function HomeTransit({
 
   const modeOk = (line: string, product?: string) =>
     mode === "todos" || (mode === "ubahn" ? isUbahn(line, product) : isTrain(line, product));
-  // DUS (Flughafen Terminal) tiene directo (S11); Colonia/Bonn exige combinación, así que
-  // el chip Aeropuerto mezcla salidas directas de DUS con combinaciones de CGN.
+  // DUS (Flughafen Terminal) tiene directo desde Wehrhahn: el chip Aeropuerto filtra esas salidas.
+  // Colonia/Bonn no tiene directo: chip propio con las combinaciones del board `cgn`.
   const visibleDepartures =
     dest === "todos" || dest === "aeropuerto"
       ? station.departures.filter(
@@ -54,17 +54,17 @@ export function HomeTransit({
             (dest === "todos" || AIRPORT_RE.test(departure.destination)),
         )
       : [];
-  // WPP y Köln no suelen tener directo desde Wehrhahn: se buscan combinaciones (igual que el trabajo).
-  const journeyBoard = dest === "wpp" ? work : dest === "koeln" ? koeln : null;
-  const journeySources = journeyBoard ? [journeyBoard] : dest === "aeropuerto" ? [cgn] : [];
-  const journeys = journeySources
-    .flatMap((board) => board.journeys)
-    .filter((journey) => {
-      if (mode === "todos") return true;
-      const first = journey.legs.find((leg) => !leg.walk);
-      return first ? modeOk(first.line) : false;
-    })
-    .sort((a, b) => Date.parse(a.departureEstimated) - Date.parse(b.departureEstimated));
+  // WPP, Köln y Köln/Bonn no suelen tener directo desde Wehrhahn: se buscan combinaciones.
+  const journeyBoard = dest === "wpp" ? work : dest === "koeln" ? koeln : dest === "cgn" ? cgn : null;
+  const journeys = journeyBoard
+    ? journeyBoard.journeys
+        .filter((journey) => {
+          if (mode === "todos") return true;
+          const first = journey.legs.find((leg) => !leg.walk);
+          return first ? modeOk(first.line) : false;
+        })
+        .sort((a, b) => Date.parse(a.departureEstimated) - Date.parse(b.departureEstimated))
+    : [];
 
   return (
     <section className="card home-transit">
@@ -87,6 +87,9 @@ export function HomeTransit({
           </FilterChip>
           <FilterChip active={dest === "aeropuerto"} onClick={() => setDest("aeropuerto")}>
             <PlaneIcon /> Aeropuerto
+          </FilterChip>
+          <FilterChip active={dest === "cgn"} onClick={() => setDest("cgn")}>
+            <PlaneIcon /> Köln/Bonn
           </FilterChip>
           <FilterChip active={dest === "koeln"} onClick={() => setDest("koeln")}>
             Köln
@@ -117,13 +120,13 @@ export function HomeTransit({
       </div>
       <ScrollList
         label={
-          dest === "aeropuerto"
-            ? "Aeropuerto: DUS directo y Colonia/Bonn con combinación"
-            : journeyBoard
-              ? `Combinaciones a ${journeyBoard.preset.destinationName ?? "destino"}`
+          journeyBoard
+            ? `Combinaciones a ${journeyBoard.preset.destinationName ?? "destino"}`
+            : dest === "aeropuerto"
+              ? "Aeropuerto DUS: salidas directas"
               : "Salidas de Wehrhahn"
         }
-        resetKey={`${dest}:${mode}:${station.updatedAt}:${journeySources.map((board) => board.updatedAt).join(",")}`}
+        resetKey={`${dest}:${mode}:${station.updatedAt}:${journeyBoard?.updatedAt ?? ""}`}
       >
         {[
           ...visibleDepartures.map((departure) => ({
@@ -148,7 +151,7 @@ export function HomeTransit({
           .sort((a, b) => a.at - b.at)
           .map((entry) => entry.node)}
         {visibleDepartures.length + journeys.length === 0 && (
-          <div className="muted">{journeyBoard || dest === "aeropuerto" ? "Sin combinaciones" : "Sin salidas con ese filtro"}</div>
+          <div className="muted">{journeyBoard ? "Sin combinaciones" : "Sin salidas con ese filtro"}</div>
         )}
       </ScrollList>
     </section>
