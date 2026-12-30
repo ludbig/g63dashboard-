@@ -9,6 +9,9 @@ import { mapPlayback, emptyReal } from "./mapper.js";
 // espacios alrededor del `=` (dejan *** en el disco). Mantén los espacios.
 export const REFRESH_KEY = "spotify_playback_grant";
 export const PENDING_KEY = "spotify_oauth_pending";
+// El backoff por 429 se persiste en SQLite: un deploy/reinicio no debe olvidar el castigo
+// de Spotify (así lo re-incitaría). Clave: epoch-ms hasta el que no se toca la API.
+export const BACKOFF_KEY = "spotify_backoff_until";
 const PENDING_TTL_MS = 10 * 60 * 1000;
 
 type SpotifyAction = "play" | "pause" | "next" | "previous" | "volume";
@@ -27,19 +30,25 @@ export class SpotifyService {
   private refreshToken: string | null;
   private current: SpotifySnapshot = mockSpotify();
   private fetchedAt = Date.now();
-  private timer: ReturnType<typeof setInterval> | undefined;
+  private timer: ReturnType<typeof setTimeout> | undefined;
   private inflight: Promise<void> | undefined;
   private backoffUntil = 0;
+  private started = false;
 
   constructor(
     private readonly client: SpotifyClient,
     private readonly db: Database.Database,
     private readonly onChange: () => void,
-    private readonly pollMs = 15_000,
+    // Con Spotify no se negocia: sondeo suave (playing → pollMs, reposo → 4x) y backoff
+    // persistente en 429. La barra de progreso se anima localmente desde fetchedAt,
+    // así que no hace falta leer la API cada pocos segundos para que se vea viva.
+    private readonly pollMs = 30_000,
   ) {
     this.refreshToken = this.get(REFRESH_KEY);
     // Con grant guardado pero sin leer todavía: vacío real (autorizado), no la canción ficticia del mock.
     if (this.refreshToken) this.current = emptyReal();
+    const storedBackoff = Number(this.get(BACKOFF_KEY) ?? "");
+    if (Number.isFinite(storedBackoff) && storedBackoff > Date.now()) this.backoffUntil = storedBackoff;
   }
 
   authorized(): boolean {
@@ -56,12 +65,22 @@ export class SpotifyService {
   }
 
   start(): void {
+    this.started = true;
     void this.refresh();
-    this.timer = setInterval(() => void this.refresh(), this.pollMs);
   }
 
   stop(): void {
-    if (this.timer) clearInterval(this.timer);
+    this.started = false;
+    if (this.timer) clearTimeout(this.timer);
+  }
+
+  // Cadena setTimeout (no setInterval): el intervalo se recalcula tras cada ciclo según
+  // suene algo o no, o según el backoff pendiente.
+  private schedule(): void {
+    if (!this.started) return;
+    if (this.timer) clearTimeout(this.timer);
+    const wait = this.backoffUntil > Date.now() ? this.backoffUntil - Date.now() + 1000 : this.current.playing ? this.pollMs : this.pollMs * 4;
+    this.timer = setTimeout(() => void this.refresh(), Math.min(wait, 6 * 3_600_000));
   }
 
   // Guarda el PKCE pendiente en SQLite (sobrevive reinicios y ARRANQUE del marco).
@@ -117,21 +136,25 @@ export class SpotifyService {
 
   async refresh(): Promise<void> {
     if (!this.refreshToken) return;
-    // 429 de Spotify: respetar Retry-After (mín. 30 s) sin bombardear; el resto sigue igual.
-    if (Date.now() < this.backoffUntil) return;
     if (this.inflight) return this.inflight;
     this.inflight = (async () => {
       try {
+        // 429 de Spotify: dormir el Retry-After completo (persistido) sin bombardear.
+        if (Date.now() < this.backoffUntil) return;
         const token = await this.accessToken();
         const [player, devices] = await Promise.all([this.client.player(token), this.client.devices(token)]);
         this.current = mapPlayback(player, devices);
         this.fetchedAt = Date.now();
+        // Exito: sin backoff pendiente (incluye filas caducadas de reinicios anteriores).
+        this.backoffUntil = 0;
+        this.remove(BACKOFF_KEY);
       } catch (error) {
         if (error instanceof SpotifyApiError && error.status === 401) {
           this.access = ""; // fuerza renovación en el siguiente ciclo
         }
         if (error instanceof SpotifyApiError && error.status === 429) {
-          this.backoffUntil = Date.now() + Math.max(30_000, error.retryAfterMs || 60_000);
+          this.backoffUntil = Date.now() + Math.max(60_000, error.retryAfterMs || 300_000);
+          this.set(BACKOFF_KEY, String(this.backoffUntil));
           console.warn("spotify: rate-limited, backoff", Math.round((this.backoffUntil - Date.now()) / 1000) + "s");
         }
         if (error instanceof SpotifyApiError && /^spotify_token_(400|403)$/.test(error.message)) {
@@ -141,6 +164,7 @@ export class SpotifyService {
       } finally {
         this.inflight = undefined;
         this.onChange();
+        this.schedule();
       }
     })();
     return this.inflight;
@@ -150,8 +174,10 @@ export class SpotifyService {
     this.refreshToken = null;
     this.access = "";
     this.accessExp = 0;
+    this.backoffUntil = 0;
     this.current = mockSpotify();
     this.remove(REFRESH_KEY);
+    this.remove(BACKOFF_KEY);
   }
 
   private async accessToken(): Promise<string> {

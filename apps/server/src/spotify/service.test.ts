@@ -150,4 +150,35 @@ describe("SpotifyService 429 y arranque con grant", () => {
     expect(snap.playing).toBe(false);
     expect(snap.title).toBe("Nada sonando");
   });
+
+  it("el backoff por 429 sobrevive al reinicio del servicio (SQLite)", async () => {
+    const db = openDb(":memory:");
+    db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)").run(REFRESH_KEY, "RT-existing");
+    const client = fakeClient({
+      player: vi.fn(async () => {
+        throw new SpotifyApiError(429, "spotify_api_429", 600_000);
+      }),
+    });
+    const first = new SpotifyService(client, db, () => {}, 60_000);
+    await first.refresh();
+    expect(client.player).toHaveBeenCalledTimes(1);
+    const row = db.prepare("SELECT value FROM settings WHERE key = ?").get("spotify_backoff_until") as { value: string } | undefined;
+    expect(Number(row?.value)).toBeGreaterThan(Date.now());
+    // Simula un deploy: instancia nueva sobre la misma DB → no vuelve a tocar la API.
+    const second = new SpotifyService(client, db, () => {}, 60_000);
+    await second.refresh();
+    expect(client.player).toHaveBeenCalledTimes(1);
+  });
+
+  it("un refresh exitoso limpia el backoff persistido", async () => {
+    const db = openDb(":memory:");
+    db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)").run(REFRESH_KEY, "RT-existing");
+    db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)").run("spotify_backoff_until", String(Date.now() - 1000));
+    const client = fakeClient();
+    const service = new SpotifyService(client, db, () => {}, 60_000);
+    await service.refresh();
+    expect(service.snapshot().title).toBe("Real Song");
+    expect(db.prepare("SELECT value FROM settings WHERE key = ?").get("spotify_backoff_until")).toBeUndefined();
+  });
+
 });
