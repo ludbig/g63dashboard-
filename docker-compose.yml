@@ -15,6 +15,8 @@ services:
       SPOTIFY_CLIENT_ID: ${SPOTIFY_CLIENT_ID}
       SPOTIFY_CLIENT_SECRET: ${SPOTIFY_CLIENT_SECRET}
       SPOTIFY_REDIRECT_URI: ${SPOTIFY_REDIRECT_URI}
+      LOCALIZADOR_URL: ${LOCALIZADOR_URL}
+      LOCALIZADOR_TOKEN: ${LOCALIZADOR_TOKEN}
       GOOGLE_SA_FILE: /app/secrets/gcal-sa.json
     volumes:
       # ./data/photos (config.photosDir, relativo a /app) es también donde publica

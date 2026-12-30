@@ -18,6 +18,7 @@ export function createApp(
   transit?: TransitService,
   photos?: PhotosService,
   spotify?: SpotifyService,
+  calls?: { url: string; token: string },
 ) {
   const app = new Hono();
   app.use("/api/*", cors());
@@ -77,6 +78,28 @@ export function createApp(
     return c.json(store.updateCountdown(c.req.param("id"), patch));
   });
   app.delete("/api/countdowns/:id", (c) => c.json(store.deleteCountdown(c.req.param("id"))));
+  // Llamar a un móvil de casa: el backend reenvía al Worker localizador (Twilio). El destino es
+  // una clave fija (pedro|giulia); los números viven solo como secrets del Worker.
+  app.post("/api/calls/:who", async (c) => {
+    const who = c.req.param("who");
+    if (who !== "pedro" && who !== "giulia") return c.json({ ok: false, error: "destino desconocido" }, 400);
+    if (!calls) return c.json({ ok: false, error: "localizador no configurado" }, 503);
+    let response: Response;
+    try {
+      response = await fetch(`${calls.url.replace(/\/$/, "")}/call`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${calls.token}`, "content-type": "application/json" },
+        body: JSON.stringify({ to: who }),
+        signal: AbortSignal.timeout(15_000),
+      });
+    } catch {
+      return c.json({ ok: false, error: "localizador inaccesible" }, 502);
+    }
+    const data = (await response.json().catch(() => ({}))) as { ok?: boolean; callSid?: string; error?: string };
+    if (response.ok && data.ok) return c.json({ ok: true, callSid: data.callSid ?? null });
+    if (response.status === 429) return c.json({ ok: false, error: "sigue sonando, espera un momento" }, 429);
+    return c.json({ ok: false, error: data.error ?? "fallo del localizador" }, 502);
+  });
   app.get("/api/spotify/now-playing", (c) => c.json(store.snapshot().spotify));
   app.get("/api/spotify/devices", (c) => c.json({ devices: store.snapshot().spotify.devices }));
   // OAuth authorization code + PKCE. /start guarda el PKCE pendiente y saca al navegador

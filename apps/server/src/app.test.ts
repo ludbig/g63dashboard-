@@ -165,3 +165,40 @@ describe("spotify OAuth real en la app", () => {
     expect(calls).toContain("PUT /v1/me/player");
   });
 });
+
+describe("POST /api/calls/:who (localizador)", () => {
+  const appFor = (calls?: { url: string; token: string }) =>
+    createApp(new DashboardStore(openDb(":memory:"), config), config, undefined, undefined, undefined, undefined, calls);
+
+  it("rechaza destinos desconocidos y sin configurar", async () => {
+    const app = appFor({ url: "https://loc.test", token: "t" });
+    expect((await app.request("/api/calls/mama", { method: "POST" })).status).toBe(400);
+    const bare = appFor();
+    expect((await bare.request("/api/calls/pedro", { method: "POST" })).status).toBe(503);
+  });
+
+  it("reenvía con Bearer y traduce el cooldown", async () => {
+    const original = globalThis.fetch;
+    const seen: { url: string; auth: string; body: string }[] = [];
+    let mode = "ok";
+    globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      seen.push({ url: String(input), auth: String((init?.headers as Record<string, string>)?.authorization), body: String(init?.body) });
+      if (mode === "ok") return new Response(JSON.stringify({ ok: true, callSid: "CAx" }), { status: 200 });
+      return new Response(JSON.stringify({ ok: false, error: "cooldown" }), { status: 429 });
+    }) as typeof fetch;
+    try {
+      const app = appFor({ url: "https://loc.test", token: "sekreto" });
+      const res = await app.request("/api/calls/giulia", { method: "POST" });
+      expect(res.status).toBe(200);
+      expect((await res.json() as { ok: boolean }).ok).toBe(true);
+      expect(seen[0]!.url).toBe("https://loc.test/call");
+      expect(seen[0]!.auth).toBe("Bearer sekreto");
+      expect(seen[0]!.body).toContain("giulia");
+      mode = "busy";
+      const busy = await app.request("/api/calls/pedro", { method: "POST" });
+      expect(busy.status).toBe(429);
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+});

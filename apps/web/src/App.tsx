@@ -3,6 +3,7 @@ import { countdownParts, type DashboardSnapshot } from "@home/shared";
 import { getSkin, skinStyle, skins } from "@home/skins";
 import { api, type PublicConfig } from "./api";
 import { AgendaRows } from "./home/AgendaCard";
+import { CallButtons } from "./home/CallButtons";
 import { CountdownEditor } from "./home/CountdownEditor";
 import { HomePhotos } from "./home/HomePhotos";
 import { HomeTasks } from "./home/HomeTasks";
@@ -252,7 +253,24 @@ function House({ snap, onChange, timeZone, mobileUiUrl }: { snap: DashboardSnaps
   const [filter, setFilter] = useState<"open" | "done">("open");
   const todos = snap.todos.items.filter((item) => (filter === "open" ? !item.done : item.done));
   return (
-    <div className="grid-2">
+    <div className="house-wrap">
+      <div className="card house-head">
+        <div className="house-head-title">
+          <span className="icon-tile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M3 10.5 12 3l9 7.5V21H3V10.5Z" />
+            </svg>
+          </span>
+          <div>
+            <h2 className="display" style={{ margin: 0 }}>
+              Casa
+            </h2>
+            <div className="muted">Lista de la compra y tareas</div>
+          </div>
+        </div>
+        <CallButtons />
+      </div>
+      <div className="grid-2 house-grid">
       <section className="card">
         <h2 className="display" style={{ marginTop: 0 }}>
           Lista de la compra
@@ -290,6 +308,7 @@ function House({ snap, onChange, timeZone, mobileUiUrl }: { snap: DashboardSnaps
         </div>
         <QrLink url={mobileUiUrl} />
       </section>
+      </div>
     </div>
   );
 }

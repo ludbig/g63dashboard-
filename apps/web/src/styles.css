@@ -1910,6 +1910,71 @@ a.chip {
   color: var(--accent);
 }
 
+/* Vista Casa: cabecera con acciones de llamada + rejilla de dos tarjetas. */
+.house-wrap {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.house-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+}
+
+.house-head-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.house-grid {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+.call-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.call-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  border: var(--line) solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.call-btn svg {
+  color: var(--accent);
+}
+
+.call-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.call-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.call-note.bad {
+  color: var(--accent);
+}
+
 .qr-box {
   display: flex;
   justify-content: center;

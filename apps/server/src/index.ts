@@ -88,7 +88,7 @@ spotify?.start();
 // y ../web/dist apuntaría a /web/dist (inexistente), dejando el frontal sin montar → 404.
 // Desde apps/server/dist el relative ../../web/dist funciona igual en dev y en Docker.
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../web/dist");
-const app = createApp(store, config, existsSync(webRoot) ? webRoot : undefined, transit, photos, spotify);
+const app = createApp(store, config, existsSync(webRoot) ? webRoot : undefined, transit, photos, spotify, env.LOCALIZADOR_URL && env.LOCALIZADOR_TOKEN ? { url: env.LOCALIZADOR_URL, token: env.LOCALIZADOR_TOKEN } : undefined);
 
 serve({ fetch: app.fetch, port: env.PORT, hostname: env.HOST }, (info) => {
   console.log(

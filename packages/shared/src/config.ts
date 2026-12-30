@@ -110,6 +110,8 @@ export const envSchema = z.object({
   SPOTIFY_CLIENT_ID: z.string().optional().default(""),
   SPOTIFY_CLIENT_SECRET: z.string().optional().default(""),
   SPOTIFY_REDIRECT_URI: z.string().optional().default(""),
+  LOCALIZADOR_URL: z.string().optional().default(""),
+  LOCALIZADOR_TOKEN: z.string().optional().default(""),
 });
 
 export type DashboardConfig = z.infer<typeof configSchema>;

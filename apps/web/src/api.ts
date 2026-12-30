@@ -39,6 +39,8 @@ export const api = {
   updateCountdown: (id: string, patch: { title?: string; date?: string }) =>
     request<CountdownSnapshot>(`/api/countdowns/${id}`, { method: "PATCH", body: JSON.stringify(patch) }),
   deleteCountdown: (id: string) => request<CountdownSnapshot>(`/api/countdowns/${id}`, { method: "DELETE" }),
+  callPhone: (who: "pedro" | "giulia") =>
+    request<{ ok: boolean; callSid?: string | null; error?: string }>(`/api/calls/${who}`, { method: "POST" }),
   spotifyControl: (action: string, volume?: number) =>
     request("/api/spotify/control", { method: "POST", body: JSON.stringify({ action, volume }) }),
   spotifyTransfer: (deviceId: string) =>
