@@ -156,6 +156,9 @@ export interface Departure {
   platform?: string;
   product?: string;
   cancelled?: boolean;
+  origin?: string;
+  reasons?: string[];
+  terminatesAt?: string;
 }
 
 export interface TransitLeg {

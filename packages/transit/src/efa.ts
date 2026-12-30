@@ -2,6 +2,8 @@ export interface EfaStopEvent {
   departureTimePlanned?: string;
   departureTimeEstimated?: string;
   isCancelled?: boolean;
+  hints?: { content?: string; type?: string }[];
+  properties?: { EarlyTermination?: string };
   location?: {
     name?: string;
     disassembledName?: string;
@@ -11,6 +13,7 @@ export interface EfaStopEvent {
     number?: string;
     name?: string;
     destination?: { name?: string };
+    origin?: { name?: string };
     product?: { name?: string; class?: number };
   };
 }

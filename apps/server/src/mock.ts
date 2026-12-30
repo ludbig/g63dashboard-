@@ -181,9 +181,27 @@ export function mockDepartures(config: DashboardConfig): DeparturesSnapshot {
   const now = Date.now();
   const departures = [
     { id: "d1", line: "U79", destination: "Duisburg Meiderich", minutes: 3, delayMinutes: 0 },
-    { id: "d2", line: "701", destination: "Rath", minutes: 6, delayMinutes: 1 },
+    {
+      id: "d2",
+      line: "701",
+      destination: "Rath",
+      minutes: 6,
+      delayMinutes: 1,
+      origin: "Benrath Bf",
+      reasons: ["Verspätung aus vorheriger Fahrt"],
+    },
     { id: "d3", line: "U78", destination: "Merkur Spiel-Arena", minutes: 9, delayMinutes: 0 },
-    { id: "d4", line: "S6", destination: "Essen Hbf", minutes: 12, delayMinutes: 2 },
+    {
+      id: "d4",
+      line: "S6",
+      destination: "Essen Hbf",
+      minutes: 12,
+      delayMinutes: 2,
+      origin: "Köln Hbf",
+      cancelled: true,
+      terminatesAt: "Düsseldorf Hbf",
+      reasons: ["Halt entfällt"],
+    },
   ].map((item) => ({
     ...item,
     plannedAt: new Date(now + item.minutes * 60_000).toISOString(),

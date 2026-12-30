@@ -20,6 +20,12 @@ export function parseDepartures(events: EfaStopEvent[], now: Date): Departure[] 
     if (platform) departure.platform = platform;
     if (event.transportation?.product?.name) departure.product = event.transportation.product.name;
     if (event.isCancelled) departure.cancelled = true;
+    const reasons = (event.hints ?? []).map((hint) => hint.content?.trim()).filter((text): text is string => !!text);
+    if (reasons.length) departure.reasons = reasons;
+    const origin = event.transportation?.origin?.name;
+    if (origin) departure.origin = cleanStop(origin);
+    const early = event.properties?.EarlyTermination;
+    if (early) departure.terminatesAt = cleanStop(early);
     return [departure];
   });
 }

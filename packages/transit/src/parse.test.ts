@@ -26,6 +26,32 @@ describe("parseDepartures", () => {
     expect(departure?.delayMinutes).toBe(3);
     expect(departure?.platform).toBe("1");
   });
+
+  it("extrae motivo, origen y terminación anticipada", () => {
+    const [departure] = parseDepartures(
+      [
+        {
+          departureTimePlanned: "2026-12-29T07:45:00Z",
+          isCancelled: true,
+          hints: [{ content: "Verspätung eines vorausfahrenden Zuges", type: "RTIncidentCall" }],
+          properties: { EarlyTermination: "D-Wehrhahn S" },
+          location: { properties: { platformName: "2" } },
+          transportation: {
+            number: "S 11",
+            destination: { name: "D-Flughafen Terminal S U" },
+            origin: { name: "Bergisch Gladbach (S)" },
+            product: { name: "S-Bahn" },
+          },
+        },
+      ],
+      now,
+    );
+    expect(departure?.cancelled).toBe(true);
+    expect(departure?.reasons).toEqual(["Verspätung eines vorausfahrenden Zuges"]);
+    expect(departure?.terminatesAt).toBe("Wehrhahn");
+    expect(departure?.origin).toBe("Bergisch Gladbach");
+    expect(departure?.destination).toBe("Flughafen Terminal S U");
+  });
 });
 
 describe("parseJourneys", () => {
