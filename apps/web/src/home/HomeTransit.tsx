@@ -95,22 +95,30 @@ export function HomeTransit({
           </FilterChip>
         </div>
       </div>
+      <div className="home-head muted" aria-hidden="true">
+        <span />
+        <span>Destino</span>
+        <span>Vía</span>
+        <span>Prevista</span>
+        <span>Estimada</span>
+        <span>Retraso</span>
+        <span />
+      </div>
       <ScrollList
         label={dest === "wpp" ? "Combinaciones a Völklinger" : "Salidas de Wehrhahn"}
         resetKey={`${dest}:${mode}:${station.updatedAt}`}
       >
         {dest === "wpp"
-          ? journeys.map((journey) => <HomeJourney key={journey.id} journey={journey} now={now} timeZone={timeZone} />)
+          ? journeys.map((journey) => <HomeJourney key={journey.id} journey={journey} timeZone={timeZone} />)
           : departures.map((departure) => (
               <Fragment key={departure.id}>
                 <HomeDeparture
                   departure={departure}
-                  now={now}
                   timeZone={timeZone}
                   open={openId === departure.id}
                   onToggle={() => setOpenId(openId === departure.id ? null : departure.id)}
                 />
-                {openId === departure.id && <DepartureDetail departure={departure} timeZone={timeZone} />}
+                {openId === departure.id && <DepartureDetail departure={departure} now={now} timeZone={timeZone} />}
               </Fragment>
             ))}
         {dest === "wpp" && journeys.length === 0 && <div className="muted">Sin combinaciones</div>}
@@ -130,13 +138,11 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
 
 function HomeDeparture({
   departure,
-  now,
   timeZone,
   open,
   onToggle,
 }: {
   departure: Departure;
-  now: Date;
   timeZone: string;
   open: boolean;
   onToggle: () => void;
@@ -172,21 +178,26 @@ function HomeDeparture({
           </span>
         ) : null}
       </div>
-      <div className="muted home-row-time">
-        {clock(departure.estimatedAt, timeZone)}
-        {departure.platform ? ` · vía ${departure.platform}` : ""}
+      <div className="muted home-row-via">
+        {departure.platform ? `vía ${departure.platform}` : ""}
       </div>
-      <div className="home-row-tail">
-        <Minutes minutes={liveMinutes(departure.estimatedAt, now)} delay={departure.delayMinutes} />
-        <span className={open ? "home-caret open" : "home-caret"} aria-hidden="true">
-          <ChevronIcon />
-        </span>
+      <div className="muted home-row-plan">{clock(departure.plannedAt, timeZone)}</div>
+      <div className="home-row-est">
+        {departure.cancelled ? "—" : clock(departure.estimatedAt, timeZone)}
       </div>
+      <div className="home-row-delay">
+        {!departure.cancelled && departure.delayMinutes > 0 ? (
+          <span className="accent">+{departure.delayMinutes}</span>
+        ) : null}
+      </div>
+      <span className={open ? "home-caret open" : "home-caret"} aria-hidden="true">
+        <ChevronIcon />
+      </span>
     </div>
   );
 }
 
-function DepartureDetail({ departure, timeZone }: { departure: Departure; timeZone: string }) {
+function DepartureDetail({ departure, now, timeZone }: { departure: Departure; now: Date; timeZone: string }) {
   const status = statusLabel(departure);
   const delayed = !departure.cancelled && departure.delayMinutes > 0;
   return (
@@ -210,15 +221,17 @@ function DepartureDetail({ departure, timeZone }: { departure: Departure; timeZo
         {departure.origin ? `${departure.origin} → ${departure.destination}` : departure.destination}
         {` · prevista ${clock(departure.plannedAt, timeZone)}`}
         {` · estimada ${clock(departure.estimatedAt, timeZone)}`}
+        {` · sale en ${liveMinutes(departure.estimatedAt, now)} min`}
         {departure.platform ? ` · vía ${departure.platform}` : ""}
       </div>
     </div>
   );
 }
 
-function HomeJourney({ journey, now, timeZone }: { journey: JourneyOption; now: Date; timeZone: string }) {
+function HomeJourney({ journey, timeZone }: { journey: JourneyOption; timeZone: string }) {
   const rides = journey.legs.filter((leg) => !leg.walk);
   const firstLine = rides[0]?.line ?? "";
+  const firstPlatform = rides[0]?.platform;
   const lines = rides.map((leg) => leg.line).join(" · ");
   const route = journey.legs
     .filter((leg) => !leg.walk)
@@ -231,11 +244,19 @@ function HomeJourney({ journey, now, timeZone }: { journey: JourneyOption; now: 
       <div className={isUbahn(firstLine) ? "display home-line ubahn" : "display home-line"}>{firstLine || "—"}</div>
       <div className="home-row-dest">
         <span>{route}</span>
+        <span className="muted home-journey-kind">
+          {lines} · {kind} · llega {clock(journey.arrivalEstimated, timeZone)}
+        </span>
       </div>
-      <div className="muted home-row-time">
-        {lines} · {kind} · {clock(journey.arrivalEstimated, timeZone)}
+      <div className="muted home-row-via">{firstPlatform ? `vía ${firstPlatform}` : ""}</div>
+      <div className="muted home-row-plan">{clock(journey.departurePlanned, timeZone)}</div>
+      <div className="home-row-est">{clock(journey.departureEstimated, timeZone)}</div>
+      <div className="home-row-delay">
+        {journey.delayMinutes > 0 ? <span className="accent">+{journey.delayMinutes}</span> : null}
       </div>
-      <Minutes minutes={liveMinutes(journey.departureEstimated, now)} delay={journey.delayMinutes} />
+      <span className="home-caret" aria-hidden="true">
+        <ChevronIcon />
+      </span>
     </div>
   );
 }
@@ -248,14 +269,6 @@ function shortStop(name: string): string {
     .replace(/,\s*Hbf$/i, " Hbf");
 }
 
-function Minutes({ minutes, delay }: { minutes: number; delay: number }) {
-  return (
-    <div className="display home-min">
-      {minutes}
-      {delay > 0 ? <span className="accent">+{delay}</span> : null}
-    </div>
-  );
-}
 
 const ICON = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2 } as const;
 
