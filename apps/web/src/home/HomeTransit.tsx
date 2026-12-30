@@ -197,8 +197,8 @@ function DepartureDetail({ departure, timeZone }: { departure: Departure; timeZo
       {departure.terminatesAt && (
         <div className="home-reason">
           {departure.cancelled
-            ? `El tren termina su recorrido en ${departure.terminatesAt}: no llega a ${departure.destination}.`
-            : `El tren termina su recorrido en ${departure.terminatesAt}.`}
+            ? `Termina su recorrido en ${departure.terminatesAt}: no llega a ${departure.destination}.`
+            : `Termina su recorrido en ${departure.terminatesAt}.`}
         </div>
       )}
       {departure.reasons?.map((reason) => (

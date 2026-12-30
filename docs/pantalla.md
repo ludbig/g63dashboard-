@@ -24,7 +24,7 @@ Las otras ciudades (Chascomús, Barcelona, Miggiano) no están en Inicio. Se ven
 
 | Vista | Qué muestra |
 |---|---|
-| Wehrhahn | Salidas reales de Düsseldorf Wehrhahn. Filtros de destino: Todos, WPP, Aeropuerto y Köln. WPP muestra combinaciones hacia Völklinger Straße. Trenes deja S-Bahn y regionales; U-Bahn deja las líneas U. Bus y tranvía siguen en Todos. |
+| Wehrhahn | Salidas reales de Düsseldorf Wehrhahn. Filtros de destino: Todos, WPP, Aeropuerto y Köln. WPP muestra combinaciones hacia Völklinger Straße. Trenes deja S-Bahn y regionales; U-Bahn deja las líneas U. Bus y tranvía siguen en Todos. Un toque en una salida abre el estado, el motivo en español si el VRR lo publica, y el origen, la hora prevista, la estimada y la vía. |
 | Casa | Lista de la compra a la izquierda: un toque en la casilla marca o desmarca. A la derecha, tareas: se puede crear con vencimiento, renombrar, cambiar la fecha, marcar y borrar. Al pie, un QR hacia `/m/todos`. Las temperaturas siguen en la tira G.63A de Inicio. Spotify sigue en Inicio. |
 | Clima | Düsseldorf extendido y el tiempo actual de las otras tres ciudades. Con `OWM_API_KEY` esos datos salen de OpenWeatherMap. |
 | Agenda | Los mismos 5 próximos eventos que Inicio, con chip de fecha, título y hora. A la derecha, las cuentas atrás, que siguen en mock. |
