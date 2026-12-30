@@ -23,5 +23,6 @@ export function skinStyle(tokens: SkinTokens): Record<string, string> {
     "--line": tokens.line,
     "--font-display": tokens.displayFont,
     "--font-sans": tokens.sansFont,
+    "--font-text": tokens.textFont,
   };
 }

@@ -9,6 +9,7 @@ export interface SkinTokens {
   line: string;
   displayFont: string;
   sansFont: string;
+  textFont: string;
   density: string;
 }
 

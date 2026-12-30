@@ -14,6 +14,7 @@ export const paper: SkinDefinition = {
     line: "1px",
     displayFont: '"Space Grotesk", "Inter", sans-serif',
     sansFont: '"Inter", sans-serif',
+    textFont: '"JetBrains Mono", monospace',
     density: "1",
   },
 };

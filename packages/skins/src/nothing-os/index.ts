@@ -14,6 +14,7 @@ export const nothingOs: SkinDefinition = {
     line: "1px",
     displayFont: '"Doto", "DotGothic16", "Silkscreen", monospace',
     sansFont: '"Inter", sans-serif',
+    textFont: '"JetBrains Mono", monospace',
     density: "1",
   },
 };

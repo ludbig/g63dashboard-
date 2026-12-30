@@ -14,6 +14,7 @@
     "@fontsource/dotgothic16": "^5.2.5",
     "@fontsource/doto": "^6.0.0",
     "@fontsource/inter": "^5.2.5",
+    "@fontsource/jetbrains-mono": "^6.0.1",
     "@fontsource/silkscreen": "^5.2.5",
     "@fontsource/space-grotesk": "^5.2.5",
     "@home/shared": "workspace:*",
