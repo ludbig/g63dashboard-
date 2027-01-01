@@ -87,6 +87,34 @@ function Kiosk() {
     };
   }, []);
 
+  // Auto-actualización del marco: si el servidor publica otro build, recargar con URL nueva
+  // (query `v` rompe hasta la caché del WebView sin necesidad de ADB).
+  useEffect(() => {
+    if (!import.meta.env.PROD) return;
+    let stopped = false;
+    const check = async () => {
+      try {
+        const response = await fetch("/api/version", { cache: "no-store" });
+        if (!response.ok) return;
+        const data = (await response.json()) as { version?: string };
+        if (stopped || !data.version || data.version === __BUILD__) return;
+        const url = new URL(window.location.href);
+        url.searchParams.set("v", data.version);
+        window.location.replace(url.toString());
+      } catch {
+        // backend no disponible: reintentar en el próximo ciclo
+      }
+    };
+    const timer = window.setInterval(() => void check(), 5 * 60_000);
+    const onFocus = () => void check();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, []);
+
   useEffect(() => {
     if (!config) return;
     let timer = window.setTimeout(() => setScreen("home"), config.idleReturnSeconds * 1000);

@@ -2,7 +2,8 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { streamSSE } from "hono/streaming";
 import { serveStatic } from "@hono/node-server/serve-static";
-import { createReadStream } from "node:fs";
+import { createReadStream, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { Readable } from "node:stream";
 import type { DashboardConfig } from "@home/shared";
 import { CLIMATE_RANGES, type ClimateRange } from "@home/shared";
@@ -26,6 +27,20 @@ export function createApp(
   app.use("/api/*", cors());
 
   app.get("/api/health", (c) => c.json({ ok: true, mock: true }));
+  // Versión del build servido (meta embebida por vite en dist/index.html). El frontal la compara
+  // con su __BUILD__ y, si cambió, se recarga con URL nueva: el marco se actualiza solo tras deploy.
+  app.get("/api/version", (c) => {
+    let version = "";
+    if (webRoot) {
+      try {
+        const html = readFileSync(join(webRoot, "index.html"), "utf8");
+        version = html.match(/name="build" content="([^"]+)"/)?.[1] ?? "";
+      } catch {
+        // dist aún no montado: versión vacía (el cliente ignora)
+      }
+    }
+    return c.json({ version }, 200, { "cache-control": "no-store" });
+  });
   app.get("/api/config", (c) =>
     c.json({
       locale: config.locale,
