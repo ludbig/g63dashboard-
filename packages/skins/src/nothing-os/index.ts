@@ -12,8 +12,9 @@ export const nothingOs: SkinDefinition = {
     accent: "#D71921",
     radius: "22px",
     line: "1px",
-    displayFont: '"DotGothic16", "Silkscreen", monospace',
+    displayFont: '"Doto", "DotGothic16", "Silkscreen", monospace',
     sansFont: '"Inter", sans-serif',
+    textFont: '"JetBrains Mono", monospace',
     density: "1",
   },
 };

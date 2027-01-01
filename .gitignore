@@ -4,8 +4,11 @@ data/*.db
 data/*.db-*
 data/db/*.db
 data/db/*.db-*
+data/photos/google-album/
 .env
 *.log
 .DS_Store
 apps/web/dist
 apps/server/dist
+secrets/
+__pycache__/

@@ -10,6 +10,19 @@ describe("config", () => {
     expect(parsed.cities).toHaveLength(4);
     expect(parsed.cities.find((city) => city.primary)?.id).toBe("dusseldorf");
     expect(parsed.cities.filter((city) => city.detail === "extended")).toHaveLength(1);
+    expect(parsed.homeAssistant.temperatureSensors).toHaveLength(3);
+  });
+
+  it("temperatureSensors admite humedad opcional por entidad emparejada", () => {
+    const config = JSON.parse(readFileSync(new URL("../../../config.json", import.meta.url), "utf8"));
+    config.homeAssistant.temperatureSensors = [
+      { entityId: "sensor.a", label: "Living" },
+      { entityId: "sensor.b", label: "Principal", humidityEntity: "sensor.b_humidity" },
+    ];
+    const parsed = configSchema.parse(config);
+    expect(parsed.homeAssistant.temperatureRefreshSeconds).toBe(60);
+    expect(parsed.homeAssistant.temperatureSensors[0]?.humidityEntity).toBeUndefined();
+    expect(parsed.homeAssistant.temperatureSensors[1]?.humidityEntity).toBe("sensor.b_humidity");
   });
 });
 

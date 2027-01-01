@@ -24,6 +24,9 @@ export const configSchema = z
       dim: z.number().min(0).max(1),
     }),
     idleReturnSeconds: z.number().int().positive(),
+    mobileUiUrl: z.string().default("http://192.168.0.179:8797/m/todos"),
+    weatherRefreshSeconds: z.number().int().min(60).max(3600).default(600),
+    calendarRefreshSeconds: z.number().int().min(60).max(3600).default(900),
     cities: z.array(citySchema).min(1),
     stops: z.array(
       z.object({
@@ -32,9 +35,67 @@ export const configSchema = z
         stationId: z.string(),
       }),
     ),
+    transit: z.object({
+      refreshSeconds: z.number().int().min(15).max(120),
+      presets: z
+        .array(
+          z.object({
+            id: z.string().min(1),
+            name: z.string().min(1),
+            originStopId: z.string().min(1),
+            originName: z.string().min(1),
+            destinationStopId: z.string().min(1).optional(),
+            destinationName: z.string().min(1).optional(),
+          }),
+        )
+        .min(1),
+    }),
     homeAssistant: z.object({
       shoppingList: z.string().min(1),
-      climates: z.array(z.string().min(1)).length(3),
+      // Válvulas reales: climate.* + sensores satélite del TRV (posición, batería, ventana).
+      valves: z
+        .array(
+          z.object({
+            entityId: z.string().min(1),
+            label: z.string().min(1),
+            icon: z.enum(["sofa", "bed"]).default("bed"),
+            positionEntity: z.string().min(1).optional(),
+            batteryEntity: z.string().min(1).optional(),
+            windowEntity: z.string().min(1).optional(),
+          }),
+        )
+        .default([]),
+      // Habitaciones para las gráficas de histórico (temperatura + humedad).
+      historyRooms: z
+        .array(
+          z.object({
+            id: z.string().min(1),
+            label: z.string().min(1),
+            temperatureEntity: z.string().min(1),
+            humidityEntity: z.string().min(1).optional(),
+          }),
+        )
+        .default([]),
+      // Assistentes de voz: presencia (media_player no unavailable).
+      echoes: z
+        .array(
+          z.object({
+            entityId: z.string().min(1),
+            label: z.string().min(1),
+          }),
+        )
+        .default([]),
+      temperatureRefreshSeconds: z.number().int().min(15).max(3600).default(60),
+      shoppingRefreshSeconds: z.number().int().min(15).max(3600).default(60),
+      temperatureSensors: z
+        .array(
+          z.object({
+            entityId: z.string().min(1),
+            label: z.string().min(1),
+            humidityEntity: z.string().min(1).optional(),
+          }),
+        )
+        .default([]),
     }),
     calendars: z.object({
       agenda: z.string(),
@@ -71,6 +132,8 @@ export const envSchema = z.object({
   HOST: z.string().default("0.0.0.0"),
   HA_URL: z.string().optional().default(""),
   HA_TOKEN: z.string().optional().default(""),
+  OWM_API_KEY: z.string().optional().default(""),
+  GOOGLE_SA_FILE: z.string().optional().default(""),
   GOOGLE_CALENDAR_ICAL_URL: z.string().optional().default(""),
   GOOGLE_COUNTDOWNS_ICAL_URL: z.string().optional().default(""),
   GOOGLE_CLIENT_ID: z.string().optional().default(""),
@@ -79,6 +142,8 @@ export const envSchema = z.object({
   SPOTIFY_CLIENT_ID: z.string().optional().default(""),
   SPOTIFY_CLIENT_SECRET: z.string().optional().default(""),
   SPOTIFY_REDIRECT_URI: z.string().optional().default(""),
+  LOCALIZADOR_URL: z.string().optional().default(""),
+  LOCALIZADOR_TOKEN: z.string().optional().default(""),
 });
 
 export type DashboardConfig = z.infer<typeof configSchema>;

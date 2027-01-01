@@ -3,11 +3,24 @@ services:
     build: .
     restart: unless-stopped
     ports:
-      - "8787:8787"
+      # En h25 el 8787 del host lo usa Zigbee2MQTT (ver docs/raspberry.md)
+      - "8797:8787"
     environment:
       MOCK_DATA: "true"
       CONFIG_PATH: /app/config.json
       DB_PATH: /app/data/dashboard.db
+      HA_URL: ${HA_URL}
+      HA_TOKEN: ${HA_TOKEN}
+      OWM_API_KEY: ${OWM_API_KEY}
+      SPOTIFY_CLIENT_ID: ${SPOTIFY_CLIENT_ID}
+      SPOTIFY_CLIENT_SECRET: ${SPOTIFY_CLIENT_SECRET}
+      SPOTIFY_REDIRECT_URI: ${SPOTIFY_REDIRECT_URI}
+      LOCALIZADOR_URL: ${LOCALIZADOR_URL}
+      LOCALIZADOR_TOKEN: ${LOCALIZADOR_TOKEN}
+      GOOGLE_SA_FILE: /app/secrets/gcal-sa.json
     volumes:
-      - ./data/photos:/data/photos
+      # ./data/photos (config.photosDir, relativo a /app) es también donde publica
+      # el álbum scripts/gphotos_sync.py; :ro porque el backend solo lee.
+      - ./data/photos:/app/data/photos:ro
+      - ./secrets/gcal-sa.json:/app/secrets/gcal-sa.json:ro
       - ./data/db:/app/data

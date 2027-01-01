@@ -21,6 +21,15 @@ export interface WeatherHour {
   temperature: number;
   condition: WeatherCondition;
   precipProb: number;
+  /** Litros por m² previstos en la ranura (3 h). 0 = sin precipitación. */
+  precipMm: number;
+}
+
+/** Intervalo continuo con precipitación real prevista, calculado sobre la serie horaria. */
+export interface RainWindow {
+  start: string;
+  end: string;
+  kind: "rain" | "snow";
 }
 
 export interface WeatherDay {
@@ -40,6 +49,8 @@ export interface CityWeather {
   current: WeatherCurrent;
   hourly?: WeatherHour[];
   daily?: WeatherDay[];
+  /** Ventanas de lluvia/nieve detectadas en la previsión horaria (solo ciudad extendida). */
+  rainRuns?: RainWindow[];
 }
 
 export interface WeatherSnapshot {
@@ -88,16 +99,83 @@ export interface ShoppingSnapshot {
   items: ShoppingItem[];
 }
 
-export interface ClimateDevice {
+// Válvulas termostáticas reales (Moes TRV801Z vía zigbee2mqtt → HA climate.*).
+// On/off y modo viven en `preset` (el TRV no admite system_mode por set);
+// `action` viene de hvac_action (running_state: idle|heat) y `position` del
+// apertura de válvula (sensor.*_position).
+export interface ValveReading {
   entityId: string;
-  name: string;
-  current: number;
-  target: number;
-  state: "heat" | "idle" | "off";
+  label: string;
+  icon: string;
+  available: boolean;
+  current: number | null;
+  target: number | null;
+  min: number;
+  max: number;
+  step: number;
+  action: "heating" | "idle" | "off" | "unknown";
+  preset: string | null;
+  presets: string[];
+  position: number | null;
+  battery: number | null;
+  windowOpen: boolean | null;
+}
+
+export interface EchoPresence {
+  entityId: string;
+  label: string;
+  online: boolean;
 }
 
 export interface ClimateSnapshot {
-  devices: ClimateDevice[];
+  updatedAt: string;
+  valves: ValveReading[];
+  echoes: EchoPresence[];
+}
+
+export type ClimateRange = "30m" | "1h" | "2h" | "3h" | "6h" | "24h" | "7d";
+
+// Orden = orden del dropdown. Etiquetas cortas para el selector y el título de sección.
+export const CLIMATE_RANGES: readonly ClimateRange[] = ["30m", "1h", "2h", "3h", "6h", "24h", "7d"];
+export const CLIMATE_RANGE_LABELS: Record<ClimateRange, string> = {
+  "30m": "30 min",
+  "1h": "1 h",
+  "2h": "2 h",
+  "3h": "3 h",
+  "6h": "6 h",
+  "24h": "24 h",
+  "7d": "7 d",
+};
+
+export interface HistoryPoint {
+  /** epoch ms */
+  t: number;
+  v: number;
+}
+
+export interface RoomHistory {
+  id: string;
+  label: string;
+  temperature: HistoryPoint[];
+  humidity: HistoryPoint[];
+}
+
+export interface ClimateHistorySnapshot {
+  range: ClimateRange;
+  updatedAt: string;
+  rooms: RoomHistory[];
+}
+
+export interface TemperatureReading {
+  entityId: string;
+  label: string;
+  celsius: number | null;
+  humidity?: number | undefined;
+}
+
+export interface TemperatureSnapshot {
+  updatedAt: string;
+  sensors: TemperatureReading[];
 }
 
 export interface TodoItem {
@@ -105,6 +183,7 @@ export interface TodoItem {
   title: string;
   done: boolean;
   createdAt: string;
+  dueAt: string | null;
 }
 
 export interface TodoSnapshot {
@@ -118,6 +197,8 @@ export interface SpotifyDevice {
 }
 
 export interface SpotifySnapshot {
+  /** false mientras no se ha completado el OAuth (el widget ofrece «Conectar Spotify»). */
+  authorized: boolean;
   playing: boolean;
   title: string;
   artist: string;
@@ -135,11 +216,69 @@ export interface Departure {
   destination: string;
   minutes: number;
   delayMinutes: number;
+  plannedAt: string;
+  estimatedAt: string;
+  platform?: string;
+  product?: string;
+  cancelled?: boolean;
+  origin?: string;
+  reasons?: string[];
+  terminatesAt?: string;
+}
+
+export interface TransitLeg {
+  line: string;
+  destination: string;
+  from: string;
+  to: string;
+  departurePlanned: string;
+  departureEstimated: string;
+  arrivalPlanned: string;
+  arrivalEstimated: string;
+  delayMinutes: number;
+  platform?: string;
+  walk: boolean;
+}
+
+export interface JourneyOption {
+  id: string;
+  direct: boolean;
+  departurePlanned: string;
+  departureEstimated: string;
+  arrivalPlanned: string;
+  arrivalEstimated: string;
+  minutes: number;
+  delayMinutes: number;
+  durationMinutes: number;
+  transfers: number;
+  legs: TransitLeg[];
+}
+
+export interface TransitPreset {
+  id: string;
+  name: string;
+  originStopId: string;
+  originName: string;
+  destinationStopId?: string;
+  destinationName?: string;
+  builtin: boolean;
+}
+
+export interface TransitStop {
+  id: string;
+  name: string;
 }
 
 export interface DeparturesSnapshot {
   stopName: string;
+  updatedAt: string;
+  stale: boolean;
+  refreshSeconds: number;
+  preset: TransitPreset;
+  presets: TransitPreset[];
+  mode: "departures" | "journeys";
   departures: Departure[];
+  journeys: JourneyOption[];
 }
 
 export interface PhotoItem {
@@ -162,9 +301,14 @@ export interface DashboardSnapshot {
   countdowns: CountdownSnapshot;
   shopping: ShoppingSnapshot;
   climate: ClimateSnapshot;
+  temperatures: TemperatureSnapshot;
   todos: TodoSnapshot;
   spotify: SpotifySnapshot;
   departures: DeparturesSnapshot;
+  stationBoard: DeparturesSnapshot;
+  workBoard: DeparturesSnapshot;
+  koelnBoard: DeparturesSnapshot;
+  cgnBoard: DeparturesSnapshot;
   photos: PhotosSnapshot;
   settings: SettingsSnapshot;
 }
