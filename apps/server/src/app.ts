@@ -5,6 +5,7 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import { createReadStream } from "node:fs";
 import { Readable } from "node:stream";
 import type { DashboardConfig } from "@home/shared";
+import type { ClimateWrite } from "./ha/climate.js";
 import { mockPhotos, photoSvg } from "./mock.js";
 import type { PhotosService } from "./photos/service.js";
 import type { SpotifyService } from "./spotify/service.js";
@@ -42,12 +43,45 @@ export function createApp(
   app.get("/api/countdowns", (c) => c.json(store.snapshot().countdowns));
   app.get("/api/shopping", (c) => c.json(store.snapshot().shopping));
   app.post("/api/shopping/:id/toggle", async (c) => c.json(await store.toggleShopping(c.req.param("id"))));
-  app.get("/api/climate", (c) => c.json(store.snapshot().climate));
+  app.get("/api/climate", (c) => c.json(store.climate()));
+  app.get("/api/climate/history", async (c) => {
+    const range = c.req.query("range") ?? "24h";
+    if (range !== "6h" && range !== "24h" && range !== "7d") return c.json({ error: "range debe ser 6h|24h|7d" }, 400);
+    return c.json(await store.climateHistory(range));
+  });
   app.get("/api/temperatures", (c) => c.json(store.snapshot().temperatures));
+  // Escrituras sobre las válvulas reales (HA call_service). Un fallo de HA es 502:
+  // el frontal muestra el optimistic update y lo descarta si el snapshot no lo confirma.
+  const climateRoute = async (
+    c: { req: { param(name: string): string; json(): Promise<Record<string, unknown>> } },
+    build: (body: Record<string, unknown>) => ClimateWrite | string,
+  ) => {
+    const body = await c.req.json();
+    const op = build(body);
+    if (typeof op === "string") return { error: op, status: 400 as const };
+    try {
+      return { snapshot: await store.setClimate(c.req.param("entity"), op) };
+    } catch (error) {
+      return { error: error instanceof Error ? error.message : "HA", status: 502 as const };
+    }
+  };
   app.post("/api/climate/:entity/target", async (c) => {
-    const body = (await c.req.json()) as { target?: number };
-    if (typeof body.target !== "number") return c.json({ error: "target requerido" }, 400);
-    return c.json(store.setClimate(c.req.param("entity"), body.target));
+    const result = await climateRoute(c, (body) =>
+      typeof body.target === "number" ? { kind: "target", value: body.target } : "target requerido",
+    );
+    return "snapshot" in result ? c.json(result.snapshot) : c.json({ error: result.error }, result.status);
+  });
+  app.post("/api/climate/:entity/preset", async (c) => {
+    const result = await climateRoute(c, (body) =>
+      typeof body.preset === "string" && body.preset ? { kind: "preset", value: body.preset } : "preset requerido",
+    );
+    return "snapshot" in result ? c.json(result.snapshot) : c.json({ error: result.error }, result.status);
+  });
+  app.post("/api/climate/:entity/power", async (c) => {
+    const result = await climateRoute(c, (body) =>
+      typeof body.on === "boolean" ? { kind: "power", value: body.on } : "on (boolean) requerido",
+    );
+    return "snapshot" in result ? c.json(result.snapshot) : c.json({ error: result.error }, result.status);
   });
   app.get("/api/todos", (c) => c.json(store.snapshot().todos));
   app.post("/api/todos", async (c) => {

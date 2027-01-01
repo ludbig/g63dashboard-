@@ -1,4 +1,14 @@
-import type { CountdownSnapshot, DashboardSnapshot, DeparturesSnapshot, TodoSnapshot, TransitPreset, TransitStop } from "@home/shared";
+import type {
+  ClimateHistorySnapshot,
+  ClimateRange,
+  ClimateSnapshot,
+  CountdownSnapshot,
+  DashboardSnapshot,
+  DeparturesSnapshot,
+  TodoSnapshot,
+  TransitPreset,
+  TransitStop,
+} from "@home/shared";
 
 export interface PublicConfig {
   locale: string;
@@ -23,11 +33,22 @@ export const api = {
   config: () => request<PublicConfig>("/api/config"),
   snapshot: () => request<DashboardSnapshot>("/api/snapshot"),
   toggleShopping: (id: string) => request(`/api/shopping/${id}/toggle`, { method: "POST" }),
-  setClimate: (entity: string, target: number) =>
-    request(`/api/climate/${encodeURIComponent(entity)}/target`, {
+  setClimateTarget: (entity: string, target: number) =>
+    request<ClimateSnapshot>(`/api/climate/${encodeURIComponent(entity)}/target`, {
       method: "POST",
       body: JSON.stringify({ target }),
     }),
+  setClimatePreset: (entity: string, preset: string) =>
+    request<ClimateSnapshot>(`/api/climate/${encodeURIComponent(entity)}/preset`, {
+      method: "POST",
+      body: JSON.stringify({ preset }),
+    }),
+  setClimatePower: (entity: string, on: boolean) =>
+    request<ClimateSnapshot>(`/api/climate/${encodeURIComponent(entity)}/power`, {
+      method: "POST",
+      body: JSON.stringify({ on }),
+    }),
+  climateHistory: (range: ClimateRange) => request<ClimateHistorySnapshot>(`/api/climate/history?range=${range}`),
   toggleTodo: (id: string) => request<TodoSnapshot>(`/api/todos/${id}/toggle`, { method: "POST" }),
   addTodo: (title: string, dueAt?: string | null) =>
     request<TodoSnapshot>("/api/todos", { method: "POST", body: JSON.stringify({ title, dueAt: dueAt ?? null }) }),

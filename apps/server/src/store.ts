@@ -1,6 +1,8 @@
 import type Database from "better-sqlite3";
 import { daysUntil } from "@home/shared";
 import type {
+  ClimateHistorySnapshot,
+  ClimateRange,
   ClimateSnapshot,
   CountdownSnapshot,
   DashboardConfig,
@@ -15,9 +17,11 @@ import type {
   TodoSnapshot,
   WeatherSnapshot,
 } from "@home/shared";
+import type { ClimateWrite } from "./ha/climate.js";
 import {
   mockCalendar,
   mockClimate,
+  mockClimateHistory,
   mockCountdowns,
   mockDepartures,
   mockPhotos,
@@ -30,7 +34,7 @@ import {
 
 export class DashboardStore {
   private shopping: ShoppingSnapshot;
-  private climate: ClimateSnapshot;
+  private climateMock: ClimateSnapshot;
   private spotify: SpotifySnapshot;
   private listeners = new Set<(snapshot: DashboardSnapshot) => void>();
   private spotifyAt = Date.now();
@@ -49,9 +53,12 @@ export class DashboardStore {
     private readonly spotifyReal?: () => SpotifySnapshot,
     private readonly shoppingProvider?: () => ShoppingSnapshot,
     private readonly shoppingToggle?: (id: string) => Promise<ShoppingSnapshot>,
+    private readonly climateReal?: () => ClimateSnapshot,
+    private readonly climateHistoryProvider?: (range: ClimateRange) => Promise<ClimateHistorySnapshot>,
+    private readonly climateWrite?: (entityId: string, op: ClimateWrite) => Promise<void>,
   ) {
     this.shopping = mockShopping();
-    this.climate = mockClimate(config);
+    this.climateMock = mockClimate(config);
     this.spotify = mockSpotify();
     this.spotifyAt = Date.now();
     this.seedTodos();
@@ -66,7 +73,7 @@ export class DashboardStore {
       calendar: this.calendar(),
       countdowns: this.countdowns(),
       shopping: this.shoppingProvider ? this.shoppingProvider() : this.shopping,
-      climate: this.climate,
+      climate: this.climate(),
       temperatures: this.temperatures(),
       todos: this.todos(),
       spotify: this.spotifySection(),
@@ -74,6 +81,14 @@ export class DashboardStore {
       photos: this.photos(),
       settings: this.settings(),
     };
+  }
+
+  climate(): ClimateSnapshot {
+    return this.climateReal ? this.climateReal() : this.climateMock;
+  }
+
+  climateHistory(range: ClimateRange): Promise<ClimateHistorySnapshot> {
+    return this.climateHistoryProvider ? this.climateHistoryProvider(range) : Promise.resolve(mockClimateHistory(this.config, range));
   }
 
   notify(): void {
@@ -98,20 +113,31 @@ export class DashboardStore {
     return this.shopping;
   }
 
-  setClimate(entityId: string, target: number): ClimateSnapshot {
-    this.climate = {
-      devices: this.climate.devices.map((device) => {
-        if (device.entityId !== entityId) return device;
-        const next = Math.min(26, Math.max(16, Math.round(target * 2) / 2));
+  // Escritura sobre una válvula: con HA real delega en ClimateService (el snapshot
+  // llega solo tras el refresh); en mock ajusta el estado local para que la UI responda.
+  async setClimate(entityId: string, op: ClimateWrite): Promise<ClimateSnapshot> {
+    if (this.climateWrite) {
+      await this.climateWrite(entityId, op);
+      return this.climate();
+    }
+    this.climateMock = {
+      ...this.climateMock,
+      valves: this.climateMock.valves.map((valve) => {
+        if (valve.entityId !== entityId) return valve;
+        if (op.kind === "target") {
+          const target = Math.min(valve.max, Math.max(valve.min, Math.round(op.value * 2) / 2));
+          return { ...valve, target, action: target > (valve.current ?? target) ? ("heating" as const) : ("idle" as const) };
+        }
+        if (op.kind === "preset") return { ...valve, preset: op.value };
         return {
-          ...device,
-          target: next,
-          state: next > device.current ? "heat" : "idle",
+          ...valve,
+          preset: op.value ? "comfort" : "off",
+          action: op.value ? ("heating" as const) : ("off" as const),
         };
       }),
     };
     this.emit();
-    return this.climate;
+    return this.climateMock;
   }
 
   addTodo(title: string, dueAt?: string | null): TodoSnapshot {

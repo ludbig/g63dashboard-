@@ -13,7 +13,7 @@ const config = {
   cities: [],
   stops: [],
   transit: { refreshSeconds: 30, presets: [] },
-  homeAssistant: { shoppingList: "todo.x", climates: [], temperatureRefreshSeconds: 60, temperatureSensors: [] },
+  homeAssistant: { shoppingList: "todo.x", valves: [], historyRooms: [], echoes: [], temperatureRefreshSeconds: 60, temperatureSensors: [] },
   calendars: { agenda: "", countdowns: "" },
   photosDir: "./data/photos",
 } as unknown as DashboardConfig;

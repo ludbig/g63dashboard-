@@ -4,6 +4,7 @@ import { getSkin, skinStyle, skins } from "@home/skins";
 import { api, type PublicConfig } from "./api";
 import { AgendaRows } from "./home/AgendaCard";
 import { CallButtons } from "./home/CallButtons";
+import { ClimateTab } from "./home/ClimateTab";
 import { CountdownEditor } from "./home/CountdownEditor";
 import { HomePhotos } from "./home/HomePhotos";
 import { HomeTasks } from "./home/HomeTasks";
@@ -16,12 +17,13 @@ import { TodayCard } from "./home/TodayCard";
 import { WeatherTab } from "./home/WeatherTab";
 import { useMinuteClock } from "./useMinuteClock";
 
-type Screen = "home" | "wehrhan" | "house" | "weather" | "agenda";
+type Screen = "home" | "wehrhan" | "house" | "climate" | "weather" | "agenda";
 
 const SCREENS: { id: Screen; label: string }[] = [
   { id: "home", label: "Inicio" },
   { id: "wehrhan", label: "Wehrhahn" },
   { id: "house", label: "Casa" },
+  { id: "climate", label: "Calefacción" },
   { id: "weather", label: "Clima" },
   { id: "agenda", label: "Agenda" },
 ];
@@ -31,6 +33,7 @@ const NAV_ICONS: Record<Screen | "skin", string> = {
   home: "M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5",
   wehrhan: "M6 3h12v11a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V3ZM6 8h12M8.5 21l2-4M15.5 21l-2-4M9 11.5h.01M15 11.5h.01",
   house: "M3 10.5 12 3l9 7.5V21H3V10.5Z",
+  climate: "M12 21c3.9 0 6.5-2.6 6.5-6.1 0-4.5-4.7-6.7-4.3-12.4-3.2 1.6-4.4 4.4-4.4 6.6 0 1.7-1 2.4-1.9 1.5-.5-.5-.7-1.5-.7-2.4C5.3 9.9 5.5 12.3 5.5 14.9 5.5 18.4 8.1 21 12 21Z",
   weather: "M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",
   agenda: "M5 5h14v16H5V5ZM5 10h14M9 3v4M15 3v4",
   skin: "M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-.5-2 1-2h2a4 4 0 0 0 4-4c0-5.5-4-10-9-10ZM7.5 12h.01M9.5 8h.01M14.5 7h.01",
@@ -59,6 +62,7 @@ function Kiosk() {
     home: true,
     wehrhan: false,
     house: false,
+    climate: false,
     weather: false,
     agenda: false,
   });
@@ -140,6 +144,11 @@ function Kiosk() {
             {mounted.house && (
               <div className="pane" hidden={screen !== "house"}>
                 <House snap={snap} onChange={setSnap} timeZone={config.timezone} mobileUiUrl={config.mobileUiUrl} />
+              </div>
+            )}
+            {mounted.climate && (
+              <div className="pane" hidden={screen !== "climate"}>
+                <ClimateTab snap={snap} timeZone={config.timezone} locale={config.locale} onChange={setSnap} />
               </div>
             )}
             {mounted.weather && (

@@ -19,7 +19,7 @@ const config = {
   cities: [],
   stops: [],
   transit: { refreshSeconds: 30, presets: [] },
-  homeAssistant: { shoppingList: "todo.x", climates: [], temperatureRefreshSeconds: 60, temperatureSensors: [] },
+  homeAssistant: { shoppingList: "todo.x", valves: [], historyRooms: [], echoes: [], temperatureRefreshSeconds: 60, temperatureSensors: [] },
   calendars: { agenda: "", countdowns: "" },
   wedding: { title: "X", date: "2027-06-25" },
   photosDir: "./data/photos",

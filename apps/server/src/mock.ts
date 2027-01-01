@@ -1,10 +1,12 @@
 import type {
   CalendarSnapshot,
   CityWeather,
+  ClimateHistorySnapshot,
   ClimateSnapshot,
   CountdownSnapshot,
   DashboardConfig,
   DeparturesSnapshot,
+  HistoryPoint,
   PhotosSnapshot,
   ShoppingSnapshot,
   SpotifySnapshot,
@@ -119,21 +121,63 @@ export function mockShopping(): ShoppingSnapshot {
   };
 }
 
-export function mockClimate(config: DashboardConfig): ClimateSnapshot {
-  const names = ["Living", "Habitación principal", "Habitación huéspedes", "Cocina", "Baño arriba"];
-  const current = [21.0, 19.5, 18.5, 20.5, 22.0];
-  const target = [21.5, 19.5, 19.0, 20.0, 22.0];
-  const humidity = [46, 52, 49, 58, 64];
+// Mismo shape que ClimateService para que la pestaña funcione igual sin HA (patrón
+// «sin clave, mock»): valores plausibles por posición en config.homeAssistant.valves.
+export function mockClimate(config: DashboardConfig, now = new Date()): ClimateSnapshot {
+  const presets = ["none", "off", "antifrost", "eco", "comfort", "auto", "on"];
+  const seeds = [
+    { current: 21.4, target: 22.0, preset: "comfort", position: 65, battery: 92, heating: true },
+    { current: 20.8, target: 20.0, preset: "eco", position: 0, battery: 88, heating: false },
+  ];
   return {
-    devices: config.homeAssistant.climates.map((entityId, index) => ({
-      entityId,
-      name: names[index] ?? entityId,
-      current: current[index] ?? 20,
-      target: target[index] ?? 20,
-      humidity: humidity[index] ?? 50,
-      state: (target[index] ?? 20) > (current[index] ?? 20) ? "heat" : "idle",
-    })),
+    updatedAt: now.toISOString(),
+    valves: config.homeAssistant.valves.map((valve, index) => {
+      const seed = seeds[index % seeds.length]!;
+      return {
+        entityId: valve.entityId,
+        label: valve.label,
+        icon: valve.icon,
+        available: true,
+        current: seed.current,
+        target: seed.target,
+        min: 5,
+        max: 35,
+        step: 0.5,
+        action: seed.heating ? ("heating" as const) : ("idle" as const),
+        preset: seed.preset,
+        presets,
+        position: seed.position,
+        battery: seed.battery,
+        windowOpen: false,
+      };
+    }),
+    echoes: config.homeAssistant.echoes.map((echo) => ({ ...echo, online: true })),
   };
+}
+
+// Serie sintética determinista (seno diario) para que las gráficas se vean en mock.
+export function mockClimateHistory(
+  config: DashboardConfig,
+  range: "6h" | "24h" | "7d",
+  now = new Date(),
+): ClimateHistorySnapshot {
+  const hours = range === "6h" ? 6 : range === "24h" ? 24 : 168;
+  const stepMs = (hours * 3600_000) / (range === "7d" ? 84 : range === "24h" ? 48 : 36);
+  const rooms = config.homeAssistant.historyRooms.map((room, index) => {
+    const baseTemp = 21 - index * 0.8;
+    const baseHum = 48 + index * 3;
+    const temperature: HistoryPoint[] = [];
+    const humidity: HistoryPoint[] = [];
+    for (let t = now.getTime() - hours * 3600_000; t <= now.getTime(); t += stepMs) {
+      const phase = ((t / 3600_000) % 24) / 24;
+      temperature.push({ t, v: Math.round((baseTemp + Math.sin(phase * Math.PI * 2) * 1.2) * 10) / 10 });
+      if (room.humidityEntity) {
+        humidity.push({ t, v: Math.round(baseHum - Math.sin(phase * Math.PI * 2) * 4) });
+      }
+    }
+    return { id: room.id, label: room.label, temperature, humidity };
+  });
+  return { range, updatedAt: now.toISOString(), rooms };
 }
 
 // Mismo shape que las lecturas reales de HA (config homeAssistant.temperatureSensors) para que

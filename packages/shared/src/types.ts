@@ -99,17 +99,59 @@ export interface ShoppingSnapshot {
   items: ShoppingItem[];
 }
 
-export interface ClimateDevice {
+// Válvulas termostáticas reales (Moes TRV801Z vía zigbee2mqtt → HA climate.*).
+// On/off y modo viven en `preset` (el TRV no admite system_mode por set);
+// `action` viene de hvac_action (running_state: idle|heat) y `position` del
+// apertura de válvula (sensor.*_position).
+export interface ValveReading {
   entityId: string;
-  name: string;
-  current: number;
-  target: number;
-  humidity: number;
-  state: "heat" | "idle" | "off";
+  label: string;
+  icon: string;
+  available: boolean;
+  current: number | null;
+  target: number | null;
+  min: number;
+  max: number;
+  step: number;
+  action: "heating" | "idle" | "off" | "unknown";
+  preset: string | null;
+  presets: string[];
+  position: number | null;
+  battery: number | null;
+  windowOpen: boolean | null;
+}
+
+export interface EchoPresence {
+  entityId: string;
+  label: string;
+  online: boolean;
 }
 
 export interface ClimateSnapshot {
-  devices: ClimateDevice[];
+  updatedAt: string;
+  valves: ValveReading[];
+  echoes: EchoPresence[];
+}
+
+export type ClimateRange = "6h" | "24h" | "7d";
+
+export interface HistoryPoint {
+  /** epoch ms */
+  t: number;
+  v: number;
+}
+
+export interface RoomHistory {
+  id: string;
+  label: string;
+  temperature: HistoryPoint[];
+  humidity: HistoryPoint[];
+}
+
+export interface ClimateHistorySnapshot {
+  range: ClimateRange;
+  updatedAt: string;
+  rooms: RoomHistory[];
 }
 
 export interface TemperatureReading {

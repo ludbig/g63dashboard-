@@ -92,12 +92,48 @@
   },
   "homeAssistant": {
     "shoppingList": "todo.apedroromo_gmail_com_lista_de_la_compra",
-    "climates": [
-      "climate.living",
-      "climate.principal",
-      "climate.huespedes",
-      "climate.cocina",
-      "climate.bano_arriba"
+    "valves": [
+      {
+        "entityId": "climate.0xa4c138d807d259f4",
+        "label": "Living",
+        "icon": "sofa",
+        "positionEntity": "sensor.0xa4c138d807d259f4_position",
+        "batteryEntity": "sensor.0xa4c138d807d259f4_battery",
+        "windowEntity": "binary_sensor.0xa4c138d807d259f4_window"
+      },
+      {
+        "entityId": "climate.0xa4c13820bbdc21d0",
+        "label": "Hab. Principal",
+        "icon": "bed",
+        "positionEntity": "sensor.0xa4c13820bbdc21d0_position",
+        "batteryEntity": "sensor.0xa4c13820bbdc21d0_battery",
+        "windowEntity": "binary_sensor.0xa4c13820bbdc21d0_window"
+      }
+    ],
+    "historyRooms": [
+      {
+        "id": "living",
+        "label": "Living",
+        "temperatureEntity": "sensor.0xa4c138d22e87adc3_temperature",
+        "humidityEntity": "sensor.0xa4c138d22e87adc3_humidity"
+      },
+      {
+        "id": "principal",
+        "label": "Hab. Principal",
+        "temperatureEntity": "sensor.hab_principal_temperature",
+        "humidityEntity": "sensor.hab_principal_humidity"
+      },
+      {
+        "id": "huespedes",
+        "label": "Hab. Huéspedes",
+        "temperatureEntity": "sensor.hab_huespedes_temperature",
+        "humidityEntity": "sensor.hab_huespedes_humidity"
+      }
+    ],
+    "echoes": [
+      { "entityId": "media_player.cocina_echo_dot_cocina_h25", "label": "Cocina" },
+      { "entityId": "media_player.salon_echo_dot_living_h25", "label": "Living · Sonos Beam" },
+      { "entityId": "media_player.dormitorio_echo_dot_dormitorio", "label": "Dormitorio" }
     ],
     "temperatureRefreshSeconds": 60,
     "temperatureSensors": [

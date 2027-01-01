@@ -52,7 +52,39 @@ export const configSchema = z
     }),
     homeAssistant: z.object({
       shoppingList: z.string().min(1),
-      climates: z.array(z.string().min(1)).length(5),
+      // Válvulas reales: climate.* + sensores satélite del TRV (posición, batería, ventana).
+      valves: z
+        .array(
+          z.object({
+            entityId: z.string().min(1),
+            label: z.string().min(1),
+            icon: z.enum(["sofa", "bed"]).default("bed"),
+            positionEntity: z.string().min(1).optional(),
+            batteryEntity: z.string().min(1).optional(),
+            windowEntity: z.string().min(1).optional(),
+          }),
+        )
+        .default([]),
+      // Habitaciones para las gráficas de histórico (temperatura + humedad).
+      historyRooms: z
+        .array(
+          z.object({
+            id: z.string().min(1),
+            label: z.string().min(1),
+            temperatureEntity: z.string().min(1),
+            humidityEntity: z.string().min(1).optional(),
+          }),
+        )
+        .default([]),
+      // Assistentes de voz: presencia (media_player no unavailable).
+      echoes: z
+        .array(
+          z.object({
+            entityId: z.string().min(1),
+            label: z.string().min(1),
+          }),
+        )
+        .default([]),
       temperatureRefreshSeconds: z.number().int().min(15).max(3600).default(60),
       shoppingRefreshSeconds: z.number().int().min(15).max(3600).default(60),
       temperatureSensors: z

@@ -93,7 +93,7 @@ input {
 
 .nav {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(7, 1fr);
   margin: 0 18px 12px;
   border: var(--line) solid var(--border);
   border-radius: 18px;
@@ -2004,4 +2004,461 @@ a.chip {
 .task-name.done {
   text-decoration: line-through;
   opacity: 0.55;
+}
+
+/* ── Pestaña Calefacción (climatización, mockup 2027-01-01) ─────────────── */
+.climate-wrap {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.climate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 18px;
+  flex: none;
+}
+
+.climate-summary {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.climate-sum-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  min-width: 118px;
+}
+
+.climate-sum-label {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.climate-sum-value {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.climate-sum-value.heat {
+  color: var(--accent);
+}
+
+.climate-sum-value.wet {
+  color: #38bdf8;
+}
+
+.climate-sum-sub {
+  font-size: 11px;
+}
+
+.climate-sum-sep {
+  width: 1px;
+  height: 34px;
+  background: var(--border);
+}
+
+.climate-valves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  flex: none;
+}
+
+.valve-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 18px;
+}
+
+.valve-card.heating {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.valve-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.valve-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  letter-spacing: 0.05em;
+}
+
+.valve-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.valve-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.valve-power {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.valve-power.on {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+}
+
+.valve-unavailable {
+  font-size: 12px;
+}
+
+.valve-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px;
+  align-items: center;
+  gap: 12px;
+}
+
+.valve-readings {
+  display: flex;
+  flex-direction: column;
+}
+
+.valve-current {
+  font-size: 40px;
+  line-height: 1.05;
+  color: var(--accent);
+}
+
+.valve-current-label,
+.valve-target-label {
+  font-size: 11px;
+}
+
+.valve-target {
+  font-family: var(--font-display);
+  font-size: 20px;
+  margin-top: 6px;
+}
+
+.valve-dial {
+  position: relative;
+  width: 128px;
+  height: 128px;
+}
+
+.valve-dial-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.valve-dial-controls {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.valve-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.valve-step:active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.valve-dial-value {
+  font-size: 19px;
+  min-width: 52px;
+  text-align: center;
+}
+
+.valve-controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.valve-preset {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-radius: 999px;
+  color: var(--text);
+}
+
+.valve-preset select {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  outline: none;
+}
+
+.valve-preset select option {
+  background: var(--card);
+  color: var(--text);
+}
+
+.valve-position {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.valve-position-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.valve-position-value {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.valve-position-value.heat {
+  color: var(--accent);
+}
+
+.valve-bar {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.valve-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 60%, #f59e0b), var(--accent));
+}
+
+.valve-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: var(--line) solid var(--border);
+  padding-top: 8px;
+  font-size: 12px;
+}
+
+.valve-foot-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.climate-charts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+}
+
+.climate-section-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.climate-ranges {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.climate-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.climate-legend::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.climate-legend.heat {
+  color: var(--accent);
+}
+
+.climate-legend.wet {
+  color: #38bdf8;
+}
+
+.climate-charts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+}
+
+.room-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  min-height: 0;
+}
+
+.room-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.room-chart-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+}
+
+.room-chart-now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.room-chart-now-heat {
+  color: var(--accent);
+}
+
+.room-chart-now-wet {
+  color: #38bdf8;
+}
+
+.room-chart-now-heat svg,
+.room-chart-now-wet svg {
+  vertical-align: -2px;
+}
+
+.room-chart-svg {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+.climate-status {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 12px 18px;
+  flex: none;
+  font-size: 13px;
+}
+
+.climate-status-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.05em;
+}
+
+.climate-status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.climate-status-dot.ok {
+  background: #22c55e;
+}
+
+.climate-status-dot.warn {
+  background: #f59e0b;
+}
+
+.climate-status-dot.off {
+  background: var(--muted);
+}
+
+.climate-echo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.climate-echo-name {
+  font-weight: 600;
+}
+
+.climate-echo-sub {
+  font-size: 11px;
+}
+
+.climate-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
 }
