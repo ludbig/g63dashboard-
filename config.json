@@ -138,8 +138,9 @@
     "temperatureRefreshSeconds": 60,
     "temperatureSensors": [
       {
-        "entityId": "sensor.echo_dot_living_h25_temperatura",
-        "label": "Living"
+        "entityId": "sensor.0xa4c138d22e87adc3_temperature",
+        "label": "Living",
+        "humidityEntity": "sensor.0xa4c138d22e87adc3_humidity"
       },
       {
         "entityId": "sensor.hab_principal_temperature",
