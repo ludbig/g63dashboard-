@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { CLIMATE_RANGE_LABELS, CLIMATE_RANGES } from "@home/shared";
 import type {
   ClimateHistorySnapshot,
   ClimateRange,
@@ -10,16 +11,10 @@ import { api } from "../api";
 
 // Pestaña Climatización (mockup 2027-01-01): resumen exterior/interior, control de las
 // dos válvulas TRV801Z (objetivo, preset, on/off, apertura, batería, ventana) y las
-// gráficas de temperatura+humedad de las tres habitaciones con ventana 6h/24h/7d.
+// gráficas de temperatura+humedad de las tres habitaciones con ventana 30m/1h/2h/3h/6h/24h/7d.
 // Datos reales de Home Assistant vía /api/climate y /api/climate/history.
 
-const RANGES: { id: ClimateRange; label: string }[] = [
-  { id: "6h", label: "6 h" },
-  { id: "24h", label: "24 h" },
-  { id: "7d", label: "7 d" },
-];
-
-const RANGE_HOURS: Record<ClimateRange, number> = { "6h": 6, "24h": 24, "7d": 168 };
+const RANGE_HOURS: Record<ClimateRange, number> = { "30m": 0.5, "1h": 1, "2h": 2, "3h": 3, "6h": 6, "24h": 24, "7d": 168 };
 
 // Presets del TRV801Z que tienen sentido en la UI: on/off viven en el botón de
 // alimentación y «none»/«on» forzado no se ofrecen.
@@ -115,18 +110,21 @@ export function ClimateTab({
         <div className="climate-section-title">
           <TrendIcon />
           <span>Ambiente</span>
-          <span className="muted">· últimas {RANGES.find((r) => r.id === range)?.label}</span>
+          <span className="muted">· {CLIMATE_RANGE_LABELS[range]}</span>
         </div>
         <div className="climate-ranges">
           <span className="climate-legend heat">Temperatura (°C)</span>
           <span className="climate-legend wet">Humedad (%)</span>
-          <div className="transit-filters">
-            {RANGES.map((item) => (
-              <button key={item.id} className={range === item.id ? "chip active" : "chip"} onClick={() => setRange(item.id)}>
-                {item.label}
-              </button>
-            ))}
-          </div>
+          <label className="valve-preset climate-range-select">
+            <ClockIcon size={14} />
+            <select value={range} onChange={(event) => setRange(event.target.value as ClimateRange)} aria-label="Ventana del histórico">
+              {CLIMATE_RANGES.map((id) => (
+                <option key={id} value={id}>
+                  {CLIMATE_RANGE_LABELS[id]}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       </div>
       <div className="climate-charts">
@@ -594,6 +592,15 @@ function TrendIcon() {
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M3 17l6-6 4 4 7-8" />
       <path d="M15 7h5v5" />
+    </svg>
+  );
+}
+
+function ClockIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3.5 2" />
     </svg>
   );
 }

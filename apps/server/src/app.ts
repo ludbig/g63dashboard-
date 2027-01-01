@@ -5,6 +5,7 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import { createReadStream } from "node:fs";
 import { Readable } from "node:stream";
 import type { DashboardConfig } from "@home/shared";
+import { CLIMATE_RANGES, type ClimateRange } from "@home/shared";
 import type { ClimateWrite } from "./ha/climate.js";
 import { mockPhotos, photoSvg } from "./mock.js";
 import type { PhotosService } from "./photos/service.js";
@@ -46,8 +47,8 @@ export function createApp(
   app.get("/api/climate", (c) => c.json(store.climate()));
   app.get("/api/climate/history", async (c) => {
     const range = c.req.query("range") ?? "24h";
-    if (range !== "6h" && range !== "24h" && range !== "7d") return c.json({ error: "range debe ser 6h|24h|7d" }, 400);
-    return c.json(await store.climateHistory(range));
+    if (!CLIMATE_RANGES.includes(range as ClimateRange)) return c.json({ error: "range debe ser 30m|1h|2h|3h|6h|24h|7d" }, 400);
+    return c.json(await store.climateHistory(range as ClimateRange));
   });
   app.get("/api/temperatures", (c) => c.json(store.snapshot().temperatures));
   // Escrituras sobre las válvulas reales (HA call_service). Un fallo de HA es 502:

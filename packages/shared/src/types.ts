@@ -133,7 +133,19 @@ export interface ClimateSnapshot {
   echoes: EchoPresence[];
 }
 
-export type ClimateRange = "6h" | "24h" | "7d";
+export type ClimateRange = "30m" | "1h" | "2h" | "3h" | "6h" | "24h" | "7d";
+
+// Orden = orden del dropdown. Etiquetas cortas para el selector y el título de sección.
+export const CLIMATE_RANGES: readonly ClimateRange[] = ["30m", "1h", "2h", "3h", "6h", "24h", "7d"];
+export const CLIMATE_RANGE_LABELS: Record<ClimateRange, string> = {
+  "30m": "30 min",
+  "1h": "1 h",
+  "2h": "2 h",
+  "3h": "3 h",
+  "6h": "6 h",
+  "24h": "24 h",
+  "7d": "7 d",
+};
 
 export interface HistoryPoint {
   /** epoch ms */

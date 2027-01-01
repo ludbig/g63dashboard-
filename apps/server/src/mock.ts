@@ -2,6 +2,7 @@ import type {
   CalendarSnapshot,
   CityWeather,
   ClimateHistorySnapshot,
+  ClimateRange,
   ClimateSnapshot,
   CountdownSnapshot,
   DashboardConfig,
@@ -158,10 +159,10 @@ export function mockClimate(config: DashboardConfig, now = new Date()): ClimateS
 // Serie sintética determinista (seno diario) para que las gráficas se vean en mock.
 export function mockClimateHistory(
   config: DashboardConfig,
-  range: "6h" | "24h" | "7d",
+  range: ClimateRange,
   now = new Date(),
 ): ClimateHistorySnapshot {
-  const hours = range === "6h" ? 6 : range === "24h" ? 24 : 168;
+  const hours = { "30m": 0.5, "1h": 1, "2h": 2, "3h": 3, "6h": 6, "24h": 24, "7d": 168 }[range];
   const stepMs = (hours * 3600_000) / (range === "7d" ? 84 : range === "24h" ? 48 : 36);
   const rooms = config.homeAssistant.historyRooms.map((room, index) => {
     const baseTemp = 21 - index * 0.8;

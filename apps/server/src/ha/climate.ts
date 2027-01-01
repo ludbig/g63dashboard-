@@ -19,8 +19,9 @@ const HUMIDITY_LIMITS = { min: 0, max: 100 };
 const TEMP_SPIKE = 8;
 const HUMIDITY_SPIKE = 30;
 
-const RANGE_HOURS: Record<ClimateRange, number> = { "6h": 6, "24h": 24, "7d": 168 };
-const RANGE_TTL_MS: Record<ClimateRange, number> = { "6h": 5 * 60_000, "24h": 10 * 60_000, "7d": 30 * 60_000 };
+const RANGE_HOURS: Record<ClimateRange, number> = { "30m": 0.5, "1h": 1, "2h": 2, "3h": 3, "6h": 6, "24h": 24, "7d": 168 };
+// TTL escalada: las ventanas cortas se piden al abrir (curiosidad inmediata) y caducan antes.
+const RANGE_TTL_MS: Record<ClimateRange, number> = { "30m": 60_000, "1h": 120_000, "2h": 180_000, "3h": 180_000, "6h": 300_000, "24h": 600_000, "7d": 1_800_000 };
 const MAX_POINTS = 160;
 
 export type ClimateWrite =
